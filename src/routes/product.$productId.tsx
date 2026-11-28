@@ -5,7 +5,8 @@ import { getProductSeo, recordRecentlyViewedDb, type ProductSeoData } from "../l
 import { breadcrumbJsonLd, commerceFromMatches, productJsonLd, toAbsoluteUrl, type StoreCommerce } from "../lib/structured-data";
 import { cartStore, openCheckoutModal } from "../lib/cart-store";
 import { getProductDetailInfo } from "../lib/product-descriptions";
-import { productOptions, optionView } from "../lib/catalog";
+import { guideForProduct } from "../lib/guides";
+import { productOptions, optionView, productImageAlt } from "../lib/catalog";
 import { track } from "../lib/analytics";
 import {
   StoreLayout,
@@ -194,7 +195,7 @@ function ProductDetailsPage() {
               imageSrc.startsWith("data:") ? (
                 <img
                   src={imageSrc}
-                  alt={selectedVariant ? `${displayName || product.name} (${selectedVariant})` : displayName || product.name}
+                  alt={productImageAlt(product, selectedVariant)}
                   ref={(el) => {
                     if (el?.complete && el.naturalWidth === 0) setFailedSrc(imageSrc);
                   }}
@@ -209,7 +210,7 @@ function ProductDetailsPage() {
                   />
                   <img
                     src={imageSrc}
-                    alt={selectedVariant ? `${displayName || product.name} (${selectedVariant})` : displayName || product.name}
+                    alt={productImageAlt(product, selectedVariant)}
                     ref={(el) => {
                       if (el?.complete && el.naturalWidth === 0) setFailedSrc(imageSrc);
                     }}
@@ -370,6 +371,14 @@ function ProductDetailsPage() {
               <p className="mt-3 text-xs sm:text-sm text-foreground/80 leading-relaxed font-light">
                 {details.description}
               </p>
+              {guideForProduct(product.id) && (
+                <Link
+                  to={`/guides/${guideForProduct(product.id)!.slug}` as any}
+                  className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-2 hover:underline"
+                >
+                  Read the guide: {guideForProduct(product.id)!.title} →
+                </Link>
+              )}
 
               {/* Flavor Profile & Culinary Specs */}
               <div className="mt-5 space-y-4 rounded-xl border border-border bg-card/60 p-4 sm:p-5">

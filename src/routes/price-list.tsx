@@ -1,0 +1,139 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { breadcrumbJsonLd, faqJsonLd } from "../lib/structured-data";
+import { productOptions } from "../lib/catalog";
+import { StoreLayout, useStoreData, cleanProductTitle } from "../components/store-layout";
+
+const FAQ = [
+  {
+    q: "How often are these prices updated?",
+    a: "Prices follow Faisalabad's grain market and are updated whenever the market rate changes, usually daily. This page always shows the current price on our store.",
+  },
+  {
+    q: "Is delivery included in the price?",
+    a: "Delivery is charged at checkout and is free on larger orders. See the Delivery Info page for the current fee and free-delivery limit.",
+  },
+  {
+    q: "Can I get a wholesale rate?",
+    a: "Yes. For shops, restaurants and bulk buyers, request a quote from the Bulk Orders page.",
+  },
+];
+
+export const Route = createFileRoute("/price-list")({
+  // Pakistan time (UTC+5), so the "today" date matches what customers see.
+  loader: () => ({ date: new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10) }),
+  head: () => ({
+    meta: [
+      { title: "Dry Fruits, Seeds & Spices Price in Pakistan Today | Nadeem Traders" },
+      { name: "description", content: "Today's price list for almonds, pistachios, cashews, walnuts, kalonji, chia seeds, cloves, cardamom, red chilli and more in Pakistan. Updated from the market." },
+      { property: "og:title", content: "Dry Fruits, Seeds & Spices Price in Pakistan Today | Nadeem Traders" },
+      { property: "og:description", content: "Today's price list for almonds, pistachios, cashews, walnuts, kalonji, chia seeds, cloves, cardamom, red chilli and more in Pakistan. Updated from the market." },
+      { "script:ld+json": breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Price List", path: "/price-list" }]) },
+      { "script:ld+json": faqJsonLd(FAQ) },
+    ],
+  }),
+  component: PriceListPage,
+});
+
+function PriceListPage() {
+  const { date } = Route.useLoaderData();
+  const { categories, products, currentUser } = useStoreData();
+  const today = new Date(`${date}T12:00:00`).toLocaleDateString("en-PK", { day: "numeric", month: "long", year: "numeric" });
+
+  return (
+    <StoreLayout categories={categories} products={products} currentUser={currentUser}>
+      <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+        <span className="text-xs font-bold uppercase tracking-widest text-primary">Price List</span>
+        <h1 className="mt-2 font-display text-3xl font-semibold leading-tight sm:text-5xl">
+          Dry Fruits, Seeds & Spices Price in Pakistan
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          Today's rates ({today}) for every product we sell, straight from Faisalabad's grain market. Prices change with the
+          market; the price on each product page is always current. Cash on delivery across Pakistan.
+        </p>
+
+        {categories.map((cat) => {
+          const items = products.filter((p) => p.category_id === cat.id);
+          if (items.length === 0) return null;
+          return (
+            <div key={cat.id} className="mt-10">
+              <h2 className="font-display text-2xl font-semibold">
+                {cat.name} price list
+                {cat.name_ur && (
+                  <span lang="ur" className="font-urdu ml-2 text-lg font-normal text-primary">
+                    {cat.name_ur}
+                  </span>
+                )}
+              </h2>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
+                    <tr>
+                      <th className="py-2 pr-3">Product</th>
+                      <th className="py-2 pr-3">Origin</th>
+                      <th className="py-2 text-right">Price</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {items.map((p) => {
+                      const options = productOptions(p).filter((o) => o.price != null);
+                      const rows = options.length > 0 ? options : [{ name: "", price: p.price, weight: p.weight }];
+                      const name = cleanProductTitle(p.name) || p.name;
+                      return (
+                        <tr key={p.id} className="align-top">
+                          <td className="py-3 pr-3">
+                            <Link to={`/product/${p.id}` as any} className="font-semibold text-foreground hover:text-primary">
+                              {name}
+                            </Link>
+                            {p.name_ur && (
+                              <span lang="ur" className="font-urdu ml-2 text-muted-foreground">
+                                {p.name_ur}
+                              </span>
+                            )}
+                            {p.stock === false && <span className="ml-2 text-xs text-muted-foreground">(out of stock)</span>}
+                          </td>
+                          <td className="py-3 pr-3 text-muted-foreground">{p.origin || "–"}</td>
+                          <td className="py-3 text-right tabular-nums">
+                            {rows.map((o) => (
+                              <div key={`${o.name}-${o.weight}`}>
+                                {o.name && <span className="text-muted-foreground">{o.name}, </span>}
+                                {o.weight && <span className="text-muted-foreground">{o.weight}: </span>}
+                                <strong>Rs {Number(o.price).toLocaleString("en-PK")}</strong>
+                              </div>
+                            ))}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          );
+        })}
+
+        <div className="mt-12 border-t border-border pt-8">
+          <h2 className="font-display text-2xl font-semibold">Frequently asked questions</h2>
+          <div className="mt-4 space-y-5">
+            {FAQ.map((f) => (
+              <div key={f.q}>
+                <h3 className="font-semibold">{f.q}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-8 text-sm">
+            Want to know what to buy?{" "}
+            <Link to={"/guides" as any} className="font-semibold text-primary underline-offset-2 hover:underline">
+              Read our guides
+            </Link>{" "}
+            or{" "}
+            <Link to={"/bulk-orders" as any} className="font-semibold text-primary underline-offset-2 hover:underline">
+              request a bulk quote
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+    </StoreLayout>
+  );
+}

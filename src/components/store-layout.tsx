@@ -26,7 +26,7 @@ import {
   subscribeCheckoutModal,
   openCartDrawer,
 } from "../lib/cart-store";
-import { CATALOG_CATEGORIES, CATALOG_PRODUCTS, productOptions, optionView, cleanProductTitle } from "../lib/catalog";
+import { CATALOG_CATEGORIES, CATALOG_PRODUCTS, productOptions, optionView, cleanProductTitle, productImageAlt } from "../lib/catalog";
 import { track, identifyCustomer } from "../lib/analytics";
 export { cleanProductTitle };
 
@@ -231,7 +231,7 @@ export function ModernProductCard({ product }: { product: any }) {
           imageSrc.startsWith("data:") ? (
             <img
               src={imageSrc}
-              alt={selectedVariant ? `${displayName} (${selectedVariant})` : displayName}
+              alt={productImageAlt(product, selectedVariant)}
               loading="lazy"
               onError={() => setFailedSrc(imageSrc)}
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none select-none"
@@ -245,7 +245,7 @@ export function ModernProductCard({ product }: { product: any }) {
               />
               <img
                 src={imageSrc}
-                alt={selectedVariant ? `${displayName} (${selectedVariant})` : displayName}
+                alt={productImageAlt(product, selectedVariant)}
                 loading="lazy"
                 onError={() => setFailedSrc(imageSrc)}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none select-none"
@@ -863,6 +863,12 @@ export function StoreLayout({
             <Link to="/shop" className="transition-colors hover:text-gold-light">
               All products
             </Link>
+            <Link to={"/price-list" as any} className="transition-colors hover:text-gold-light">
+              Price list
+            </Link>
+            <Link to={"/guides" as any} className="transition-colors hover:text-gold-light">
+              Guides
+            </Link>
             <Link to="/contact" className="transition-colors hover:text-gold-light">
               Contact
             </Link>
@@ -933,7 +939,7 @@ export function StoreLayout({
                       >
                         <div className="h-12 w-12 shrink-0 overflow-hidden bg-muted">
                           {item.image_url && (
-                            <img src={item.image_url} alt="" className="h-full w-full object-cover" />
+                            <img src={item.image_url} alt={productImageAlt(item)} className="h-full w-full object-cover" />
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -1002,6 +1008,16 @@ export function StoreLayout({
                   </Link>
                 </li>
                 <li>
+                  <Link to={"/price-list" as any} onClick={() => setIsNavDrawerOpen(false)} className="block py-2.5">
+                    Price list
+                  </Link>
+                </li>
+                <li>
+                  <Link to={"/guides" as any} onClick={() => setIsNavDrawerOpen(false)} className="block py-2.5">
+                    Guides
+                  </Link>
+                </li>
+                <li>
                   <Link to="/contact" onClick={() => setIsNavDrawerOpen(false)} className="block py-2.5">
                     Contact
                   </Link>
@@ -1046,6 +1062,8 @@ export function StoreLayout({
               <ul className="mt-3 space-y-2 text-sm text-[#A8BDB2]">
                 <li><Link to="/contact" className="hover:text-white">Contact</Link></li>
                 <li><Link to="/delivery-info" className="hover:text-white">Delivery Info</Link></li>
+                <li><Link to={"/price-list" as any} className="hover:text-white">Price List</Link></li>
+                <li><Link to={"/guides" as any} className="hover:text-white">Guides</Link></li>
                 <li><Link to="/help" className="hover:text-white">FAQ</Link></li>
                 <li><Link to="/refund-policy" className="hover:text-white">Refunds</Link></li>
               </ul>

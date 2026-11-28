@@ -227,3 +227,26 @@ export function commerceFromMatches(matches: ReadonlyArray<MatchLike>): StoreCom
     freeDeliveryThreshold: Number(s?.free_delivery_threshold ?? 3000) || 0,
   };
 }
+
+export function articleJsonLd(a: { title: string; description: string; path: string; image: string; published: string; updated: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: a.title,
+    description: a.description,
+    image: toAbsoluteUrl(a.image),
+    datePublished: a.published,
+    dateModified: a.updated,
+    mainEntityOfPage: `${SITE_URL}${a.path}`,
+    author: { "@type": "Organization", name: "Nadeem Traders", url: SITE_URL },
+    publisher: { "@type": "Organization", name: "Nadeem Traders", logo: { "@type": "ImageObject", url: `${SITE_URL}/LOGO.png` } },
+  };
+}
+
+export function faqJsonLd(faq: Array<{ q: string; a: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+}

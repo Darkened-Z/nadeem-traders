@@ -23,6 +23,7 @@ import { Route as GalaMandiRouteImport } from './routes/gala-mandi'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OffersRouteImport } from './routes/offers'
+import { Route as PriceListRouteImport } from './routes/price-list'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
@@ -44,6 +45,8 @@ import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminTeamRouteImport } from './routes/admin.team'
 import { Route as AdminVisitorsRouteImport } from './routes/admin.visitors'
 import { Route as CategoryCategoryIdRouteImport } from './routes/category.$categoryId'
+import { Route as GuidesIndexRouteImport } from './routes/guides.index'
+import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
 import { Route as ProductProductIdRouteImport } from './routes/product.$productId'
 import { Route as AdminProductsIndexRouteImport } from './routes/admin.products.index'
 import { Route as AdminProductsProductIdRouteImport } from './routes/admin.products.$productId'
@@ -116,6 +119,11 @@ const LoginRoute = LoginRouteImport.update({
 const OffersRoute = OffersRouteImport.update({
   id: '/offers',
   path: '/offers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PriceListRoute = PriceListRouteImport.update({
+  id: '/price-list',
+  path: '/price-list',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
@@ -223,6 +231,16 @@ const CategoryCategoryIdRoute = CategoryCategoryIdRouteImport.update({
   path: '/category/$categoryId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesSlugRoute = GuidesSlugRouteImport.update({
+  id: '/guides/$slug',
+  path: '/guides/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductProductIdRoute = ProductProductIdRouteImport.update({
   id: '/product/$productId',
   path: '/product/$productId',
@@ -254,6 +272,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
   '/offers': typeof OffersRoute
+  '/price-list': typeof PriceListRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
   '/refund-policy': typeof RefundPolicyRoute
@@ -274,8 +293,10 @@ export interface FileRoutesByFullPath {
   '/admin/team': typeof AdminTeamRoute
   '/admin/visitors': typeof AdminVisitorsRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/admin/products/': typeof AdminProductsIndexRoute
 }
@@ -293,6 +314,7 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
   '/offers': typeof OffersRoute
+  '/price-list': typeof PriceListRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
   '/refund-policy': typeof RefundPolicyRoute
@@ -313,8 +335,10 @@ export interface FileRoutesByTo {
   '/admin/team': typeof AdminTeamRoute
   '/admin/visitors': typeof AdminVisitorsRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/admin': typeof AdminIndexRoute
+  '/guides': typeof GuidesIndexRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/admin/products': typeof AdminProductsIndexRoute
 }
@@ -334,6 +358,7 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
   '/offers': typeof OffersRoute
+  '/price-list': typeof PriceListRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
   '/refund-policy': typeof RefundPolicyRoute
@@ -354,8 +379,10 @@ export interface FileRoutesById {
   '/admin/team': typeof AdminTeamRoute
   '/admin/visitors': typeof AdminVisitorsRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/admin/products/': typeof AdminProductsIndexRoute
 }
@@ -376,6 +403,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/login'
     | '/offers'
+    | '/price-list'
     | '/privacy-policy'
     | '/profile'
     | '/refund-policy'
@@ -396,8 +424,10 @@ export interface FileRouteTypes {
     | '/admin/team'
     | '/admin/visitors'
     | '/category/$categoryId'
+    | '/guides/$slug'
     | '/product/$productId'
     | '/admin/'
+    | '/guides/'
     | '/admin/products/$productId'
     | '/admin/products/'
   fileRoutesByTo: FileRoutesByTo
@@ -415,6 +445,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/login'
     | '/offers'
+    | '/price-list'
     | '/privacy-policy'
     | '/profile'
     | '/refund-policy'
@@ -435,8 +466,10 @@ export interface FileRouteTypes {
     | '/admin/team'
     | '/admin/visitors'
     | '/category/$categoryId'
+    | '/guides/$slug'
     | '/product/$productId'
     | '/admin'
+    | '/guides'
     | '/admin/products/$productId'
     | '/admin/products'
   id:
@@ -455,6 +488,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/login'
     | '/offers'
+    | '/price-list'
     | '/privacy-policy'
     | '/profile'
     | '/refund-policy'
@@ -475,8 +509,10 @@ export interface FileRouteTypes {
     | '/admin/team'
     | '/admin/visitors'
     | '/category/$categoryId'
+    | '/guides/$slug'
     | '/product/$productId'
     | '/admin/'
+    | '/guides/'
     | '/admin/products/$productId'
     | '/admin/products/'
   fileRoutesById: FileRoutesById
@@ -496,6 +532,7 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   LoginRoute: typeof LoginRoute
   OffersRoute: typeof OffersRoute
+  PriceListRoute: typeof PriceListRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ProfileRoute: typeof ProfileRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
@@ -505,7 +542,9 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsOfUseRoute: typeof TermsOfUseRoute
   CategoryCategoryIdRoute: typeof CategoryCategoryIdRoute
+  GuidesSlugRoute: typeof GuidesSlugRoute
   ProductProductIdRoute: typeof ProductProductIdRoute
+  GuidesIndexRoute: typeof GuidesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -606,6 +645,13 @@ declare module '@tanstack/react-router' {
       path: '/offers'
       fullPath: '/offers'
       preLoaderRoute: typeof OffersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/price-list': {
+      id: '/price-list'
+      path: '/price-list'
+      fullPath: '/price-list'
+      preLoaderRoute: typeof PriceListRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy-policy': {
@@ -755,6 +801,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CategoryCategoryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/': {
+      id: '/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/$slug': {
+      id: '/guides/$slug'
+      path: '/guides/$slug'
+      fullPath: '/guides/$slug'
+      preLoaderRoute: typeof GuidesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$productId': {
       id: '/product/$productId'
       path: '/product/$productId'
@@ -830,6 +890,7 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   LoginRoute: LoginRoute,
   OffersRoute: OffersRoute,
+  PriceListRoute: PriceListRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ProfileRoute: ProfileRoute,
   RefundPolicyRoute: RefundPolicyRoute,
@@ -839,7 +900,9 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsOfUseRoute: TermsOfUseRoute,
   CategoryCategoryIdRoute: CategoryCategoryIdRoute,
+  GuidesSlugRoute: GuidesSlugRoute,
   ProductProductIdRoute: ProductProductIdRoute,
+  GuidesIndexRoute: GuidesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

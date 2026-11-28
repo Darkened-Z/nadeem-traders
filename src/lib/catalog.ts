@@ -110,6 +110,44 @@ export function optionView(
   };
 }
 
+// Everyday local / English names people search with, used in image alt text.
+const SEARCH_ALIASES: Record<string, string> = {
+  Almonds: "badam",
+  Cashews: "kaju",
+  Pistachios: "pista",
+  Walnuts: "akhrot",
+  Raisins: "kishmish",
+  "Sunflower Seeds": "surajmukhi seeds",
+  "Pumpkin Seeds": "kaddu ke beej",
+  "Flax Seeds": "alsi",
+  Sonf: "fennel seeds",
+  Kalonji: "black seed, nigella",
+  "Red Chilli": "lal mirch powder",
+  Turmeric: "haldi powder",
+  "Chilli Flakes": "kutti lal mirch",
+  "Round Red Chilli": "gol lal mirch",
+  "Black Pepper": "kali mirch",
+  "Garam Masala": "whole garam masala",
+  "Cumin Seeds": "zeera",
+  "Green Cardamom": "choti elaichi",
+  "Black Cardamom": "bari elaichi",
+  Cloves: "laung",
+  Oats: "jai",
+  "Ispaghol Chilka": "psyllium husk",
+};
+
+export function productImageAlt(product: { name?: string | null; name_ur?: string | null }, variant?: string | null): string {
+  const name = cleanProductTitle(product.name) || product.name || "";
+  const alias = SEARCH_ALIASES[name];
+  return [
+    `${name}${product.name_ur ? ` (${product.name_ur})` : ""}`,
+    alias,
+    variant || null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 export function cleanProductTitle(name?: string | null): string {
   if (!name) return "";
   let n = name.trim();

@@ -1,0 +1,154 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { ChevronLeft } from "lucide-react";
+import { GUIDES, getGuide } from "../lib/guides";
+import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, toAbsoluteUrl } from "../lib/structured-data";
+import { StoreLayout, ModernProductCard, useStoreData } from "../components/store-layout";
+
+export const Route = createFileRoute("/guides/$slug")({
+  loader: ({ params }) => {
+    const guide = getGuide(params.slug);
+    if (!guide) throw notFound();
+    return guide;
+  },
+  head: ({ loaderData: g }) =>
+    g
+      ? {
+          meta: [
+            { title: `${g.metaTitle} | Nadeem Traders` },
+            { name: "description", content: g.description },
+            { property: "og:title", content: g.metaTitle },
+            { property: "og:description", content: g.description },
+            { property: "og:type", content: "article" },
+            { property: "og:image", content: toAbsoluteUrl(g.image) ?? "" },
+            { property: "article:published_time", content: g.published },
+            { property: "article:modified_time", content: g.updated },
+            {
+              "script:ld+json": articleJsonLd({
+                title: g.title,
+                description: g.description,
+                path: `/guides/${g.slug}`,
+                image: g.image,
+                published: g.published,
+                updated: g.updated,
+              }),
+            },
+            { "script:ld+json": faqJsonLd(g.faq) },
+            {
+              "script:ld+json": breadcrumbJsonLd([
+                { name: "Home", path: "/" },
+                { name: "Guides", path: "/guides" },
+                { name: g.metaTitle, path: `/guides/${g.slug}` },
+              ]),
+            },
+          ],
+        }
+      : {},
+  component: GuidePage,
+});
+
+function GuidePage() {
+  const guide = Route.useLoaderData();
+  const { categories, products, currentUser } = useStoreData();
+  const featured = guide.productIds
+    .map((id) => products.find((p) => p.id === id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
+  const others = GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 3);
+  const updated = new Date(`${guide.updated}T12:00:00`).toLocaleDateString("en-PK", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  return (
+    <StoreLayout categories={categories} products={products} currentUser={currentUser}>
+      <article className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+        <Link to={"/guides" as any} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ChevronLeft className="h-4 w-4" /> All guides
+        </Link>
+        <p lang="ur" className="font-urdu mt-4 text-2xl text-primary">
+          {guide.urduTitle}
+        </p>
+        <h1 className="mt-1 font-display text-3xl font-semibold leading-tight sm:text-5xl">{guide.title}</h1>
+        <p className="mt-3 text-xs text-muted-foreground">By Nadeem Traders · Updated {updated}</p>
+
+        <div className="mt-6 aspect-[16/9] overflow-hidden bg-muted">
+          <picture>
+            <source srcSet={guide.image.replace(/\.jpe?g$/, ".webp")} type="image/webp" />
+            <img src={guide.image} alt={guide.imageAlt} className="h-full w-full object-cover" />
+          </picture>
+        </div>
+
+        <div className="mt-8 space-y-4 text-base leading-relaxed text-foreground/90">
+          {guide.intro.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
+
+        {guide.sections.map((s) => (
+          <section key={s.heading} className="mt-10">
+            <h2 className="font-display text-2xl font-semibold">{s.heading}</h2>
+            {s.paragraphs?.map((p) => (
+              <p key={p} className="mt-3 text-base leading-relaxed text-foreground/90">
+                {p}
+              </p>
+            ))}
+            {s.bullets && (
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-base leading-relaxed text-foreground/90 marker:text-gold">
+                {s.bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+
+        {featured.length > 0 && (
+          <section className="mt-12 border-t border-border pt-8">
+            <h2 className="font-display text-2xl font-semibold">Shop for this guide</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Fresh stock, today's rates, cash on delivery across Pakistan.</p>
+            <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5">
+              {featured.map((p) => (
+                <ModernProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="mt-12 border-t border-border pt-8">
+          <h2 className="font-display text-2xl font-semibold">Frequently asked questions</h2>
+          <div className="mt-4 space-y-5">
+            {guide.faq.map((f) => (
+              <div key={f.q}>
+                <h3 className="font-semibold">{f.q}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <p className="mt-10 rounded-sm bg-muted px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+          This guide is general information about food and traditional use, not medical advice. If you are pregnant, take
+          medication or have a health condition, speak to your doctor before changing your diet.
+        </p>
+
+        <section className="mt-12 border-t border-border pt-8">
+          <h2 className="text-sm font-semibold">More guides</h2>
+          <ul className="mt-3 space-y-2">
+            {others.map((g) => (
+              <li key={g.slug}>
+                <Link to={`/guides/${g.slug}` as any} className="text-sm font-medium text-primary underline-offset-2 hover:underline">
+                  {g.title}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link to={"/price-list" as any} className="text-sm font-medium text-primary underline-offset-2 hover:underline">
+                Dry fruits, seeds and spices price list in Pakistan (updated daily)
+              </Link>
+            </li>
+          </ul>
+        </section>
+      </article>
+    </StoreLayout>
+  );
+}
