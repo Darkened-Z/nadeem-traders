@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowRight, MapPin } from "lucide-react";
-import { organizationJsonLd, websiteJsonLd } from "../lib/structured-data";
+import { organizationJsonLd, settingsFromMatches, storeJsonLd, websiteJsonLd } from "../lib/structured-data";
 import {
   StoreLayout,
   ProductRail,
@@ -15,20 +15,21 @@ import {
 import { sanitizeWhatsappNumber } from "../lib/store-settings";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
-      { title: "Nadeem Traders – Dry Fruits, Spices & Seeds Online in Pakistan | Cash on Delivery" },
+      { title: "Nadeem Traders – Dry Fruits, Spices & Seeds in Pakistan" },
       {
         name: "description",
         content:
-          "Dry fruits, seeds aur masalay — duniya bhar se chun kar aapke kitchen tak. Cash on delivery across Pakistan.",
+          "Buy dry fruits, spices and seeds online from Faisalabad's grain market. Asli maal, sahi daam: daily rates and cash on delivery across Pakistan.",
       },
       {
         property: "og:title",
-        content: "Nadeem Traders – Dry Fruits, Spices & Seeds Online in Pakistan | Cash on Delivery",
+        content: "Nadeem Traders – Dry Fruits, Spices & Seeds in Pakistan",
       },
       { "script:ld+json": organizationJsonLd() },
       { "script:ld+json": websiteJsonLd() },
+      { "script:ld+json": storeJsonLd(settingsFromMatches(matches)) },
     ],
     links: [
       {

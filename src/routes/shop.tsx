@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, useMemo } from "react";
 import { Search, X } from "lucide-react";
 import { track } from "../lib/analytics";
-import { pageMeta } from "../lib/structured-data";
+import { itemListJsonLd, pageMeta } from "../lib/structured-data";
+import { JsonLd } from "../components/json-ld";
 import {
   StoreLayout,
   ModernProductCard,
@@ -14,8 +15,8 @@ import {
 export const Route = createFileRoute("/shop")({
   head: () => ({
     meta: pageMeta(
-      "All products | Nadeem Traders",
-      "Dry fruits, spices, whole spices, seeds aur special items. Cash on delivery across Pakistan.",
+      "Shop Dry Fruits, Spices & Seeds Online | Nadeem Traders",
+      "Shop almonds, pistachios, kalonji, chia seeds, cloves, cardamom, red chilli and more at grain-market prices. Daily rates, cash on delivery across Pakistan.",
     ),
   }),
   component: ShopPage,

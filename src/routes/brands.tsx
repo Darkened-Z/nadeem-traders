@@ -5,7 +5,10 @@ import { StoreLayout, ModernProductCard, useStoreData } from "../components/stor
 
 export const Route = createFileRoute("/brands")({
   head: () => ({
-    meta: pageMeta("Brands | Nadeem Traders", "Shop products by brand."),
+    meta: pageMeta(
+      "Shop by Brand | Nadeem Traders",
+      "Shop dry fruits, spices and seeds by brand at Nadeem Traders. Genuine products, grain-market prices and cash on delivery across Pakistan.",
+    ),
   }),
   component: BrandsPage,
 });

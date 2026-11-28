@@ -15,6 +15,12 @@ import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
 import { SITE_URL } from "../lib/structured-data";
+import { getCategories, getProducts, getStoreSettings } from "../lib/actions";
+import type { StoreSettings } from "../lib/store-settings";
+
+export type RootLoaderData = {
+  catalog: { categories: any[]; products: any[]; settings: StoreSettings | null } | null;
+};
 
 function canonicalUrlFromMatches(matches: ReadonlyArray<{ pathname?: string; routeId?: string; loaderData?: unknown }>): string {
   const last = matches[matches.length - 1];
@@ -93,6 +99,18 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Server-render storefront pages from the live catalog so crawlers see real prices, not the bundled starter catalog.
+  loader: async ({ location }): Promise<RootLoaderData> => {
+    if (location.pathname.startsWith("/admin")) return { catalog: null };
+    try {
+      const [categories, products, settings] = await Promise.all([getCategories(), getProducts(), getStoreSettings().catch(() => null)]);
+      return { catalog: { categories: categories as any[], products: products as any[], settings: settings as StoreSettings | null } };
+    } catch {
+      return { catalog: null };
+    }
+  },
+  staleTime: Infinity,
+  shouldReload: false,
   head: ({ matches }) => {
     const canonicalUrl = canonicalUrlFromMatches(matches);
     return {

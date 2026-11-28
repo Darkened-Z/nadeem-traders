@@ -23,9 +23,11 @@ export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
     name: "Nadeem Traders",
     url: SITE_URL,
     logo: `${SITE_URL}/LOGO.png`,
+    hasMerchantReturnPolicy: RETURN_POLICY,
   };
 }
 
@@ -59,10 +61,80 @@ export function breadcrumbJsonLd(items: Array<{ name: string; path: string }>) {
   };
 }
 
+export type StoreCommerce = { deliveryFee: number; freeDeliveryThreshold: number };
+
+// Mirrors the refund policy: report problems within 24 hours for a free replacement or refund.
+const RETURN_POLICY = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "PK",
+  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+  merchantReturnDays: 1,
+  returnMethod: "https://schema.org/ReturnByMail",
+  returnFees: "https://schema.org/FreeReturn",
+};
+
+function shippingDetails(price: number, commerce: StoreCommerce) {
+  const free = commerce.freeDeliveryThreshold > 0 && price >= commerce.freeDeliveryThreshold;
+  return {
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: free ? 0 : commerce.deliveryFee, currency: "PKR" },
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: "PK" },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+      transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 4, unitCode: "DAY" },
+    },
+  };
+}
+
+export function storeJsonLd(settings: { store_phone?: string; store_email?: string; store_address?: string } | null) {
+  const phone = settings?.store_phone?.replace(/[^\d+]/g, "") ?? "";
+  const realPhone = phone.length >= 11 && !/0000000$/.test(phone);
+  const email = settings?.store_email && !/nadeemtraders\.pk$/.test(settings.store_email) ? settings.store_email : undefined;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "@id": `${SITE_URL}/#store`,
+    name: "Nadeem Traders",
+    url: SITE_URL,
+    logo: `${SITE_URL}/LOGO.png`,
+    image: `${SITE_URL}/og-default.jpg`,
+    description: "Dry fruits, spices, whole spices and edible seeds from Faisalabad's grain market, delivered across Pakistan with cash on delivery.",
+    priceRange: "Rs 200 – Rs 5,000",
+    currenciesAccepted: "PKR",
+    paymentAccepted: "Cash on delivery",
+    areaServed: { "@type": "Country", name: "Pakistan" },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Grain Market",
+      addressLocality: "Faisalabad",
+      addressRegion: "Punjab",
+      addressCountry: "PK",
+    },
+    ...(realPhone ? { telephone: phone } : {}),
+    ...(email ? { email } : {}),
+    hasMerchantReturnPolicy: RETURN_POLICY,
+  };
+}
+
+export function itemListJsonLd(items: Array<{ name: string; path: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: items.map((item, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: item.name,
+      url: `${SITE_URL}${item.path}`,
+    })),
+  };
+}
+
 export function productJsonLd(
   product: ProductSeoData,
   displayName: string,
   description: string,
+  commerce: StoreCommerce,
 ) {
   const productUrl = `${SITE_URL}/product/${product.id}`;
   const availability =
@@ -119,6 +191,8 @@ export function productJsonLd(
           priceCurrency: "PKR",
           availability,
           url: productUrl,
+          shippingDetails: shippingDetails(o.price, commerce),
+          hasMerchantReturnPolicy: RETURN_POLICY,
         })),
       };
     }
@@ -129,8 +203,27 @@ export function productJsonLd(
       priceCurrency: "PKR",
       availability,
       url: productUrl,
+      shippingDetails: shippingDetails(product.price, commerce),
+      hasMerchantReturnPolicy: RETURN_POLICY,
     };
   }
 
   return schema;
+}
+
+type MatchLike = { routeId?: string; loaderData?: unknown };
+
+export function settingsFromMatches(matches: ReadonlyArray<MatchLike>) {
+  const root = matches.find((m) => m.routeId === "__root__")?.loaderData as
+    | { catalog?: { settings?: Record<string, string> | null } | null }
+    | undefined;
+  return root?.catalog?.settings ?? null;
+}
+
+export function commerceFromMatches(matches: ReadonlyArray<MatchLike>): StoreCommerce {
+  const s = settingsFromMatches(matches);
+  return {
+    deliveryFee: Number(s?.delivery_fee ?? 250) || 0,
+    freeDeliveryThreshold: Number(s?.free_delivery_threshold ?? 3000) || 0,
+  };
 }

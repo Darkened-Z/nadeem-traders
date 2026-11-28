@@ -1,8 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Plus, Minus, Loader2, ChevronLeft, MapPin, ShieldCheck, Truck } from "lucide-react";
-import { getProductSeo, recordRecentlyViewedDb, truncateWords, type ProductSeoData } from "../lib/actions";
-import { breadcrumbJsonLd, productJsonLd, toAbsoluteUrl } from "../lib/structured-data";
+import { getProductSeo, recordRecentlyViewedDb, type ProductSeoData } from "../lib/actions";
+import { breadcrumbJsonLd, commerceFromMatches, productJsonLd, toAbsoluteUrl, type StoreCommerce } from "../lib/structured-data";
 import { cartStore, openCheckoutModal } from "../lib/cart-store";
 import { getProductDetailInfo } from "../lib/product-descriptions";
 import { productOptions, optionView } from "../lib/catalog";
@@ -17,7 +17,7 @@ import {
   cleanProductTitle,
 } from "../components/store-layout";
 
-function buildProductHead(product: ProductSeoData | null | undefined) {
+function buildProductHead(product: ProductSeoData | null | undefined, commerce: StoreCommerce) {
   if (!product) {
     const meta = [
       { title: "Product | Nadeem Traders" },
@@ -44,16 +44,20 @@ function buildProductHead(product: ProductSeoData | null | undefined) {
       .join(" ") + " | Nadeem Traders";
 
   const suffix = "Cash on delivery across Pakistan.";
-  const leadParts = [`Buy ${name}${product.origin ? ` from ${product.origin}` : ""}`];
-  if (product.options.length > 0) {
-    leadParts.push(`Options: ${product.options.map((o) => o.name).join(", ")}`);
-  }
-  const lead = leadParts.map((p) => p.trim().replace(/\.+$/, "")).join(". ");
-  const extra = product.description?.trim().replace(/\.+$/, "");
-  const body = extra ? `${lead}. ${extra}` : lead;
-  const maxBody = 155 - suffix.length - 2;
-  const clipped = truncateWords(body, maxBody);
-  const description = clipped ? `${clipped}. ${suffix}` : suffix;
+  const priceLead =
+    lowestPrice != null
+      ? `${name}${product.name_ur ? ` (${product.name_ur})` : ""} price in Pakistan: Rs ${lowestPrice}${weight ? ` for ${weight}` : ""}${product.origin ? `, from ${product.origin}` : ""}.`
+      : `Buy ${name}${product.origin ? ` from ${product.origin}` : ""} online.`;
+  const info = getProductDetailInfo(product.name);
+  const clean = (t: string) => t.trim().replace(/[.!]+$/, "");
+  const tagline = clean(product.description || info.tagline);
+  const room = 158 - priceLead.length - suffix.length - 2;
+  // Whole tagline, its first clause, or a health/usage highlight: whichever reads complete and fits.
+  const clippedCopy =
+    [tagline, tagline.split(/\s[—–-]\s|;\s|,\s/)[0], ...info.healthHighlights, ...info.culinaryUses]
+      .map((c) => clean(c.replace(/^✓\s*/, "")))
+      .find((c) => c.length >= 25 && c.length <= room) ?? "";
+  const description = [priceLead, clippedCopy ? `${clippedCopy}.` : "", suffix].filter(Boolean).join(" ");
 
   const breadcrumbs = [{ name: "Home", path: "/" }];
   if (product.category_id != null && product.category_name) {
@@ -78,16 +82,20 @@ function buildProductHead(product: ProductSeoData | null | undefined) {
             { property: "product:price:currency", content: "PKR" },
           ]
         : []),
-      { "script:ld+json": productJsonLd(product, name, description) },
+      { "script:ld+json": productJsonLd(product, name, description, commerce) },
       { "script:ld+json": breadcrumbJsonLd(breadcrumbs) },
     ],
   };
 }
 
 export const Route = createFileRoute("/product/$productId")({
-  loader: ({ params }) => getProductSeo({ data: { id: params.productId } }).catch(() => undefined),
+  loader: async ({ params }) => {
+    const product = await getProductSeo({ data: { id: params.productId } }).catch(() => undefined);
+    if (product === null) throw notFound();
+    return product;
+  },
   staleTime: 5 * 60_000,
-  head: ({ loaderData }) => buildProductHead(loaderData),
+  head: ({ loaderData, matches }) => buildProductHead(loaderData, commerceFromMatches(matches)),
   component: ProductDetailsPage,
 });
 

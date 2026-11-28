@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { createContext, useContext, useEffect, useState, useRef, type ReactNode } from "react";
 import { ShoppingBag, Search, Plus, Minus, X, Check, Menu, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
@@ -121,12 +121,24 @@ export function addToBag(product: any, qty = 1) {
   });
 }
 
+type CatalogSeed = { categories: any[]; products: any[]; settings: StoreSettings | null } | null;
+
+// Live catalog the root route loaded on the server, so SSR HTML carries real products and prices.
+function useCatalogSeed(): CatalogSeed {
+  return useRouterState({
+    select: (s) => (s.matches.find((m) => m.routeId === "__root__")?.loaderData as { catalog?: CatalogSeed } | undefined)?.catalog ?? null,
+  });
+}
+
 export function useStoreData() {
-  const [categories, setCategories] = useState<any[]>(DEFAULT_CATEGORIES);
-  const [products, setProducts] = useState<any[]>(DEFAULT_PRODUCTS);
+  const seed = useCatalogSeed();
+  const [categories, setCategories] = useState<any[]>(() => (seed?.categories.length ? seed.categories : DEFAULT_CATEGORIES));
+  const [products, setProducts] = useState<any[]>(() => (seed?.products.length ? seed.products : DEFAULT_PRODUCTS));
   const [brands, setBrands] = useState<any[]>([]);
   const [currentUser, setCurrentUser] = useState<any>(null);
-  const [storeSettings, setStoreSettings] = useState<StoreSettings>(cachedStoreSettings);
+  const [storeSettings, setStoreSettings] = useState<StoreSettings>(() =>
+    seed?.settings ? { ...DEFAULT_STORE_SETTINGS, ...seed.settings } : cachedStoreSettings,
+  );
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -838,7 +850,7 @@ export function StoreLayout({
           </button>
 
           <Link to="/" className="flex min-w-0 items-center gap-2">
-            <img src="/LOGO.png" alt="" className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0" />
+            <img src="/LOGO.png" alt="Nadeem Traders" className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0" />
             <span className="font-display text-xl sm:text-2xl font-semibold leading-none whitespace-nowrap">
               Nadeem Traders
             </span>
@@ -1007,7 +1019,7 @@ export function StoreLayout({
           <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
             <div className="col-span-2 md:col-span-1">
               <div className="flex items-center gap-2.5">
-                <img src="/LOGO.png" alt="" className="h-9 w-9 object-contain" />
+                <img src="/LOGO.png" alt="Nadeem Traders" className="h-9 w-9 object-contain" />
                 <span className="font-display text-2xl font-semibold text-white">Nadeem Traders</span>
               </div>
               <p className="mt-2 text-sm text-gold">Apka Trusted Stop</p>

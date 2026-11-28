@@ -5,8 +5,8 @@ import { StoreLayout, CategoryRail, CategorySection, useStoreData } from "../com
 export const Route = createFileRoute("/categories")({
   head: () => ({
     meta: pageMeta(
-      "Categories | Nadeem Traders",
-      "Dry Fruits, Seeds, Spices, Whole Spices, and Special Items — Nadeem Traders.",
+      "Dry Fruits, Seeds & Spices Categories | Nadeem Traders",
+      "Browse dry fruits, edible seeds, ground spices, whole spices and special items from Faisalabad's grain market. Cash on delivery across Pakistan.",
     ),
   }),
   component: CategoriesDirectoryPage,

@@ -8,7 +8,10 @@ import { StoreLayout, useStoreData } from "../components/store-layout";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
-    meta: pageMeta("Contact Us — Nadeem Traders", "Reach out to Nadeem Traders for orders and inquiries."),
+    meta: pageMeta(
+      "Contact Nadeem Traders | Grain Market, Faisalabad",
+      "Contact Nadeem Traders, Grain Market Faisalabad, for orders, bulk quotes and supplier inquiries. WhatsApp and email support, cash on delivery across Pakistan.",
+    ),
   }),
   component: ContactPage,
 });

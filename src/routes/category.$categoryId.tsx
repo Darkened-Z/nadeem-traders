@@ -1,8 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState, useMemo, useEffect } from "react";
 import { ChevronLeft, Search, X } from "lucide-react";
 import { getCategorySeo, truncateWords, type CategorySeoData } from "../lib/actions";
-import { breadcrumbJsonLd, toAbsoluteUrl } from "../lib/structured-data";
+import { breadcrumbJsonLd, itemListJsonLd, toAbsoluteUrl } from "../lib/structured-data";
+import { CATEGORY_COPY } from "../lib/category-copy";
+import { JsonLd } from "../components/json-ld";
 import { track } from "../lib/analytics";
 import {
   StoreLayout,
@@ -53,7 +55,11 @@ function buildCategoryHead(category: CategorySeoData | null | undefined) {
 }
 
 export const Route = createFileRoute("/category/$categoryId")({
-  loader: ({ params }) => getCategorySeo({ data: { id: params.categoryId } }).catch(() => undefined),
+  loader: async ({ params }) => {
+    const category = await getCategorySeo({ data: { id: params.categoryId } }).catch(() => undefined);
+    if (category === null) throw notFound();
+    return category;
+  },
   staleTime: 5 * 60_000,
   head: ({ loaderData }) => buildCategoryHead(loaderData),
   component: CategoryPage,
@@ -197,6 +203,28 @@ function CategoryPage() {
             ))}
           </div>
         )}
+
+        {CATEGORY_COPY[meta.slug] && (
+          <div className="mt-14 max-w-3xl border-t border-border pt-8">
+            <h2 className="font-display text-2xl font-semibold">About our {activeCategory.name}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{CATEGORY_COPY[meta.slug].intro}</p>
+            <div className="mt-6 space-y-4">
+              {CATEGORY_COPY[meta.slug].faq.map((f) => (
+                <div key={f.q}>
+                  <h3 className="text-sm font-semibold">{f.q}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        <JsonLd
+          data={itemListJsonLd(
+            products
+              .filter((p) => p.category_id === activeCategory.id)
+              .map((p) => ({ name: p.name, path: `/product/${p.id}` })),
+          )}
+        />
 
         <div className="mt-14 border-t border-border pt-8">
           <h2 className="text-sm font-semibold">Aur Dekho</h2>
