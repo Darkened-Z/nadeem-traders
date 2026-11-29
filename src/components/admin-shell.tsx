@@ -162,6 +162,29 @@ export function AdminShell({ initialSession }: { initialSession?: AdminSessionIn
     }));
   };
 
+  const authed = !!session?.authed;
+  useEffect(() => {
+    if (!authed) return;
+    let stopped = false;
+    const check = () => {
+      if (document.visibilityState !== "visible") return;
+      adminSession()
+        .then((s) => {
+          if (!stopped && !s.authed) lockOut();
+        })
+        .catch(() => {});
+    };
+    const timer = window.setInterval(check, 60_000);
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [authed]);
+
   if (!session) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#F1F1F1]">
@@ -354,6 +377,7 @@ function AdminLogin({
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -362,7 +386,7 @@ function AdminLogin({
     setLoading(true);
     setError(null);
     try {
-      const res = await adminLogin({ data: { email: email.trim() || undefined, password } });
+      const res = await adminLogin({ data: { email: email.trim() || undefined, password, remember } });
       if (res.ok) onSuccess(res.user);
       else setError("Invalid email or password");
     } catch (err) {
@@ -412,6 +436,15 @@ function AdminLogin({
             onChange={(e) => setPassword(e.target.value)}
             className={inputClass}
           />
+        </label>
+        <label className="mt-3 flex cursor-pointer items-center gap-2 text-[13px] text-[#303030]">
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+            className="h-4 w-4 rounded border-[#8A8A8A] accent-[#303030]"
+          />
+          Remember this device for 7 days
         </label>
         {error && <p className="mt-2 text-[13px] text-[#C70A24]">{error}</p>}
         <Button

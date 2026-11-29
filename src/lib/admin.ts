@@ -21,7 +21,8 @@ import {
 export { DEFAULT_STORE_SETTINGS, type StoreSettings };
 
 const COOKIE = "nt_admin";
-const SESSION_DAYS = 7;
+const REMEMBER_MS = 7 * 86_400_000;
+const SHORT_SESSION_MS = 12 * 3_600_000;
 const HASH_PREFIX = "scrypt$";
 const DUMMY_HASH =
   "scrypt$00000000000000000000000000000000$" + "00".repeat(64);
@@ -79,44 +80,36 @@ function parseSession(token: string | undefined): ParsedAdminToken | null {
   const secretKey = getSecretOrNull();
   if (!secretKey) return null;
 
-  if (token.startsWith("v2.")) {
-    const parts = token.split(".");
-    if (parts.length !== 3) return null;
-    const [, b64, mac] = parts;
-    if (!b64 || !mac || !safeEqual(mac, signWithKey(`v2.${b64}`, secretKey))) return null;
-    try {
-      const data = JSON.parse(Buffer.from(b64, "base64url").toString("utf8")) as {
-        s?: unknown;
-        v?: unknown;
-        i?: unknown;
-        e?: unknown;
-      };
-      if (
-        typeof data.s !== "number" ||
-        typeof data.v !== "number" ||
-        typeof data.i !== "number" ||
-        typeof data.e !== "number" ||
-        data.e < Date.now()
-      ) {
-        return null;
-      }
-      return { sub: data.s, ver: data.v, iat: data.i };
-    } catch {
+  const parts = token.split(".");
+  if (parts.length !== 3 || parts[0] !== "v2") return null;
+  const [, b64, mac] = parts;
+  if (!b64 || !mac || !safeEqual(mac, signWithKey(`v2.${b64}`, secretKey))) return null;
+  try {
+    const data = JSON.parse(Buffer.from(b64, "base64url").toString("utf8")) as {
+      s?: unknown;
+      v?: unknown;
+      i?: unknown;
+      e?: unknown;
+    };
+    if (
+      typeof data.s !== "number" ||
+      typeof data.v !== "number" ||
+      typeof data.i !== "number" ||
+      typeof data.e !== "number" ||
+      data.e < Date.now() ||
+      data.e - data.i > REMEMBER_MS
+    ) {
       return null;
     }
+    return { sub: data.s, ver: data.v, iat: data.i };
+  } catch {
+    return null;
   }
-
-  // Backward compatibility with legacy owner iat.exp.mac cookies
-  const [iat, exp, mac] = token.split(".");
-  if (!iat || !exp || !mac || Number(exp) < Date.now()) return null;
-  return safeEqual(mac, signWithKey(`${iat}.${exp}`, secretKey))
-    ? { sub: 0, ver: 0, iat: Number(iat) }
-    : null;
 }
 
-function buildCookieToken(sub: number, ver: number): string {
+function buildCookieToken(sub: number, ver: number, remember: boolean): string {
   const now = Date.now();
-  const exp = now + SESSION_DAYS * 86_400_000;
+  const exp = now + (remember ? REMEMBER_MS : SHORT_SESSION_MS);
   const body = `v2.${Buffer.from(JSON.stringify({ s: sub, v: ver, i: now, e: exp })).toString("base64url")}`;
   return `${body}.${sign(body)}`;
 }
@@ -268,11 +261,12 @@ export const adminSession = createServerFn({ method: "GET" }).handler(async () =
 });
 
 export const adminLogin = createServerFn({ method: "POST" })
-  .validator((data: { email?: string; password: string }) => data)
+  .validator((data: { email?: string; password: string; remember?: boolean }) => data)
   .handler(async ({ data }) => {
     secret();
     const email = (data.email ?? "").trim().toLowerCase();
     const password = String(data.password ?? "");
+    const remember = data.remember === true;
 
     if (sql !== null) {
       const { getClientIp } = await import("./server-cookies");
@@ -299,7 +293,8 @@ export const adminLogin = createServerFn({ method: "POST" })
         secure: process.env.NODE_ENV === "production",
         sameSite: "strict",
         path: "/",
-        maxAge: SESSION_DAYS * 86_400,
+        // Without "remember this device" the cookie ends with the browser session (and the token after 12 hours).
+        ...(remember ? { maxAge: REMEMBER_MS / 1000 } : {}),
       });
     };
 
@@ -329,7 +324,7 @@ export const adminLogin = createServerFn({ method: "POST" })
         email: String(row.email),
         role: row.role,
       };
-      setSessionCookie(buildCookieToken(Number(row.id), Number(row.token_version)));
+      setSessionCookie(buildCookieToken(Number(row.id), Number(row.token_version), remember));
       await logAdminAction(user, "login", "member");
       return { ok: true as const, user };
     }
@@ -349,7 +344,7 @@ export const adminLogin = createServerFn({ method: "POST" })
       email: process.env.ADMIN_EMAIL || "owner",
       role: "owner",
     };
-    setSessionCookie(buildCookieToken(0, 0));
+    setSessionCookie(buildCookieToken(0, 0, remember));
     await logAdminAction(ownerUser, "login", "master-password");
     return { ok: true as const, user: ownerUser };
   });
