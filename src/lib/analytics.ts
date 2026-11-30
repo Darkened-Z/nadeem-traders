@@ -64,9 +64,19 @@ function attachLinkListeners() {
   );
 }
 
+// Analytics scripts (~300 KB) wait until the page has loaded and the main thread is idle, so they never compete with the first render.
+function whenIdle(fn: () => void) {
+  const run = () => ("requestIdleCallback" in window ? window.requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500));
+  if (document.readyState === "complete") run();
+  else window.addEventListener("load", run, { once: true });
+}
+
 export function initAnalytics() {
   if (typeof window === "undefined") return;
+  whenIdle(startAnalytics);
+}
 
+function startAnalytics() {
   if (!posthogStarted && KEY) {
     posthogStarted = true;
     posthog.init(KEY, {
@@ -82,12 +92,23 @@ export function initAnalytics() {
 
   initGa4();
   attachLinkListeners();
+  ready = true;
+  if (pendingPageView) trackPageView(pendingPageView);
+  for (const call of queued.splice(0)) call();
 }
+
+let ready = false;
+let pendingPageView: string | null = null;
+const queued: Array<() => void> = [];
 
 export function trackPageView(pathname: string) {
   if (typeof window === "undefined" || isAdminPath(pathname)) return;
-  if (!gaStarted) initGa4();
-  if (gaStarted && window.gtag) {
+  if (!gaStarted) {
+    pendingPageView = pathname;
+    return;
+  }
+  pendingPageView = null;
+  if (window.gtag) {
     window.gtag("event", "page_view", {
       page_path: pathname,
       page_location: window.location.href,
@@ -145,11 +166,19 @@ function forwardToGa4(event: string, properties?: Record<string, unknown>) {
 
 // Funnel: $pageview → product_viewed → added_to_cart → checkout_started → checkout_submitted → order_placed
 export function track(event: string, properties?: Record<string, unknown>) {
+  if (!ready) {
+    if (typeof window !== "undefined" && queued.length < 50) queued.push(() => track(event, properties));
+    return;
+  }
   if (posthogStarted) posthog.capture(event, properties);
   forwardToGa4(event, properties);
 }
 
 export function identifyCustomer(user: Record<string, unknown> | null) {
+  if (!ready) {
+    if (typeof window !== "undefined") queued.push(() => identifyCustomer(user));
+    return;
+  }
   if (!posthogStarted || !user?.id) return;
   posthog.identify(String(user.id), {
     name: typeof user.name === "string" ? user.name : undefined,

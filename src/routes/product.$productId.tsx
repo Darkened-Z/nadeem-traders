@@ -227,6 +227,7 @@ function ProductDetailsPage() {
                       if (el?.complete && el.naturalWidth === 0) setFailedSrc(imageSrc);
                     }}
                     onError={() => setFailedSrc(imageSrc)}
+                    fetchPriority="high"
                     className="h-full w-full object-cover transition-opacity duration-300"
                   />
                 </picture>
