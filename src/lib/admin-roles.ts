@@ -7,6 +7,9 @@ export type AdminPermission =
   | "catalog"
   | "coupons"
   | "customers"
+  | "reviews"
+  | "messages"
+  | "homepage"
   | "analytics"
   | "google_analytics"
   | "visitors"
@@ -51,7 +54,7 @@ export const ADMIN_ROLES: { role: AdminRole; label: string; summary: string }[] 
     role: "manager",
     label: "Manager",
     summary:
-      "Store management: orders, daily rates, products, categories, coupons, customers, and store settings.",
+      "Store management: orders, daily rates, products, categories, coupons, customers, reviews/Q&A, messages, homepage, and store settings.",
   },
   {
     role: "staff",
@@ -61,8 +64,16 @@ export const ADMIN_ROLES: { role: AdminRole; label: string; summary: string }[] 
 ];
 
 const STAFF_PERMS: AdminPermission[] = ["overview", "orders", "rates"];
-const MANAGER_PERMS: AdminPermission[] = [...STAFF_PERMS, "catalog", "coupons", "customers", "settings"];
-// Insights and team pages are labelled "Coming soon" for the client's team and stay Owner-only for now.
+const MANAGER_PERMS: AdminPermission[] = [
+  ...STAFF_PERMS,
+  "catalog",
+  "coupons",
+  "customers",
+  "reviews",
+  "messages",
+  "homepage",
+  "settings",
+];
 const OWNER_PERMS: AdminPermission[] = [...MANAGER_PERMS, "analytics", "google_analytics", "visitors", "search", "team"];
 
 export const ROLE_PERMISSIONS: Record<AdminRole, ReadonlySet<AdminPermission>> = {
@@ -109,6 +120,9 @@ export function requiredPermissionForAdminPath(pathname: string): AdminPermissio
   if (pathname.startsWith("/admin/products") || pathname.startsWith("/admin/categories")) return "catalog";
   if (pathname.startsWith("/admin/coupons")) return "coupons";
   if (pathname.startsWith("/admin/customers")) return "customers";
+  if (pathname.startsWith("/admin/reviews")) return "reviews";
+  if (pathname.startsWith("/admin/messages")) return "messages";
+  if (pathname.startsWith("/admin/homepage")) return "homepage";
   if (pathname.startsWith("/admin/analytics")) return "analytics";
   if (pathname.startsWith("/admin/google-analytics")) return "google_analytics";
   if (pathname.startsWith("/admin/visitors")) return "visitors";

@@ -2,7 +2,8 @@ import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import { getCookie, setCookie, deleteCookie } from "@tanstack/react-start/server";
 import crypto from "crypto";
 import { sql } from "./db";
-import { assertOrderStatus } from "./order-status";
+import { ensureCareTables, ensureOrderColumns } from "./care-tables";
+import { assertOrderStatus, assertPaymentStatus } from "./order-status";
 import { DEFAULT_STORE_SETTINGS, type StoreSettings } from "./store-settings";
 import {
   ADMIN_ROLES,
@@ -222,7 +223,7 @@ export const assertAdmin = createServerOnlyFn(
   },
 );
 
-const logAdminAction = createServerOnlyFn(
+export const logAdminAction = createServerOnlyFn(
   async (actor: AdminUserView, action: string, target?: string | null) => {
     if (!sql) return;
     try {
@@ -551,16 +552,136 @@ export const adminDeleteCategory = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const adminNavCounts = createServerFn({ method: "GET" }).handler(async () => {
+  const actor = await assertAdmin();
+  const q = db();
+  let pendingOrders = 0;
+  let totalProducts = 0;
+  let openMessages = 0;
+
+  try {
+    if (hasAdminPermission(actor.role, "orders")) {
+      const [row] = await q`SELECT count(*)::int AS n FROM orders WHERE status = 'Pending'`;
+      pendingOrders = Number(row?.n ?? 0);
+    }
+    if (hasAdminPermission(actor.role, "catalog") || hasAdminPermission(actor.role, "rates")) {
+      const [row] = await q`SELECT count(*)::int AS n FROM products`;
+      totalProducts = Number(row?.n ?? 0);
+    }
+    if (hasAdminPermission(actor.role, "messages")) {
+      await ensureCareTables();
+      const [row] = await q`
+        SELECT
+          (SELECT count(*)::int FROM support_tickets WHERE status IN ('Open', 'In Progress')) +
+          (SELECT count(*)::int FROM store_inquiries WHERE status IN ('Open', 'In Progress')) AS n
+      `;
+      openMessages = Number(row?.n ?? 0);
+    }
+  } catch (err) {
+    console.error("adminNavCounts error:", err);
+  }
+
+  return { pendingOrders, totalProducts, openMessages };
+});
+
 const PAGE_SIZE = 100;
 
+export type OrderListFilters = {
+  beforeId?: number;
+  status?: string;
+  search?: string;
+  paymentStatus?: string;
+  courier?: string;
+  dateFrom?: string;
+  dateTo?: string;
+};
+
 export const adminListOrders = createServerFn({ method: "GET" })
-  .validator((data: { beforeId?: number } | undefined) => data ?? {})
+  .validator((data: OrderListFilters | undefined) => data ?? {})
   .handler(async ({ data }) => {
     await assertAdmin("orders");
+    await ensureOrderColumns();
     const q = db();
-    const orders = data.beforeId
-      ? await q`SELECT * FROM orders WHERE id < ${data.beforeId} ORDER BY id DESC LIMIT ${PAGE_SIZE + 1}`
-      : await q`SELECT * FROM orders ORDER BY id DESC LIMIT ${PAGE_SIZE + 1}`;
+
+    const beforeId = Number.isInteger(data.beforeId) ? data.beforeId! : null;
+    const statusFilter = data.status && data.status !== "All" ? data.status : null;
+    const searchRaw = (data.search ?? "").trim();
+    const idDigits = searchRaw.replace(/^(#|NT-)/i, "").trim();
+    const searchNumeric = /^\d+$/.test(idDigits) ? Number(idDigits) : null;
+    const like = searchRaw ? `%${searchRaw}%` : null;
+    const paymentFilter = data.paymentStatus && data.paymentStatus !== "All" ? data.paymentStatus : null;
+    const courierFilter = data.courier && data.courier !== "All" ? data.courier : null;
+    const dateFrom = data.dateFrom && /^\d{4}-\d{2}-\d{2}$/.test(data.dateFrom) ? data.dateFrom : null;
+    const dateTo = data.dateTo && /^\d{4}-\d{2}-\d{2}$/.test(data.dateTo) ? data.dateTo : null;
+
+    const orders = await q`
+      SELECT * FROM orders
+      WHERE (${beforeId}::int IS NULL OR id < ${beforeId}::int)
+        AND (${statusFilter}::text IS NULL OR (
+          CASE WHEN ${statusFilter}::text = 'Confirmed' THEN status IN ('Confirmed', 'Processing')
+               ELSE status = ${statusFilter}::text
+          END
+        ))
+        AND (${paymentFilter}::text IS NULL OR COALESCE(payment_status, 'Unpaid') = ${paymentFilter}::text)
+        AND (${courierFilter}::text IS NULL OR COALESCE(NULLIF(courier, ''), 'PostEx') = ${courierFilter}::text)
+        AND (${dateFrom}::date IS NULL OR (created_at AT TIME ZONE 'Asia/Karachi')::date >= ${dateFrom}::date)
+        AND (${dateTo}::date IS NULL OR (created_at AT TIME ZONE 'Asia/Karachi')::date <= ${dateTo}::date)
+        AND (${like}::text IS NULL OR (
+          (${searchNumeric}::int IS NOT NULL AND id = ${searchNumeric}::int)
+          OR customer_name ILIKE ${like}::text
+          OR customer_email ILIKE ${like}::text
+          OR COALESCE(customer_phone, '') ILIKE ${like}::text
+          OR COALESCE(tracking_number, '') ILIKE ${like}::text
+          OR shipping_address ILIKE ${like}::text
+        ))
+      ORDER BY id DESC
+      LIMIT ${PAGE_SIZE + 1}
+    `;
+
+    const [{ total_matching }] = await q`
+      SELECT count(*)::int AS total_matching FROM orders
+      WHERE (${statusFilter}::text IS NULL OR (
+          CASE WHEN ${statusFilter}::text = 'Confirmed' THEN status IN ('Confirmed', 'Processing')
+               ELSE status = ${statusFilter}::text
+          END
+        ))
+        AND (${paymentFilter}::text IS NULL OR COALESCE(payment_status, 'Unpaid') = ${paymentFilter}::text)
+        AND (${courierFilter}::text IS NULL OR COALESCE(NULLIF(courier, ''), 'PostEx') = ${courierFilter}::text)
+        AND (${dateFrom}::date IS NULL OR (created_at AT TIME ZONE 'Asia/Karachi')::date >= ${dateFrom}::date)
+        AND (${dateTo}::date IS NULL OR (created_at AT TIME ZONE 'Asia/Karachi')::date <= ${dateTo}::date)
+        AND (${like}::text IS NULL OR (
+          (${searchNumeric}::int IS NOT NULL AND id = ${searchNumeric}::int)
+          OR customer_name ILIKE ${like}::text
+          OR customer_email ILIKE ${like}::text
+          OR COALESCE(customer_phone, '') ILIKE ${like}::text
+          OR COALESCE(tracking_number, '') ILIKE ${like}::text
+          OR shipping_address ILIKE ${like}::text
+        ))
+    `;
+
+    const statusRows = await q`
+      SELECT
+        CASE WHEN status = 'Processing' THEN 'Confirmed' ELSE status END AS bucket,
+        count(*)::int AS count
+      FROM orders
+      GROUP BY 1
+    `;
+    const statusCounts: Record<string, number> = {
+      All: 0,
+      Pending: 0,
+      Confirmed: 0,
+      Shipped: 0,
+      Delivered: 0,
+      Cancelled: 0,
+      Returned: 0,
+    };
+    for (const r of statusRows) {
+      const b = String(r.bucket ?? "");
+      const c = Number(r.count ?? 0);
+      statusCounts.All += c;
+      if (b in statusCounts) statusCounts[b] += c;
+    }
+
     const hasMore = orders.length > PAGE_SIZE;
     const page = orders.slice(0, PAGE_SIZE);
     const ids = page.map((o) => o.id as number);
@@ -568,6 +689,8 @@ export const adminListOrders = createServerFn({ method: "GET" })
     return {
       orders: page.map((o) => ({ ...o, items: items.filter((it) => it.order_id === o.id) })),
       nextBeforeId: hasMore ? (page[page.length - 1].id as number) : undefined,
+      totalMatching: Number(total_matching ?? 0),
+      statusCounts,
     };
   });
 
@@ -594,22 +717,46 @@ export const adminBatchUpdateRates = createServerFn({ method: "POST" })
   });
 
 export const adminUpdateOrderTracking = createServerFn({ method: "POST" })
-  .validator((data: { id: number; tracking_number: string; courier?: string; status?: string; admin_notes?: string }) => data)
+  .validator(
+    (data: {
+      id: number;
+      tracking_number: string;
+      courier?: string;
+      status?: string;
+      admin_notes?: string;
+      payment_status?: string;
+      payment_method?: string;
+    }) => data,
+  )
   .handler(async ({ data }) => {
     const actor = await assertAdmin("orders");
+    await ensureOrderColumns();
     const q = db();
     const tracking = data.tracking_number?.trim() || null;
     const courier = data.courier?.trim() || "PostEx";
     const notes = data.admin_notes?.trim() || null;
     const status = data.status || (tracking ? "Shipped" : undefined);
     if (status) assertOrderStatus(status);
+    if (data.payment_status) assertPaymentStatus(data.payment_status);
+    const paymentStatus = data.payment_status || undefined;
+    const paymentMethod = data.payment_method?.trim() || undefined;
 
-    if (status) {
-      await q`UPDATE orders SET tracking_number = ${tracking}, courier = ${courier}, admin_notes = ${notes}, status = ${status} WHERE id = ${data.id}`;
-    } else {
-      await q`UPDATE orders SET tracking_number = ${tracking}, courier = ${courier}, admin_notes = ${notes} WHERE id = ${data.id}`;
-    }
-    await logAdminAction(actor, "order.updated", `#${data.id}${status ? ` -> ${status}` : ""}`);
+    await q`
+      UPDATE orders SET
+        tracking_number = ${tracking},
+        courier = ${courier},
+        admin_notes = ${notes},
+        status = COALESCE(${status ?? null}::text, status),
+        payment_status = COALESCE(${paymentStatus ?? null}::text, payment_status),
+        payment_method = COALESCE(${paymentMethod ?? null}::text, payment_method)
+      WHERE id = ${data.id}
+    `;
+    await bustStoreCache();
+    await logAdminAction(
+      actor,
+      "order.updated",
+      `#${data.id}${status ? ` -> ${status}` : ""}${paymentStatus ? ` (${paymentStatus})` : ""}`,
+    );
     return { ok: true };
   });
 
@@ -628,7 +775,7 @@ export const adminListCustomers = createServerFn({ method: "GET" })
         max(customer_email) AS email,
         max(shipping_address) AS last_address,
         count(*)::int AS orders_count,
-        coalesce(sum(total_amount) FILTER (WHERE status <> 'Cancelled'), 0)::int AS total_spent,
+        coalesce(sum(total_amount) FILTER (WHERE status NOT IN ('Cancelled', 'Returned')), 0)::int AS total_spent,
         max(created_at) AS last_order_at
       FROM orders
       GROUP BY 1
@@ -666,14 +813,14 @@ export const readStoreSettings = createServerOnlyFn(async (): Promise<StoreSetti
 });
 
 export const adminGetSettings = createServerFn({ method: "GET" }).handler(async () => {
-  await assertAdmin(["orders", "settings"]);
+  await assertAdmin(["orders", "settings", "homepage"]);
   return readStoreSettings();
 });
 
 export const adminSaveSettings = createServerFn({ method: "POST" })
   .validator((data: Record<string, string>) => data)
   .handler(async ({ data }) => {
-    const actor = await assertAdmin("settings");
+    const actor = await assertAdmin(["settings", "homepage"]);
     const q = db();
     try {
       await q`
@@ -683,8 +830,9 @@ export const adminSaveSettings = createServerFn({ method: "POST" })
           updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
         )
       `;
+      const validEntries = Object.entries(data).filter(([k]) => k in DEFAULT_STORE_SETTINGS);
       await q.begin(async (tx) => {
-        for (const [k, v] of Object.entries(data)) {
+        for (const [k, v] of validEntries) {
           await tx`
             INSERT INTO store_settings (key, value, updated_at)
             VALUES (${k}, ${String(v)}, NOW())
@@ -693,7 +841,7 @@ export const adminSaveSettings = createServerFn({ method: "POST" })
         }
       });
       await bustStoreCache();
-      await logAdminAction(actor, "settings.updated", Object.keys(data).join(", "));
+      await logAdminAction(actor, "settings.updated", validEntries.map(([k]) => k).join(", "));
       return { ok: true };
     } catch (err) {
       console.error("adminSaveSettings failed:", err);
@@ -778,11 +926,11 @@ export const adminGetAnalytics = createServerFn({ method: "GET" }).handler(async
   try {
     const [rev] = await q`
       SELECT
-        coalesce(sum(total_amount) FILTER (WHERE status <> 'Cancelled'), 0)::int AS total_revenue,
+        coalesce(sum(total_amount) FILTER (WHERE status NOT IN ('Cancelled', 'Returned')), 0)::int AS total_revenue,
         count(*)::int AS total_orders,
         coalesce(count(*) FILTER (WHERE status = 'Delivered'), 0)::int AS delivered_orders,
         coalesce(count(*) FILTER (WHERE status = 'Pending'), 0)::int AS pending_orders,
-        coalesce(avg(total_amount) FILTER (WHERE status <> 'Cancelled'), 0)::int AS avg_order_value
+        coalesce(avg(total_amount) FILTER (WHERE status NOT IN ('Cancelled', 'Returned')), 0)::int AS avg_order_value
       FROM orders
     `;
 
@@ -793,23 +941,23 @@ export const adminGetAnalytics = createServerFn({ method: "GET" }).handler(async
         sum(oi.quantity * oi.price)::int AS total_sales
       FROM order_items oi
       JOIN orders o ON o.id = oi.order_id
-      WHERE o.status <> 'Cancelled'
+      WHERE o.status NOT IN ('Cancelled', 'Returned')
       GROUP BY oi.product_name
       ORDER BY total_sales DESC
       LIMIT 8
     `;
 
     const statusCounts = await q`
-      SELECT status, count(*)::int AS count
+      SELECT CASE WHEN status = 'Processing' THEN 'Confirmed' ELSE status END AS status, count(*)::int AS count
       FROM orders
-      GROUP BY status
+      GROUP BY 1
     `;
 
     const recentDaily = await q`
       SELECT
         to_char(created_at, 'YYYY-MM-DD') AS day,
         count(*)::int AS orders,
-        coalesce(sum(total_amount) FILTER (WHERE status <> 'Cancelled'), 0)::int AS revenue
+        coalesce(sum(total_amount) FILTER (WHERE status NOT IN ('Cancelled', 'Returned')), 0)::int AS revenue
       FROM orders
       WHERE created_at >= NOW() - INTERVAL '30 days'
       GROUP BY 1

@@ -355,6 +355,51 @@ export async function initDb() {
     await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS admin_notes TEXT`;
     await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS coupon_code TEXT`;
     await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount_amount INTEGER DEFAULT 0`;
+    await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'Unpaid'`;
+    await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method TEXT NOT NULL DEFAULT 'COD'`;
+
+    await sql`ALTER TABLE reviews ADD COLUMN IF NOT EXISTS approved BOOLEAN NOT NULL DEFAULT TRUE`;
+    await sql`ALTER TABLE reviews ADD COLUMN IF NOT EXISTS admin_reply TEXT`;
+    await sql`ALTER TABLE reviews ADD COLUMN IF NOT EXISTS admin_replied_at TIMESTAMP WITH TIME ZONE`;
+
+    await sql`ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS admin_reply TEXT`;
+    await sql`ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS replied_by TEXT`;
+    await sql`ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS replied_at TIMESTAMP WITH TIME ZONE`;
+    await sql`ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()`;
+
+    await sql`
+      CREATE TABLE IF NOT EXISTS product_questions (
+        id SERIAL PRIMARY KEY,
+        product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+        user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        author_name TEXT NOT NULL,
+        author_email TEXT,
+        question TEXT NOT NULL,
+        answer TEXT,
+        answered_by TEXT,
+        answered_at TIMESTAMP WITH TIME ZONE,
+        published BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+      )
+    `;
+
+    await sql`
+      CREATE TABLE IF NOT EXISTS store_inquiries (
+        id SERIAL PRIMARY KEY,
+        kind TEXT NOT NULL,
+        sender_name TEXT NOT NULL,
+        sender_email TEXT,
+        sender_phone TEXT,
+        city TEXT,
+        subject TEXT NOT NULL,
+        message TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'Open',
+        admin_notes TEXT,
+        replied_by TEXT,
+        replied_at TIMESTAMP WITH TIME ZONE,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+      )
+    `;
 
     await sql`ALTER TABLE coupons ADD COLUMN IF NOT EXISTS min_order_amount INTEGER DEFAULT 0`;
     await sql`ALTER TABLE coupons ADD COLUMN IF NOT EXISTS times_used INTEGER DEFAULT 0`;

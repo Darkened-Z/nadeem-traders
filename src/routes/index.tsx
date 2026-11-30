@@ -12,7 +12,7 @@ import {
   useStoreSettings,
   stagger,
 } from "../components/store-layout";
-import { sanitizeWhatsappNumber } from "../lib/store-settings";
+import { parseCsvIds, sanitizeWhatsappNumber } from "../lib/store-settings";
 
 export const Route = createFileRoute("/")({
   head: ({ matches }) => ({
@@ -59,10 +59,23 @@ const STEPS = [
 
 function HomePage() {
   const { categories, products, currentUser } = useStoreData();
+  const settings = useStoreSettings();
 
-  const trending = categories
-    .map((c) => products.find((p) => p.category_id === c.id))
-    .filter(Boolean);
+  const featuredCatIds = parseCsvIds(settings.featured_category_ids);
+  const featuredCategories = featuredCatIds.length
+    ? featuredCatIds
+        .map((id) => categories.find((c) => Number(c.id) === id))
+        .filter((c): c is (typeof categories)[number] => Boolean(c))
+    : categories;
+
+  const customTrendingIds = parseCsvIds(settings.trending_product_ids);
+  const trending = customTrendingIds.length
+    ? customTrendingIds
+        .map((id) => products.find((p) => Number(p.id) === id))
+        .filter((p): p is (typeof products)[number] => Boolean(p))
+    : categories
+        .map((c) => products.find((p) => p.category_id === c.id))
+        .filter(Boolean);
 
   const categoryRows = categories
     .map((c) => ({ category: c, items: products.filter((p) => p.category_id === c.id) }))
@@ -100,7 +113,7 @@ function HomePage() {
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:space-y-16 sm:px-6 sm:py-14">
         <section>
           <SectionHeader title="Shop By Category" subtitle="Apna Section Chuno." href="/categories" />
-          <CategoryRail categories={categories} />
+          <CategoryRail categories={featuredCategories.length > 0 ? featuredCategories : categories} />
         </section>
 
         <TrendingSection products={trending} />
@@ -289,6 +302,7 @@ const HERO_SLIDES = [
 const SLIDE_MS = 5000;
 
 function Hero() {
+  const settings = useStoreSettings();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -374,26 +388,26 @@ function Hero() {
 
       <div className="relative z-10 mx-auto -mt-14 max-w-7xl px-4 pb-10 sm:-mt-20 sm:px-6 lg:mt-0 lg:flex lg:h-full lg:items-center lg:pb-0">
         <div className="hero-parallax-text lg:max-w-[46%]">
-          <p className="animate-fade-up text-sm font-semibold text-[#E6CE9C]">Apka Trusted Stop</p>
+          <p className="animate-fade-up text-sm font-semibold text-[#E6CE9C]">{settings.hero_eyebrow || "Apka Trusted Stop"}</p>
           <h1 style={{ animationDelay: "120ms" }} className="animate-fade-up mt-3 font-display text-[2.5rem] font-semibold leading-[1.02] sm:text-6xl xl:text-7xl">
-            Good Food Starts With Good Ingredients.
+            {settings.hero_title || "Good Food Starts With Good Ingredients."}
           </h1>
           <p style={{ animationDelay: "240ms" }} className="animate-fade-up mt-4 max-w-md text-base leading-relaxed text-white/80">
-            Dry Fruits, Seeds Aur Masalay — Duniya Bhar Se Chun Kar, Aapke Kitchen Tak. 100% Purity, Zero Milawat.
+            {settings.hero_subtitle || "Dry Fruits, Seeds Aur Masalay — Duniya Bhar Se Chun Kar, Aapke Kitchen Tak. 100% Purity, Zero Milawat."}
           </p>
           <div style={{ animationDelay: "360ms" }} className="animate-fade-up mt-7 flex gap-3">
             <Link
               to="/shop"
               className="btn-swipe flex-1 bg-white py-3.5 text-center text-sm font-semibold text-[#141311] sm:flex-none sm:px-8"
             >
-              Shop Now
+              {settings.hero_primary_cta || "Shop Now"}
             </Link>
             <Link
               to="/categories"
               className="btn-swipe flex-1 border border-white/60 py-3.5 text-center text-sm font-semibold text-white sm:flex-none sm:px-8"
               style={{ "--swipe": "#fff" } as React.CSSProperties}
             >
-              Categories
+              {settings.hero_secondary_cta || "Categories"}
             </Link>
           </div>
 
@@ -414,11 +428,13 @@ function WhatsAppBand() {
       <div data-reveal className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-14">
         <div>
           <h2 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">
-            Need Larger Quantities?
+            {settings.wholesale_band_title || "Need Larger Quantities?"}
           </h2>
           <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/75">
-            For larger quantities or custom quotations, you can contact us directly —{" "}
-            <strong className="font-semibold text-white">Jitna Zyada Saman, Utna Behtar Rate.</strong>
+            {settings.wholesale_band_subtitle || "For larger quantities or custom quotations, you can contact us directly —"}{" "}
+            <strong className="font-semibold text-white">
+              {settings.wholesale_band_highlight || "Jitna Zyada Saman, Utna Behtar Rate."}
+            </strong>
           </p>
         </div>
         <a
@@ -428,7 +444,7 @@ function WhatsAppBand() {
           className="btn-swipe shrink-0 bg-[#25D366] px-7 py-3.5 text-center text-sm font-semibold text-[#0B3D1F]"
           style={{ "--swipe": "#fff", "--swipe-fg": "#0B3D1F" } as React.CSSProperties}
         >
-          Contact For Quotation
+          {settings.wholesale_band_cta || "Contact For Quotation"}
         </a>
       </div>
     </section>

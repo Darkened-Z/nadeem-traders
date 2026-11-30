@@ -1,20 +1,81 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Fragment, useState } from "react";
+import { Fragment, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Loader2, Download, Truck, ExternalLink, MessageCircle, Save, Printer, X } from "lucide-react";
+import {
+  ChevronDown,
+  Loader2,
+  Download,
+  Truck,
+  ExternalLink,
+  MessageCircle,
+  Save,
+  Printer,
+  X,
+  Search,
+} from "lucide-react";
 import { toast } from "sonner";
-import { adminListOrders, adminUpdateOrderTracking, adminGetSettings } from "../lib/admin";
+import { adminListOrders, adminUpdateOrderTracking, adminGetSettings, type OrderListFilters } from "../lib/admin";
 import { DEFAULT_STORE_SETTINGS, type StoreSettings } from "../lib/store-settings";
 import { updateOrderStatus } from "../lib/actions";
-import { ORDER_STATUSES as STATUSES } from "../lib/order-status";
+import {
+  ORDER_STATUSES,
+  PAYMENT_METHODS,
+  PAYMENT_STATUSES,
+  normalizeOrderStatus,
+} from "../lib/order-status";
 import { useAdminInfiniteQuery, useAdminQuery } from "../components/admin-shell";
 import { Badge, Button, EmptyState, PageHeader, errorMessage, inputClass } from "../components/admin-ui";
 
 const COURIERS = ["PostEx", "TCS", "M&P", "Leopards", "Trax"];
 
+const STATUS_TABS: { key: string; label: string }[] = [
+  { key: "All", label: "All" },
+  { key: "Pending", label: "To confirm" },
+  { key: "Confirmed", label: "To ship" },
+  { key: "Shipped", label: "Shipped" },
+  { key: "Delivered", label: "Delivered" },
+  { key: "Cancelled", label: "Cancelled" },
+  { key: "Returned", label: "Returned" },
+];
+
 export const Route = createFileRoute("/admin/orders")({
   component: OrdersPage,
 });
+
+interface OrderItemRow {
+  id: number;
+  order_id: number;
+  product_id: number | null;
+  product_name: string;
+  quantity: number;
+  price: number;
+}
+
+interface AdminOrderRow {
+  id: number;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string | null;
+  shipping_address: string;
+  total_amount: number;
+  discount_amount?: number | null;
+  status: string;
+  tracking_number: string | null;
+  courier: string | null;
+  admin_notes: string | null;
+  payment_status?: string | null;
+  payment_method?: string | null;
+  created_at: string | Date;
+  items: OrderItemRow[];
+}
+
+interface OrderDraft {
+  tracking: string;
+  courier: string;
+  paymentStatus: string;
+  paymentMethod: string;
+  adminNotes: string;
+}
 
 function formatPakPhone(raw?: string | null): string {
   if (!raw) return "";
@@ -24,20 +85,96 @@ function formatPakPhone(raw?: string | null): string {
   return cleaned;
 }
 
+function formatPlacedAt(raw: string | Date): string {
+  return new Date(raw).toLocaleString("en-PK", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Karachi",
+  });
+}
+
+function extractCityHint(address: string): string {
+  const parts = address
+    .split(/[,\n]+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return "";
+  return parts[parts.length - 1].slice(0, 32);
+}
+
+const EMPTY_FILTER_FORM = {
+  search: "",
+  paymentStatus: "All",
+  courier: "All",
+  dateFrom: "",
+  dateTo: "",
+};
+
 function OrdersPage() {
   const qc = useQueryClient();
   const { data: settingsData } = useAdminQuery(["settings"], () => adminGetSettings());
   const storeSettings = settingsData ?? DEFAULT_STORE_SETTINGS;
+
+  const [activeStatus, setActiveStatus] = useState<string>("All");
+  const [filterDraft, setFilterDraft] = useState(EMPTY_FILTER_FORM);
+  const [appliedFilters, setAppliedFilters] = useState<Omit<OrderListFilters, "beforeId" | "status">>(EMPTY_FILTER_FORM);
+
+  const queryFilters: Omit<OrderListFilters, "beforeId"> = {
+    status: activeStatus,
+    search: appliedFilters.search,
+    paymentStatus: appliedFilters.paymentStatus,
+    courier: appliedFilters.courier,
+    dateFrom: appliedFilters.dateFrom,
+    dateTo: appliedFilters.dateTo,
+  };
+
   const { data, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useAdminInfiniteQuery(
-    ["orders"],
-    (beforeId: number | undefined) => adminListOrders({ data: { beforeId } }),
+    ["orders", queryFilters],
+    (beforeId: number | undefined) => adminListOrders({ data: { ...queryFilters, beforeId } }),
     (last) => last.nextBeforeId,
   );
+
   const [open, setOpen] = useState<number | null>(null);
   const [updating, setUpdating] = useState<number | null>(null);
-  const [trackingForm, setTrackingForm] = useState<Record<number, { tracking: string; courier: string }>>({});
-  const [savingTracking, setSavingTracking] = useState<number | null>(null);
-  const [printOrder, setPrintOrder] = useState<any | null>(null);
+  const [drafts, setDrafts] = useState<Record<number, OrderDraft>>({});
+  const [savingOrderId, setSavingOrderId] = useState<number | null>(null);
+  const [printOrder, setPrintOrder] = useState<AdminOrderRow | null>(null);
+
+  const pages = data?.pages ?? [];
+  const list = pages.flatMap((p) => p.orders) as unknown as AdminOrderRow[];
+  const statusCounts = pages[0]?.statusCounts ?? {};
+  const totalMatching = pages[0]?.totalMatching ?? list.length;
+
+  const getDraft = (o: AdminOrderRow): OrderDraft =>
+    drafts[o.id] ?? {
+      tracking: o.tracking_number || "",
+      courier: o.courier || "PostEx",
+      paymentStatus: o.payment_status || "Unpaid",
+      paymentMethod: o.payment_method || "COD",
+      adminNotes: o.admin_notes || "",
+    };
+
+  const patchDraft = (o: AdminOrderRow, patch: Partial<OrderDraft>) => {
+    setDrafts((prev) => ({
+      ...prev,
+      [o.id]: { ...getDraft(o), ...patch },
+    }));
+  };
+
+  const handleApplyFilters = (e: FormEvent) => {
+    e.preventDefault();
+    setAppliedFilters({ ...filterDraft });
+  };
+
+  const handleResetFilters = () => {
+    setFilterDraft(EMPTY_FILTER_FORM);
+    setAppliedFilters(EMPTY_FILTER_FORM);
+    setActiveStatus("All");
+  };
 
   const changeStatus = async (id: number, status: string) => {
     setUpdating(id);
@@ -52,28 +189,33 @@ function OrdersPage() {
     }
   };
 
-  const saveTracking = async (order: any) => {
-    const current = trackingForm[order.id] || { tracking: order.tracking_number || "", courier: order.courier || "PostEx" };
-    setSavingTracking(order.id);
+  const saveOrderDetails = async (order: AdminOrderRow) => {
+    const current = getDraft(order);
+    setSavingOrderId(order.id);
     try {
       await adminUpdateOrderTracking({
         data: {
           id: order.id,
           tracking_number: current.tracking,
           courier: current.courier,
-          status: order.status === "Pending" && current.tracking.trim() ? "Shipped" : undefined,
+          payment_status: current.paymentStatus,
+          payment_method: current.paymentMethod,
+          admin_notes: current.adminNotes,
+          status:
+            (order.status === "Pending" || order.status === "Confirmed" || order.status === "Processing") &&
+            current.tracking.trim()
+              ? "Shipped"
+              : undefined,
         },
       });
-      toast.success(`Tracking updated for Order #${order.id}`);
+      toast.success(`Saved dispatch & payment details for Order #${order.id}`);
       await qc.invalidateQueries({ queryKey: ["admin"] });
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
-      setSavingTracking(null);
+      setSavingOrderId(null);
     }
   };
-
-  const list = (data?.pages.flatMap((p) => p.orders) ?? []) as any[];
 
   const exportCSV = () => {
     if (list.length === 0) {
@@ -88,15 +230,16 @@ function OrdersPage() {
       "Email",
       "Shipping Address",
       "Total Amount (PKR)",
-      "Status",
+      "Payment Status",
+      "Payment Method",
+      "Fulfillment Status",
       "Courier",
       "Tracking Number",
+      "Admin Notes",
       "Items Summary",
     ];
     const rows = list.map((o) => {
-      const itemsSummary = (o.items || [])
-        .map((it: any) => `${it.quantity}x ${it.product_name}`)
-        .join(" | ");
+      const itemsSummary = (o.items || []).map((it) => `${it.quantity}x ${it.product_name}`).join(" | ");
       return [
         o.id,
         new Date(o.created_at).toISOString().split("T")[0],
@@ -105,16 +248,18 @@ function OrdersPage() {
         `"${(o.customer_email || "").replace(/"/g, '""')}"`,
         `"${(o.shipping_address || "").replace(/"/g, '""')}"`,
         o.total_amount,
-        o.status,
+        o.payment_status || "Unpaid",
+        o.payment_method || "COD",
+        normalizeOrderStatus(o.status),
         o.courier || "PostEx",
         `"${(o.tracking_number || "").replace(/"/g, '""')}"`,
+        `"${(o.admin_notes || "").replace(/"/g, '""')}"`,
         `"${itemsSummary.replace(/"/g, '""')}"`,
       ].join(",");
     });
     const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n");
-    const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
+    link.setAttribute("href", encodeURI(csvContent));
     link.setAttribute("download", `nadeem-traders-orders-${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
@@ -122,255 +267,467 @@ function OrdersPage() {
     toast.success("Orders exported to CSV");
   };
 
+  const hasActiveFilters =
+    activeStatus !== "All" ||
+    Boolean(appliedFilters.search) ||
+    appliedFilters.paymentStatus !== "All" ||
+    appliedFilters.courier !== "All" ||
+    Boolean(appliedFilters.dateFrom) ||
+    Boolean(appliedFilters.dateTo);
+
   return (
     <>
       <PageHeader
-        title="Orders"
+        title={`Orders${!isLoading ? ` (${totalMatching})` : ""}`}
         actions={
           <Button variant="secondary" onClick={exportCSV} disabled={list.length === 0}>
             <Download className="h-4 w-4" /> Export CSV (PostEx)
           </Button>
         }
       />
+
+      {/* Status Filter Tabs */}
+      <div className="mb-3 flex flex-wrap gap-1.5">
+        {STATUS_TABS.map((tab) => {
+          const active = activeStatus === tab.key;
+          const count = statusCounts[tab.key] ?? 0;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                setActiveStatus(tab.key);
+                setOpen(null);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                active
+                  ? "bg-[#1A1A1A] text-white shadow-sm"
+                  : "bg-white text-[#4A4A4A] ring-1 ring-black/[0.08] hover:bg-[#FAFAFA]"
+              }`}
+            >
+              <span>{tab.label}</span>
+              {tab.key === "Pending" && count > 0 ? (
+                <span className="inline-flex min-w-[1.125rem] items-center justify-center rounded-full bg-[#EA580C] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                  {count}
+                </span>
+              ) : count > 0 && tab.key !== "All" ? (
+                <span className={`text-[11px] tabular-nums ${active ? "text-white/75" : "text-[#8A8A8A]"}`}>{count}</span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Search & Multi-Filter Bar */}
+      <form
+        onSubmit={handleApplyFilters}
+        className="mb-4 rounded-xl bg-white p-3 shadow-[0_1px_0_0_rgba(26,26,26,0.07)] ring-1 ring-black/[0.06]"
+      >
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+          <label className="block lg:col-span-4">
+            <span className="mb-1 block text-[11px] font-medium text-[#616161]">Search</span>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8A8A8A]" />
+              <input
+                type="text"
+                placeholder="Order #, email, name, phone, CN"
+                value={filterDraft.search}
+                onChange={(e) => setFilterDraft((prev) => ({ ...prev, search: e.target.value }))}
+                className={`${inputClass} pl-8`}
+              />
+            </div>
+          </label>
+
+          <label className="block lg:col-span-2">
+            <span className="mb-1 block text-[11px] font-medium text-[#616161]">Payment</span>
+            <select
+              value={filterDraft.paymentStatus}
+              onChange={(e) => setFilterDraft((prev) => ({ ...prev, paymentStatus: e.target.value }))}
+              className={inputClass}
+            >
+              <option value="All">All</option>
+              {PAYMENT_STATUSES.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block lg:col-span-2">
+            <span className="mb-1 block text-[11px] font-medium text-[#616161]">Courier</span>
+            <select
+              value={filterDraft.courier}
+              onChange={(e) => setFilterDraft((prev) => ({ ...prev, courier: e.target.value }))}
+              className={inputClass}
+            >
+              <option value="All">All</option>
+              {COURIERS.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block lg:col-span-1">
+            <span className="mb-1 block text-[11px] font-medium text-[#616161]">From</span>
+            <input
+              type="date"
+              value={filterDraft.dateFrom}
+              onChange={(e) => setFilterDraft((prev) => ({ ...prev, dateFrom: e.target.value }))}
+              className={inputClass}
+            />
+          </label>
+
+          <label className="block lg:col-span-1">
+            <span className="mb-1 block text-[11px] font-medium text-[#616161]">To</span>
+            <input
+              type="date"
+              value={filterDraft.dateTo}
+              onChange={(e) => setFilterDraft((prev) => ({ ...prev, dateTo: e.target.value }))}
+              className={inputClass}
+            />
+          </label>
+
+          <div className="flex items-center gap-1.5 lg:col-span-2 lg:justify-end">
+            <Button type="submit" variant="primary" className="px-3.5 py-1.5">
+              Apply
+            </Button>
+            {hasActiveFilters && (
+              <Button type="button" variant="secondary" onClick={handleResetFilters} className="px-3 py-1.5">
+                Reset
+              </Button>
+            )}
+          </div>
+        </div>
+      </form>
+
       <div className="overflow-hidden rounded-xl bg-white shadow-[0_1px_0_0_rgba(26,26,26,0.07)] ring-1 ring-black/[0.06]">
         {isLoading ? (
           <Loader2 className="mx-auto my-16 h-6 w-6 animate-spin text-[#616161]" />
         ) : list.length === 0 ? (
-          <EmptyState title="No orders yet" body="When customers check out, their orders appear here." />
+          <EmptyState
+            title={hasActiveFilters ? "No matching orders" : "No orders yet"}
+            body={
+              hasActiveFilters
+                ? "Try clearing your search or status/date filters."
+                : "When customers check out, their orders appear here."
+            }
+            action={
+              hasActiveFilters ? (
+                <Button variant="secondary" onClick={handleResetFilters}>
+                  Reset filters
+                </Button>
+              ) : undefined
+            }
+          />
         ) : (
-          <table className="w-full text-left text-[13px]">
-            <thead className="hidden bg-[#F7F7F7] text-xs font-semibold text-[#616161] sm:table-header-group">
-              <tr>
-                <th className="px-4 py-2">Order</th>
-                <th className="py-2 pr-3">Date</th>
-                <th className="py-2 pr-3">Customer</th>
-                <th className="py-2 pr-3">Courier / Tracking</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2 pr-3 text-right">Total</th>
-                <th className="py-2 pr-4 text-center">Print Slip</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EBEBEB]">
-              {list.map((o) => {
-                const phoneForWa = formatPakPhone(o.customer_phone);
-                const currentTracking = trackingForm[o.id]?.tracking ?? (o.tracking_number || "");
-                const currentCourier = trackingForm[o.id]?.courier ?? (o.courier || "PostEx");
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[13px]">
+              <thead className="bg-[#F7F7F7] text-xs font-semibold text-[#616161]">
+                <tr>
+                  <th className="px-4 py-2.5">Order</th>
+                  <th className="py-2.5 pr-3">Customer</th>
+                  <th className="hidden py-2.5 pr-3 md:table-cell">Placed</th>
+                  <th className="hidden py-2.5 pr-3 sm:table-cell">Payment</th>
+                  <th className="py-2.5 pr-3">Fulfilment</th>
+                  <th className="hidden py-2.5 pr-3 lg:table-cell">Shipping</th>
+                  <th className="py-2.5 pr-3 text-right">Total</th>
+                  <th className="py-2.5 pr-4 text-center">Slip</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EBEBEB]">
+                {list.map((o) => {
+                  const phoneForWa = formatPakPhone(o.customer_phone);
+                  const draft = getDraft(o);
+                  const displayStatus = normalizeOrderStatus(o.status);
+                  const paymentStatus = o.payment_status || "Unpaid";
+                  const paymentMethod = o.payment_method || "COD";
+                  const cityHint = extractCityHint(o.shipping_address);
 
-                const confirmMsg = `Assalam-o-Alaikum ${o.customer_name}! Aapka Nadeem Traders order #${o.id} confirm ho chuka hai.\nTotal Bill: Rs. ${Number(o.total_amount).toLocaleString()} (Cash on Delivery via PostEx Courier).\nAddress: ${o.shipping_address}\nShukriya!`;
-                const trackUrl = currentTracking && currentCourier.toLowerCase().includes("postex")
-                  ? `https://postex.pk/tracking?cn=${encodeURIComponent(currentTracking)}`
-                  : null;
-                const trackingMsg = `Assalam-o-Alaikum ${o.customer_name}! Aapka Nadeem Traders order #${o.id} dispatch ho gaya hai via ${currentCourier}.\nTracking Number (CN): ${currentTracking || "Pending"}${trackUrl ? `\nTrack karein: ${trackUrl}` : ""}\nShukriya!`;
+                  const confirmMsg = `Assalam-o-Alaikum ${o.customer_name}! Aapka Nadeem Traders order #${o.id} confirm ho chuka hai.\nTotal Bill: Rs. ${Number(o.total_amount).toLocaleString()} (${paymentMethod}).\nAddress: ${o.shipping_address}\nShukriya!`;
+                  const trackUrl =
+                    draft.tracking && draft.courier.toLowerCase().includes("postex")
+                      ? `https://postex.pk/tracking?cn=${encodeURIComponent(draft.tracking)}`
+                      : null;
+                  const trackingMsg = `Assalam-o-Alaikum ${o.customer_name}! Aapka Nadeem Traders order #${o.id} dispatch ho gaya hai via ${draft.courier}.\nTracking Number (CN): ${draft.tracking || "Pending"}${trackUrl ? `\nTrack karein: ${trackUrl}` : ""}\nShukriya!`;
 
-                return (
-                  <Fragment key={o.id}>
-                    <tr onClick={() => setOpen(open === o.id ? null : o.id)} className="cursor-pointer hover:bg-[#FAFAFA]">
-                      <td className="px-4 py-3 font-semibold">
-                        <span className="flex items-center gap-1">
-                          <ChevronDown className={`h-3.5 w-3.5 text-[#8A8A8A] transition-transform ${open === o.id ? "rotate-180" : ""}`} />#{o.id}
-                        </span>
-                      </td>
-                      <td className="hidden py-3 pr-3 text-[#616161] sm:table-cell">
-                        {new Date(o.created_at).toLocaleDateString("en-PK", { day: "numeric", month: "short" })}
-                      </td>
-                      <td className="py-3 pr-3 font-medium text-[#303030]">{o.customer_name}</td>
-                      <td className="py-3 pr-3 text-xs text-[#616161]">
-                        {o.tracking_number ? (
-                          <span className="inline-flex items-center gap-1 font-mono text-[#005BD3]">
-                            <Truck className="h-3 w-3" /> {o.courier || "PostEx"}: {o.tracking_number}
+                  return (
+                    <Fragment key={o.id}>
+                      <tr onClick={() => setOpen(open === o.id ? null : o.id)} className="cursor-pointer hover:bg-[#FAFAFA]">
+                        <td className="px-4 py-3 font-semibold whitespace-nowrap">
+                          <span className="flex items-center gap-1">
+                            <ChevronDown
+                              className={`h-3.5 w-3.5 text-[#8A8A8A] transition-transform ${open === o.id ? "rotate-180" : ""}`}
+                            />
+                            #{o.id}
                           </span>
-                        ) : (
-                          <span className="text-[#8A8A8A]">PostEx COD</span>
-                        )}
-                      </td>
-                      <td className="py-3 pr-3">
-                        <Badge tone={o.status}>{o.status}</Badge>
-                      </td>
-                      <td className="py-3 pr-3 text-right font-medium">Rs. {Number(o.total_amount).toLocaleString()}</td>
-                      <td className="py-3 pr-4 text-center">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setPrintOrder(o);
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#8A8A8A]/30 bg-white px-2.5 py-1 text-xs font-medium text-[#303030] hover:bg-[#FAFAFA] transition-colors"
-                          title="Print PostEx Packing Slip / Invoice"
-                        >
-                          <Printer className="h-3 w-3 text-[#616161]" /> Slip
-                        </button>
-                      </td>
-                    </tr>
-                    {open === o.id && (
-                      <tr className="bg-[#FAFAFA]">
-                        <td colSpan={6} className="px-4 py-4">
-                          <div className="grid gap-6 lg:grid-cols-3">
-                            {/* Column 1: Order Items & Delivery */}
-                            <div className="lg:col-span-1 space-y-3">
-                              <p className="text-xs font-semibold uppercase tracking-wider text-[#616161]">Items ({o.items?.length || 0})</p>
-                              <ul className="space-y-1.5 rounded-lg bg-white p-3 ring-1 ring-black/[0.05]">
-                                {o.items.map((it: any) => (
-                                  <li key={it.id} className="flex justify-between gap-3 text-xs">
-                                    <span className="font-medium text-[#303030]">
-                                      {it.quantity}× {it.product_name}
-                                    </span>
-                                    <span className="text-[#616161]">Rs. {(it.price * it.quantity).toLocaleString()}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                              <div>
-                                <p className="text-xs font-semibold uppercase tracking-wider text-[#616161]">Deliver to</p>
-                                <p className="mt-1 whitespace-pre-line text-xs font-medium text-[#303030]">{o.shipping_address}</p>
-                                <div className="mt-1.5 flex flex-wrap gap-2 text-xs text-[#616161]">
-                                  {o.customer_phone && (
-                                    <a href={`tel:${o.customer_phone}`} className="text-[#005BD3] hover:underline font-mono">
-                                      {o.customer_phone}
-                                    </a>
-                                  )}
-                                  {o.customer_email && <span>· {o.customer_email}</span>}
+                        </td>
+                        <td className="py-3 pr-3 min-w-[10rem]">
+                          <div className="font-medium text-[#303030]">{o.customer_name}</div>
+                          <div className="text-[11px] text-[#616161] truncate max-w-[14rem]">
+                            {o.customer_phone || o.customer_email}
+                          </div>
+                        </td>
+                        <td className="hidden py-3 pr-3 text-xs text-[#616161] whitespace-nowrap md:table-cell">
+                          {formatPlacedAt(o.created_at)}
+                        </td>
+                        <td className="hidden py-3 pr-3 whitespace-nowrap sm:table-cell">
+                          <div className="flex items-center gap-1">
+                            <Badge tone={paymentStatus}>{paymentStatus}</Badge>
+                            <Badge tone="draft">{paymentMethod}</Badge>
+                          </div>
+                        </td>
+                        <td className="py-3 pr-3 whitespace-nowrap">
+                          <Badge tone={displayStatus}>{displayStatus}</Badge>
+                        </td>
+                        <td className="hidden py-3 pr-3 text-xs text-[#616161] lg:table-cell">
+                          {o.tracking_number ? (
+                            <div className="inline-flex items-center gap-1 font-mono text-[#005BD3]">
+                              <Truck className="h-3 w-3 shrink-0" />
+                              <span>
+                                {o.courier || "PostEx"}: {o.tracking_number}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="font-medium text-[#303030]">{o.courier || "Standard delivery"}</div>
+                          )}
+                          {cityHint && <div className="text-[11px] text-[#8A8A8A] truncate max-w-[11rem]">{cityHint}</div>}
+                        </td>
+                        <td className="py-3 pr-3 text-right font-medium whitespace-nowrap">
+                          Rs. {Number(o.total_amount).toLocaleString()}
+                        </td>
+                        <td className="py-3 pr-4 text-center">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPrintOrder(o);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#8A8A8A]/30 bg-white px-2.5 py-1 text-xs font-medium text-[#303030] hover:bg-[#FAFAFA] transition-colors"
+                            title="Print PostEx Packing Slip / Invoice"
+                          >
+                            <Printer className="h-3 w-3 text-[#616161]" /> Slip
+                          </button>
+                        </td>
+                      </tr>
+                      {open === o.id && (
+                        <tr className="bg-[#FAFAFA]">
+                          <td colSpan={8} className="px-4 py-4">
+                            <div className="grid gap-6 lg:grid-cols-3">
+                              {/* Column 1: Order Items & Delivery */}
+                              <div className="space-y-3">
+                                <p className="text-xs font-semibold uppercase tracking-wider text-[#616161]">
+                                  Items ({o.items?.length || 0})
+                                </p>
+                                <ul className="space-y-1.5 rounded-lg bg-white p-3 ring-1 ring-black/[0.05]">
+                                  {o.items.map((it) => (
+                                    <li key={it.id} className="flex justify-between gap-3 text-xs">
+                                      <span className="font-medium text-[#303030]">
+                                        {it.quantity}× {it.product_name}
+                                      </span>
+                                      <span className="text-[#616161]">Rs. {(it.price * it.quantity).toLocaleString()}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wider text-[#616161]">Deliver to</p>
+                                  <p className="mt-1 whitespace-pre-line text-xs font-medium text-[#303030]">
+                                    {o.shipping_address}
+                                  </p>
+                                  <div className="mt-1.5 flex flex-wrap gap-2 text-xs text-[#616161]">
+                                    {o.customer_phone && (
+                                      <a href={`tel:${o.customer_phone}`} className="text-[#005BD3] hover:underline font-mono">
+                                        {o.customer_phone}
+                                      </a>
+                                    )}
+                                    {o.customer_email && <span>· {o.customer_email}</span>}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
 
-                            {/* Column 2: PostEx Courier Tracking */}
-                            <div className="space-y-3 rounded-xl bg-white p-4 ring-1 ring-black/[0.05]">
-                              <div className="flex items-center gap-2">
-                                <Truck className="h-4 w-4 text-[#166534]" />
-                                <span className="text-xs font-semibold text-[#303030]">PostEx Courier & Dispatch</span>
+                              {/* Column 2: Courier, Payment & Admin Notes */}
+                              <div className="space-y-3 rounded-xl bg-white p-4 ring-1 ring-black/[0.05]">
+                                <div className="flex items-center gap-2">
+                                  <Truck className="h-4 w-4 text-[#166534]" />
+                                  <span className="text-xs font-semibold text-[#303030]">
+                                    Dispatch, Payment &amp; Notes
+                                  </span>
+                                </div>
+                                <div className="space-y-2.5">
+                                  <div className="grid grid-cols-2 gap-2">
+                                    <label className="block text-xs text-[#616161]">
+                                      Courier
+                                      <select
+                                        value={draft.courier}
+                                        onChange={(e) => patchDraft(o, { courier: e.target.value })}
+                                        className={`${inputClass} mt-1`}
+                                      >
+                                        {COURIERS.map((c) => (
+                                          <option key={c} value={c}>
+                                            {c}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </label>
+                                    <label className="block text-xs text-[#616161]">
+                                      Tracking # / CN
+                                      <input
+                                        type="text"
+                                        placeholder="e.g. 240112345678"
+                                        value={draft.tracking}
+                                        onChange={(e) => patchDraft(o, { tracking: e.target.value })}
+                                        className={`${inputClass} mt-1 font-mono`}
+                                      />
+                                    </label>
+                                  </div>
+
+                                  <div className="grid grid-cols-2 gap-2">
+                                    <label className="block text-xs text-[#616161]">
+                                      Payment status
+                                      <select
+                                        value={draft.paymentStatus}
+                                        onChange={(e) => patchDraft(o, { paymentStatus: e.target.value })}
+                                        className={`${inputClass} mt-1`}
+                                      >
+                                        {PAYMENT_STATUSES.map((p) => (
+                                          <option key={p} value={p}>
+                                            {p}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </label>
+                                    <label className="block text-xs text-[#616161]">
+                                      Payment method
+                                      <select
+                                        value={draft.paymentMethod}
+                                        onChange={(e) => patchDraft(o, { paymentMethod: e.target.value })}
+                                        className={`${inputClass} mt-1`}
+                                      >
+                                        {PAYMENT_METHODS.map((m) => (
+                                          <option key={m} value={m}>
+                                            {m}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </label>
+                                  </div>
+
+                                  <label className="block text-xs text-[#616161]">
+                                    Internal admin notes
+                                    <textarea
+                                      rows={2}
+                                      placeholder="Packing instructions, caller verification, advance ref..."
+                                      value={draft.adminNotes}
+                                      onChange={(e) => patchDraft(o, { adminNotes: e.target.value })}
+                                      className={`${inputClass} mt-1 resize-y`}
+                                    />
+                                  </label>
+
+                                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                                    <Button
+                                      variant="primary"
+                                      onClick={() => saveOrderDetails(o)}
+                                      loading={savingOrderId === o.id}
+                                      className="py-1.5 text-xs"
+                                    >
+                                      <Save className="h-3 w-3" /> Save Details
+                                    </Button>
+                                    {trackUrl && (
+                                      <a
+                                        href={trackUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-xs font-medium text-[#005BD3] hover:underline"
+                                      >
+                                        <ExternalLink className="h-3 w-3" /> Track on PostEx
+                                      </a>
+                                    )}
+                                  </div>
+                                </div>
                               </div>
-                              <div className="space-y-2">
-                                <label className="block text-xs text-[#616161]">
-                                  Courier
+
+                              {/* Column 3: Status & WhatsApp Customer Messenger */}
+                              <div className="space-y-3 rounded-xl bg-white p-4 ring-1 ring-black/[0.05]">
+                                <label className="block">
+                                  <span className="text-xs font-semibold text-[#616161]">Fulfilment Status</span>
                                   <select
-                                    value={currentCourier}
-                                    onChange={(e) =>
-                                      setTrackingForm((prev) => ({
-                                        ...prev,
-                                        [o.id]: { tracking: currentTracking, courier: e.target.value },
-                                      }))
-                                    }
+                                    value={displayStatus}
+                                    disabled={updating === o.id}
+                                    onChange={(e) => changeStatus(o.id, e.target.value)}
                                     className={`${inputClass} mt-1`}
                                   >
-                                    {COURIERS.map((c) => (
-                                      <option key={c} value={c}>{c}</option>
+                                    {ORDER_STATUSES.map((s) => (
+                                      <option key={s} value={s}>
+                                        {s}
+                                      </option>
                                     ))}
                                   </select>
                                 </label>
-                                <label className="block text-xs text-[#616161]">
-                                  Tracking Number / CN
-                                  <input
-                                    type="text"
-                                    placeholder="e.g. 240112345678"
-                                    value={currentTracking}
-                                    onChange={(e) =>
-                                      setTrackingForm((prev) => ({
-                                        ...prev,
-                                        [o.id]: { courier: currentCourier, tracking: e.target.value },
-                                      }))
-                                    }
-                                    className={`${inputClass} mt-1 font-mono`}
-                                  />
-                                </label>
-                                <div className="flex items-center gap-2 pt-1">
-                                  <Button
-                                    variant="primary"
-                                    onClick={() => saveTracking(o)}
-                                    loading={savingTracking === o.id}
-                                    className="py-1.5 text-xs"
-                                  >
-                                    <Save className="h-3 w-3" /> Save Tracking
-                                  </Button>
-                                  {trackUrl && (
-                                    <a
-                                      href={trackUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 text-xs font-medium text-[#005BD3] hover:underline"
-                                    >
-                                      <ExternalLink className="h-3 w-3" /> Track on PostEx
-                                    </a>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
 
-                            {/* Column 3: Status & WhatsApp Customer Messenger */}
-                            <div className="space-y-3 rounded-xl bg-white p-4 ring-1 ring-black/[0.05]">
-                              <label className="block">
-                                <span className="text-xs font-semibold text-[#616161]">Order Status</span>
-                                <select
-                                  value={o.status}
-                                  disabled={updating === o.id}
-                                  onChange={(e) => changeStatus(o.id, e.target.value)}
-                                  className={`${inputClass} mt-1`}
-                                >
-                                  {STATUSES.map((s) => (
-                                    <option key={s}>{s}</option>
-                                  ))}
-                                </select>
-                              </label>
-
-                              {phoneForWa ? (
-                                <div className="pt-2 border-t border-[#EBEBEB] space-y-2">
-                                  <span className="block text-xs font-semibold text-[#166534]">
-                                    One-Click WhatsApp Messenger
-                                  </span>
-                                  <div className="flex flex-col gap-1.5">
+                                {phoneForWa ? (
+                                  <div className="pt-2 border-t border-[#EBEBEB] space-y-2">
+                                    <span className="block text-xs font-semibold text-[#166534]">
+                                      One-Click WhatsApp Messenger
+                                    </span>
+                                    <div className="flex flex-col gap-1.5">
+                                      <button
+                                        type="button"
+                                        onClick={() => setPrintOrder(o)}
+                                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#8A8A8A]/40 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#303030] hover:bg-[#F1F1F1] transition-colors"
+                                      >
+                                        <Printer className="h-3.5 w-3.5" /> Print PostEx Packing Slip / Invoice
+                                      </button>
+                                      <a
+                                        href={`https://wa.me/${phoneForWa}?text=${encodeURIComponent(confirmMsg)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#25D366]/10 px-2.5 py-1.5 text-xs font-medium text-[#075E54] hover:bg-[#25D366]/20 transition-colors"
+                                      >
+                                        <MessageCircle className="h-3.5 w-3.5" /> Confirm Order via WhatsApp
+                                      </a>
+                                      <a
+                                        href={`https://wa.me/${phoneForWa}?text=${encodeURIComponent(trackingMsg)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#25D366]/10 px-2.5 py-1.5 text-xs font-medium text-[#075E54] hover:bg-[#25D366]/20 transition-colors"
+                                      >
+                                        <Truck className="h-3.5 w-3.5" /> Send Tracking via WhatsApp
+                                      </a>
+                                      <a
+                                        href={`https://wa.me/${phoneForWa}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-center text-[11px] text-[#616161] hover:underline"
+                                      >
+                                        Direct Chat with Customer ({o.customer_phone}) ↗
+                                      </a>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="space-y-2">
                                     <button
                                       type="button"
                                       onClick={() => setPrintOrder(o)}
-                                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#8A8A8A]/40 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#303030] hover:bg-[#F1F1F1] transition-colors"
+                                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#8A8A8A]/40 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#303030] hover:bg-[#F1F1F1] transition-colors"
                                     >
                                       <Printer className="h-3.5 w-3.5" /> Print PostEx Packing Slip / Invoice
                                     </button>
-                                    <a
-                                      href={`https://wa.me/${phoneForWa}?text=${encodeURIComponent(confirmMsg)}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#25D366]/10 px-2.5 py-1.5 text-xs font-medium text-[#075E54] hover:bg-[#25D366]/20 transition-colors"
-                                    >
-                                      <MessageCircle className="h-3.5 w-3.5" /> Confirm Order via WhatsApp
-                                    </a>
-                                    <a
-                                      href={`https://wa.me/${phoneForWa}?text=${encodeURIComponent(trackingMsg)}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#25D366]/10 px-2.5 py-1.5 text-xs font-medium text-[#075E54] hover:bg-[#25D366]/20 transition-colors"
-                                    >
-                                      <Truck className="h-3.5 w-3.5" /> Send Tracking via WhatsApp
-                                    </a>
-                                    <a
-                                      href={`https://wa.me/${phoneForWa}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="text-center text-[11px] text-[#616161] hover:underline"
-                                    >
-                                      Direct Chat with Customer ({o.customer_phone}) ↗
-                                    </a>
+                                    <p className="text-xs text-[#8A8A8A] italic">No phone number provided for WhatsApp.</p>
                                   </div>
-                                </div>
-                              ) : (
-                                <div className="space-y-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => setPrintOrder(o)}
-                                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#8A8A8A]/40 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#303030] hover:bg-[#F1F1F1] transition-colors"
-                                  >
-                                    <Printer className="h-3.5 w-3.5" /> Print PostEx Packing Slip / Invoice
-                                  </button>
-                                  <p className="text-xs text-[#8A8A8A] italic">No phone number provided for WhatsApp.</p>
-                                </div>
-                              )}
+                                )}
+                              </div>
                             </div>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
       {hasNextPage && (
@@ -382,11 +739,7 @@ function OrdersPage() {
       )}
 
       {printOrder && (
-        <PrintInvoiceModal
-          order={printOrder}
-          settings={storeSettings}
-          onClose={() => setPrintOrder(null)}
-        />
+        <PrintInvoiceModal order={printOrder} settings={storeSettings} onClose={() => setPrintOrder(null)} />
       )}
     </>
   );
@@ -397,7 +750,7 @@ function PrintInvoiceModal({
   settings,
   onClose,
 }: {
-  order: any;
+  order: AdminOrderRow;
   settings: StoreSettings;
   onClose: () => void;
 }) {
@@ -408,7 +761,6 @@ function PrintInvoiceModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 font-[system-ui,-apple-system,'Segoe_UI',sans-serif]">
       <div className="flex max-h-[95vh] w-full max-w-2xl flex-col rounded-xl bg-white shadow-2xl overflow-hidden">
-        {/* Modal Controls - Hidden during print */}
         <div className="print:hidden flex items-center justify-between border-b border-[#EBEBEB] bg-[#F7F7F7] px-5 py-3">
           <div className="flex items-center gap-2">
             <Printer className="h-4 w-4 text-[#166534]" />
@@ -428,9 +780,7 @@ function PrintInvoiceModal({
           </div>
         </div>
 
-        {/* Printable Area */}
         <div className="flex-1 overflow-y-auto p-8 text-[#1A1A1A] print:p-0 print:overflow-visible">
-          {/* Header */}
           <div className="flex items-start justify-between border-b-2 border-black pb-5">
             <div className="flex items-center gap-3">
               <img src="/LOGO.png" alt="Nadeem Traders" className="h-14 w-14 object-contain" />
@@ -444,7 +794,7 @@ function PrintInvoiceModal({
             </div>
             <div className="text-right">
               <span className="inline-block rounded bg-black px-2 py-0.5 text-xs font-bold uppercase text-white">
-                Cash on Delivery
+                {order.payment_status === "Paid" ? "Paid" : order.payment_method || "Cash on Delivery"}
               </span>
               <p className="mt-1 text-base font-bold">Order #{order.id}</p>
               <p className="text-xs text-[#4A4A4A]">
@@ -453,7 +803,6 @@ function PrintInvoiceModal({
             </div>
           </div>
 
-          {/* Courier Banner */}
           <div className="mt-4 flex items-center justify-between rounded border border-black/20 bg-[#F9F9F9] p-3 text-xs">
             <div>
               <span className="font-semibold text-black">Courier:</span> {order.courier || "PostEx Courier"}
@@ -464,7 +813,6 @@ function PrintInvoiceModal({
             </div>
           </div>
 
-          {/* Sender & Receiver Boxes */}
           <div className="mt-4 grid grid-cols-2 gap-4 text-xs">
             <div className="rounded border border-black/20 p-3">
               <p className="font-bold uppercase tracking-wider text-[#616161]">Shipper (Sender)</p>
@@ -480,7 +828,6 @@ function PrintInvoiceModal({
             </div>
           </div>
 
-          {/* Line Items */}
           <table className="mt-5 w-full text-left text-xs border border-black/20">
             <thead className="bg-[#EBEBEB] font-bold text-black">
               <tr>
@@ -491,7 +838,7 @@ function PrintInvoiceModal({
               </tr>
             </thead>
             <tbody className="divide-y divide-black/10">
-              {(order.items || []).map((it: any) => (
+              {(order.items || []).map((it) => (
                 <tr key={it.id}>
                   <td className="p-2">
                     <span className="font-semibold">{it.product_name}</span>
@@ -504,12 +851,8 @@ function PrintInvoiceModal({
             </tbody>
           </table>
 
-          {/* Grand Total COD Amount Box */}
           {(() => {
-            const itemsSum = (order.items || []).reduce(
-              (s: number, it: any) => s + Number(it.price) * Number(it.quantity),
-              0,
-            );
+            const itemsSum = (order.items || []).reduce((s, it) => s + Number(it.price) * Number(it.quantity), 0);
             const deliveryCharge = Math.max(
               0,
               Number(order.total_amount) + Number(order.discount_amount || 0) - itemsSum,
@@ -518,22 +861,25 @@ function PrintInvoiceModal({
               <div className="mt-4 flex justify-end">
                 <div className="w-64 rounded border-2 border-black p-3 bg-white text-right space-y-1">
                   <div className="flex justify-between text-xs text-[#4A4A4A]">
-                    <span>Delivery (PostEx):</span>
+                    <span>Delivery ({order.courier || "PostEx"}):</span>
                     <span>{deliveryCharge === 0 ? "FREE" : `Rs. ${deliveryCharge.toLocaleString()}`}</span>
                   </div>
                   <div className="border-t border-black pt-1.5 flex justify-between items-baseline">
-                    <span className="text-xs font-bold uppercase text-black">Total COD to Collect:</span>
-                    <span className="text-lg font-black text-black">Rs. {Number(order.total_amount).toLocaleString()}</span>
+                    <span className="text-xs font-bold uppercase text-black">
+                      {order.payment_status === "Paid" ? "Total (Paid):" : "Total COD to Collect:"}
+                    </span>
+                    <span className="text-lg font-black text-black">
+                      {order.payment_status === "Paid" ? "Rs. 0" : `Rs. ${Number(order.total_amount).toLocaleString()}`}
+                    </span>
                   </div>
                 </div>
               </div>
             );
           })()}
 
-          {/* Courier Instructions Footer */}
           <div className="mt-5 rounded border border-dashed border-black/40 p-2.5 text-center text-[10px] text-[#4A4A4A]">
             <p className="font-bold uppercase text-black">Instructions for Courier Rider</p>
-            <p>Please collect exact cash on delivery before handover. For customer queries, call Nadeem Traders.</p>
+            <p>Please collect exact cash on delivery before handover (unless marked Paid). For queries, call Nadeem Traders.</p>
           </div>
         </div>
       </div>

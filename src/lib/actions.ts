@@ -2,35 +2,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { sql } from "./db";
 import { CATALOG_CATEGORIES, CATALOG_PRODUCTS, cleanProductTitle, type ProductOption } from "./catalog";
 import { assertAdmin, readStoreSettings } from "./admin";
+import { ensureCareTables, syncProductRating } from "./care-tables";
+import { escapeHtml, sendTransactionalEmail } from "./mailer";
 import { calculateDeliveryFee } from "./store-settings";
 import { assertOrderStatus } from "./order-status";
-import { Resend } from "resend";
 import { OAuth2Client } from "google-auth-library";
 import crypto from "crypto";
-
-const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || "";
 const oauthClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 
-
-
-function getMailFrom(): string {
-  return process.env.MAIL_FROM || "Nadeem Traders <onboarding@resend.dev>";
-}
-
 async function getAdminNotificationEmail(): Promise<string> {
   if (process.env.ADMIN_EMAIL) return process.env.ADMIN_EMAIL;
   return (await readStoreSettings()).store_email;
-}
-
-function escapeHtml(raw: string): string {
-  return raw
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
 
 // Helper to send order status emails
@@ -92,16 +76,17 @@ async function sendOrderStatusEmail(
     </div>
   `;
 
-  const from = getMailFrom();
-
   try {
-    await resend?.emails.send({
-      from,
+    const sent = await sendTransactionalEmail({
       to: customerEmail,
       subject: `[Order #${orderId}] Status Update: ${status}`,
       html: emailHtml,
     });
-    console.log(`Email successfully sent for Order #${orderId} to ${customerEmail} with status ${status}`);
+    if (sent.ok) {
+      console.log(`Email successfully sent for Order #${orderId} to ${customerEmail} with status ${status}`);
+    } else if (!sent.simulated) {
+      console.error(`Failed to send order email to ${customerEmail} via Resend:`, sent.error);
+    }
   } catch (err) {
     console.error(`Failed to send order email to ${customerEmail} via Resend:`, err);
   }
@@ -109,15 +94,18 @@ async function sendOrderStatusEmail(
   // Admin / Store Owner Notification
   try {
     const adminEmail = await getAdminNotificationEmail();
-    await resend?.emails.send({
-      from,
+    const sent = await sendTransactionalEmail({
       to: adminEmail,
       subject: `[Admin Alert - Order #${orderId}] Status: ${status}`,
       html: `<div style="background: #fff3cd; color: #856404; padding: 12px; border: 1px solid #ffeeba; border-radius: 6px; margin-bottom: 20px;">
         <strong>Admin Notification:</strong> This is a copy of the customer notification sent to the store owner.
       </div>` + emailHtml,
     });
-    console.log(`Admin copy successfully sent to ${adminEmail} for Order #${orderId}`);
+    if (sent.ok) {
+      console.log(`Admin copy successfully sent to ${adminEmail} for Order #${orderId}`);
+    } else if (!sent.simulated) {
+      console.error(`Failed to send admin order email copy via Resend:`, sent.error);
+    }
   } catch (err) {
     console.error(`Failed to send admin order email copy via Resend:`, err);
   }
@@ -622,7 +610,7 @@ export const updateUserPreferences = createServerFn({ method: "POST" })
     return { success: true };
   });
 
-// Reviews Actions
+// Reviews & Q&A Actions
 export const submitReview = createServerFn({ method: "POST" })
   .validator((data: { productId: number; rating: number; comment: string }) => data)
   .handler(async ({ data }) => {
@@ -630,43 +618,82 @@ export const submitReview = createServerFn({ method: "POST" })
     if (!Number.isInteger(data.rating) || data.rating < 1 || data.rating > 5) {
       throw new Error("Rating must be between 1 and 5");
     }
+    await ensureCareTables();
+    const comment = data.comment?.trim() || "";
     const result = await sql`
-      INSERT INTO reviews (user_id, product_id, rating, comment)
-      VALUES (${userId}, ${data.productId}, ${data.rating}, ${data.comment})
+      INSERT INTO reviews (user_id, product_id, rating, comment, approved)
+      VALUES (${userId}, ${data.productId}, ${data.rating}, ${comment}, TRUE)
       RETURNING *
     `;
 
-    const reviewsResult = await sql`
-      SELECT count(*), avg(rating) FROM reviews WHERE product_id = ${data.productId}
-    `;
-    const count = parseInt(reviewsResult[0].count);
-    const avgRating = parseFloat(reviewsResult[0].avg || "5.0");
-
-    await sql`
-      UPDATE products SET
-        reviews = ${count},
-        rating = ${parseFloat(avgRating.toFixed(1))}
-      WHERE id = ${data.productId}
-    `;
-
+    await syncProductRating(data.productId);
     return result[0];
   });
 
 export const getProductReviews = createServerFn({ method: "POST" })
   .validator((data: { productId: number }) => data)
   .handler(async ({ data }) => {
+    if (!sql) return [];
+    await ensureCareTables();
     return await sql`
       SELECT r.*, u.name as user_name, u.picture as user_picture
       FROM reviews r
       LEFT JOIN users u ON r.user_id = u.id
-      WHERE r.product_id = ${data.productId}
+      WHERE r.product_id = ${data.productId} AND COALESCE(r.approved, TRUE) = TRUE
       ORDER BY r.created_at DESC
     `;
+  });
+
+export const getProductQuestions = createServerFn({ method: "POST" })
+  .validator((data: { productId: number }) => data)
+  .handler(async ({ data }) => {
+    if (!sql) return [];
+    await ensureCareTables();
+    return await sql`
+      SELECT id, product_id, author_name, question, answer, answered_by, answered_at, created_at
+      FROM product_questions
+      WHERE product_id = ${data.productId} AND COALESCE(published, TRUE) = TRUE
+      ORDER BY created_at DESC
+    `;
+  });
+
+export const submitProductQuestion = createServerFn({ method: "POST" })
+  .validator((data: { productId: number; authorName?: string; authorEmail?: string; question: string }) => data)
+  .handler(async ({ data }) => {
+    if (!sql) throw new Error("Database not connected");
+    await ensureCareTables();
+    const question = data.question?.trim().slice(0, 1000);
+    if (!question || question.length < 5) throw new Error("Please enter your question (at least 5 characters).");
+    const { getSessionUserId, getClientIp } = await import("./server-cookies");
+    const { assertUnderLimit, recordAttempt } = await import("./rate-limit");
+    const limitKey = `question:${getClientIp() ?? "unknown"}`;
+    await assertUnderLimit(limitKey, 5, 60);
+    await recordAttempt(limitKey);
+    const userId = await getSessionUserId();
+
+    let authorName = (data.authorName ?? "").trim().slice(0, 100);
+    let authorEmail = (data.authorEmail ?? "").trim().slice(0, 200) || null;
+    if (userId) {
+      const [u] = await sql`SELECT name, email FROM users WHERE id = ${userId} LIMIT 1`;
+      if (u) {
+        if (!authorName) authorName = String(u.name || "Customer");
+        if (!authorEmail) authorEmail = String(u.email || "");
+      }
+    }
+    if (!authorName) throw new Error("Please enter your name.");
+
+    const [row] = await sql`
+      INSERT INTO product_questions (product_id, user_id, author_name, author_email, question, published)
+      VALUES (${data.productId}, ${userId}, ${authorName}, ${authorEmail}, ${question}, TRUE)
+      RETURNING id, product_id, author_name, question, answer, answered_by, answered_at, created_at
+    `;
+    return row;
   });
 
 // Support Ticket Actions
 export const getSupportTickets = createServerFn({ method: "POST" }).handler(async () => {
   const userId = await sessionUserId();
+  await ensureCareTables();
   return await sql`SELECT * FROM support_tickets WHERE user_id = ${userId} ORDER BY id DESC`;
 });
 
@@ -674,6 +701,7 @@ export const createSupportTicket = createServerFn({ method: "POST" })
   .validator((data: { subject: string; message: string }) => data)
   .handler(async ({ data }) => {
     const userId = await sessionUserId();
+    await ensureCareTables();
     await sql`
       INSERT INTO support_tickets (user_id, subject, message)
       VALUES (${userId}, ${data.subject}, ${data.message})
@@ -1313,27 +1341,24 @@ export const sendVerificationEmail = createServerFn({ method: "POST" })
     `;
 
     // Resend v6 reports failures in the return value instead of throwing.
-    const sent = resend
-      ? await resend.emails.send({
-        from: getMailFrom(),
-        to: data.email,
-        subject: "Verify Your Email Address — Nadeem Traders",
-        html: `
-          <div style="font-family: sans-serif; padding: 20px; max-width: 500px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff;">
-            <h2 style="color: #0B4A36; margin-top: 0;">Nadeem Traders</h2>
-            <p style="font-size: 14px; color: #334155;">Thank you for registering at Nadeem Traders. Please use the verification code below to verify your email address:</p>
-            <div style="font-size: 32px; font-weight: bold; letter-spacing: 5px; padding: 16px; background: #e6f2ed; text-align: center; color: #0B4A36; border-radius: 8px; margin: 20px 0; border: 1px solid #b7dfd0;">
-              ${code}
-            </div>
-            <p style="font-size: 12px; color: #64748b; line-height: 1.5;">This code will expire in 15 minutes. If you did not make this request, please disregard this email.</p>
-            <hr style="border: 0; border-top: 1px solid #f1f5f9; margin: 20px 0;" />
-            <p style="font-size: 10px; color: #94a3b8; text-align: center;">&copy; ${new Date().getFullYear()} Nadeem Traders. All rights reserved.</p>
+    const sent = await sendTransactionalEmail({
+      to: data.email,
+      subject: "Verify Your Email Address — Nadeem Traders",
+      html: `
+        <div style="font-family: sans-serif; padding: 20px; max-width: 500px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff;">
+          <h2 style="color: #0B4A36; margin-top: 0;">Nadeem Traders</h2>
+          <p style="font-size: 14px; color: #334155;">Thank you for registering at Nadeem Traders. Please use the verification code below to verify your email address:</p>
+          <div style="font-size: 32px; font-weight: bold; letter-spacing: 5px; padding: 16px; background: #e6f2ed; text-align: center; color: #0B4A36; border-radius: 8px; margin: 20px 0; border: 1px solid #b7dfd0;">
+            ${code}
           </div>
-        `
-      })
-      : { error: new Error("RESEND_API_KEY is not configured") };
+          <p style="font-size: 12px; color: #64748b; line-height: 1.5;">This code will expire in 15 minutes. If you did not make this request, please disregard this email.</p>
+          <hr style="border: 0; border-top: 1px solid #f1f5f9; margin: 20px 0;" />
+          <p style="font-size: 10px; color: #94a3b8; text-align: center;">&copy; ${new Date().getFullYear()} Nadeem Traders. All rights reserved.</p>
+        </div>
+      `,
+    });
 
-    if (sent.error) {
+    if (!sent.ok) {
       console.error(`Failed to send verification email to ${data.email}:`, sent.error);
       if (process.env.NODE_ENV === "production") throw new Error("Could not send the verification email. Please try again.");
       return { success: true, mockCode: code };
@@ -1518,12 +1543,48 @@ function buildInquiryEmail(data: InquiryInput): { subject: string; rows: Array<[
   };
 }
 
+function summarizeInquiryForInbox(data: InquiryInput): {
+  senderName: string;
+  senderEmail: string | null;
+  senderPhone: string | null;
+  city: string | null;
+  message: string;
+} {
+  if (data.kind === "contact") {
+    return {
+      senderName: cleanInquiryField(data.name, "Name", 150),
+      senderEmail: cleanInquiryField(data.email, "Email", 200),
+      senderPhone: null,
+      city: null,
+      message: cleanInquiryField(data.message, "Message", 4000),
+    };
+  }
+  if (data.kind === "bulk") {
+    const company = cleanInquiryField(data.companyName, "Business name", 200);
+    const person = cleanInquiryField(data.contactPerson, "Contact person", 150);
+    return {
+      senderName: `${company} (${person})`,
+      senderEmail: null,
+      senderPhone: cleanInquiryField(data.phone, "Phone", 60),
+      city: cleanInquiryField(data.city, "City", 120),
+      message: cleanInquiryField(data.itemsQuery, "Required commodities", 4000),
+    };
+  }
+  return {
+    senderName: cleanInquiryField(data.supplierName, "Supplier name", 200),
+    senderEmail: null,
+    senderPhone: cleanInquiryField(data.phone, "Contact phone", 60),
+    city: cleanInquiryField(data.city, "Origin city", 120),
+    message: cleanInquiryField(data.catalogType, "Commodities", 4000),
+  };
+}
+
 export const submitInquiry = createServerFn({ method: "POST" })
   .validator((data: InquiryInput) => data)
   .handler(async ({ data }) => {
     const { getClientIp } = await import("./server-cookies");
     const ip = getClientIp() || "unknown";
-    if (Boolean(sql)) {
+    if (sql !== null) {
       const { assertUnderLimit, recordAttempt } = await import("./rate-limit");
       const key = `inquiry:${ip}`;
       await assertUnderLimit(key, 10, 15);
@@ -1531,6 +1592,19 @@ export const submitInquiry = createServerFn({ method: "POST" })
     }
 
     const { subject, rows, replyTo } = buildInquiryEmail(data);
+    if (sql !== null) {
+      try {
+        await ensureCareTables();
+        const summary = summarizeInquiryForInbox(data);
+        await sql`
+          INSERT INTO store_inquiries (kind, sender_name, sender_email, sender_phone, city, subject, message, status)
+          VALUES (${data.kind}, ${summary.senderName}, ${summary.senderEmail}, ${summary.senderPhone}, ${summary.city}, ${subject}, ${summary.message}, 'Open')
+        `;
+      } catch (err) {
+        console.error("Failed to persist store inquiry:", err);
+      }
+    }
+
     const adminEmail = await getAdminNotificationEmail();
     const rowsHtml = rows
       .map(
@@ -1539,17 +1613,14 @@ export const submitInquiry = createServerFn({ method: "POST" })
       )
       .join("");
 
-    const sent = resend
-      ? await resend.emails.send({
-          from: getMailFrom(),
-          to: adminEmail,
-          ...(replyTo ? { replyTo } : {}),
-          subject,
-          html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;border:1px solid #e5e5e5;border-radius:10px;"><h2 style="margin-top:0;color:#0B4A36;">${escapeHtml(subject)}</h2><table style="width:100%;border-collapse:collapse;font-size:14px;color:#333;">${rowsHtml}</table></div>`,
-        })
-      : { error: new Error("RESEND_API_KEY is not configured") };
+    const sent = await sendTransactionalEmail({
+      to: adminEmail,
+      ...(replyTo ? { replyTo } : {}),
+      subject,
+      html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;border:1px solid #e5e5e5;border-radius:10px;"><h2 style="margin-top:0;color:#0B4A36;">${escapeHtml(subject)}</h2><table style="width:100%;border-collapse:collapse;font-size:14px;color:#333;">${rowsHtml}</table></div>`,
+    });
 
-    if (sent.error) {
+    if (!sent.ok) {
       console.error("Failed to send inquiry email:", sent.error);
       if (process.env.NODE_ENV === "production") {
         throw new Error("Could not submit your request right now. Please contact us via WhatsApp or phone.");

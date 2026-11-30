@@ -21,8 +21,11 @@ import {
   Activity,
   SearchCheck,
   ShieldCheck,
+  MessageSquareQuote,
+  Inbox,
+  LayoutTemplate,
 } from "lucide-react";
-import { adminLogin, adminLogout, adminSession } from "../lib/admin";
+import { adminLogin, adminLogout, adminNavCounts, adminSession } from "../lib/admin";
 import {
   hasAdminPermission,
   requiredPermissionForAdminPath,
@@ -78,14 +81,22 @@ export function useAdminInfiniteQuery<T, C>(
   return query;
 }
 
-type NavItem = { to: string; label: string; icon: any; exact?: boolean; permission: AdminPermission; soon?: boolean };
+type NavItem = {
+  to: string;
+  label: string;
+  icon: any;
+  exact?: boolean;
+  permission: AdminPermission;
+  badgeKey?: "pendingOrders" | "totalProducts" | "openMessages";
+  badgeTone?: "alert" | "neutral";
+};
 
 const NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
   { items: [{ to: "/admin", label: "Home", icon: Home, exact: true, permission: "overview" }] },
   {
     title: "Sales",
     items: [
-      { to: "/admin/orders", label: "Orders", icon: ShoppingCart, permission: "orders" },
+      { to: "/admin/orders", label: "Orders", icon: ShoppingCart, permission: "orders", badgeKey: "pendingOrders", badgeTone: "alert" },
       { to: "/admin/rates", label: "Daily Rates", icon: Coins, permission: "rates" },
       { to: "/admin/coupons", label: "Coupons", icon: Ticket, permission: "coupons" },
       { to: "/admin/customers", label: "Customers", icon: Users, permission: "customers" },
@@ -94,35 +105,35 @@ const NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
   {
     title: "Catalog",
     items: [
-      { to: "/admin/products", label: "Products", icon: Package, permission: "catalog" },
+      { to: "/admin/products", label: "Products", icon: Package, permission: "catalog", badgeKey: "totalProducts", badgeTone: "neutral" },
       { to: "/admin/categories", label: "Categories", icon: Tags, permission: "catalog" },
+    ],
+  },
+  {
+    title: "Customer Care",
+    items: [
+      { to: "/admin/reviews", label: "Q&A & Reviews", icon: MessageSquareQuote, permission: "reviews" },
+      { to: "/admin/messages", label: "Messages", icon: Inbox, permission: "messages", badgeKey: "openMessages", badgeTone: "alert" },
     ],
   },
   {
     title: "Insights",
     items: [
-      { to: "/admin/analytics", label: "Analytics", icon: BarChart3, permission: "analytics", soon: true },
-      { to: "/admin/google-analytics", label: "Google Analytics", icon: LineChart, permission: "google_analytics", soon: true },
-      { to: "/admin/visitors", label: "Visitors & Funnel", icon: Activity, permission: "visitors", soon: true },
-      { to: "/admin/search", label: "Google Search", icon: SearchCheck, permission: "search", soon: true },
+      { to: "/admin/analytics", label: "Analytics", icon: BarChart3, permission: "analytics" },
+      { to: "/admin/google-analytics", label: "Google Analytics", icon: LineChart, permission: "google_analytics" },
+      { to: "/admin/visitors", label: "Visitors & Funnel", icon: Activity, permission: "visitors" },
+      { to: "/admin/search", label: "Google Search", icon: SearchCheck, permission: "search" },
     ],
   },
   {
     title: "Store",
     items: [
+      { to: "/admin/homepage", label: "Homepage", icon: LayoutTemplate, permission: "homepage" },
       { to: "/admin/settings", label: "Store Settings", icon: Settings, permission: "settings" },
-      { to: "/admin/team", label: "Team & Access", icon: ShieldCheck, permission: "team", soon: true },
+      { to: "/admin/team", label: "Team & Access", icon: ShieldCheck, permission: "team" },
     ],
   },
 ];
-
-function SoonBadge() {
-  return (
-    <span className="ml-auto shrink-0 rounded-full bg-[#C9A24A]/15 px-1.5 py-px text-[10px] font-semibold text-[#8A6A1F]">
-      Coming soon
-    </span>
-  );
-}
 
 export function AdminShell({ initialSession }: { initialSession?: AdminSessionInfo }) {
   const [session, setSession] = useState<AdminSessionInfo | null>(initialSession ?? null);
@@ -163,6 +174,14 @@ export function AdminShell({ initialSession }: { initialSession?: AdminSessionIn
   };
 
   const authed = !!session?.authed;
+  const countsQuery = useQuery({
+    queryKey: ["admin", "nav-counts"],
+    queryFn: () => adminNavCounts(),
+    enabled: authed,
+    retry: false,
+    staleTime: 30_000,
+  });
+  const counts = countsQuery.data ?? { pendingOrders: 0, totalProducts: 0, openMessages: 0 };
   useEffect(() => {
     if (!authed) return;
     let stopped = false;
@@ -209,7 +228,7 @@ export function AdminShell({ initialSession }: { initialSession?: AdminSessionIn
   const can = (permission: AdminPermission) => hasAdminPermission(currentUser.role, permission);
   const sections = NAV_SECTIONS.map((section) => ({
     ...section,
-    items: section.items.filter((item) => item.soon || can(item.permission)),
+    items: section.items.filter((item) => can(item.permission)),
   })).filter((section) => section.items.length > 0);
   const neededPermission = requiredPermissionForAdminPath(pathname);
   const allowedOnRoute = can(neededPermission);
@@ -230,22 +249,9 @@ export function AdminShell({ initialSession }: { initialSession?: AdminSessionIn
             <p className="mb-1 px-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A8A8A]">{section.title}</p>
           )}
           <div className="space-y-0.5">
-            {section.items.map(({ to, label, icon: Icon, exact, permission, soon }) => {
-              if (!can(permission)) {
-                return (
-                  <div
-                    key={to}
-                    aria-disabled="true"
-                    title="Coming soon"
-                    className={`${itemBase} cursor-not-allowed text-[#9A9A9A]`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span className="truncate">{label}</span>
-                    <SoonBadge />
-                  </div>
-                );
-              }
+            {section.items.map(({ to, label, icon: Icon, exact, badgeKey, badgeTone }) => {
               const active = isActive(to, exact);
+              const badgeVal = badgeKey ? counts[badgeKey] : 0;
               return (
                 <Link
                   key={to}
@@ -263,7 +269,15 @@ export function AdminShell({ initialSession }: { initialSession?: AdminSessionIn
                     className={`h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${active ? "text-[#0B4A36]" : ""}`}
                   />
                   <span className="truncate">{label}</span>
-                  {soon && <SoonBadge />}
+                  {badgeVal > 0 ? (
+                    <span
+                      className={`ml-auto inline-flex min-w-[1.25rem] shrink-0 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none ${
+                        badgeTone === "alert" ? "bg-[#EA580C] text-white" : "bg-black/[0.07] text-[#4A4A4A]"
+                      }`}
+                    >
+                      {badgeVal}
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}
