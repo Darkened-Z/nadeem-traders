@@ -1,4 +1,4 @@
-import posthog from "posthog-js";
+import type { PostHog } from "posthog-js";
 
 const KEY = import.meta.env.VITE_POSTHOG_KEY as string | undefined;
 const HOST = (import.meta.env.VITE_POSTHOG_HOST as string | undefined) || "https://us.i.posthog.com";
@@ -12,7 +12,7 @@ declare global {
   }
 }
 
-let posthogStarted = false;
+let posthog: PostHog | null = null;
 let gaStarted = false;
 let listenersAttached = false;
 
@@ -73,13 +73,15 @@ function whenIdle(fn: () => void) {
 
 export function initAnalytics() {
   if (typeof window === "undefined") return;
-  whenIdle(startAnalytics);
+  whenIdle(() => void startAnalytics());
 }
 
-function startAnalytics() {
-  if (!posthogStarted && KEY) {
-    posthogStarted = true;
-    posthog.init(KEY, {
+async function startAnalytics() {
+  if (!posthog && KEY) {
+    // Loaded on demand so posthog-js stays out of the bundle every page needs before it can render.
+    const ph = await import("posthog-js").then((m) => m.default).catch(() => null);
+    posthog = ph;
+    ph?.init(KEY, {
       api_host: HOST,
       defaults: "2025-05-24",
       person_profiles: "identified_only",
@@ -170,7 +172,7 @@ export function track(event: string, properties?: Record<string, unknown>) {
     if (typeof window !== "undefined" && queued.length < 50) queued.push(() => track(event, properties));
     return;
   }
-  if (posthogStarted) posthog.capture(event, properties);
+  posthog?.capture(event, properties);
   forwardToGa4(event, properties);
 }
 
@@ -179,7 +181,7 @@ export function identifyCustomer(user: Record<string, unknown> | null) {
     if (typeof window !== "undefined") queued.push(() => identifyCustomer(user));
     return;
   }
-  if (!posthogStarted || !user?.id) return;
+  if (!posthog || !user?.id) return;
   posthog.identify(String(user.id), {
     name: typeof user.name === "string" ? user.name : undefined,
     email: typeof user.email === "string" ? user.email : undefined,
@@ -187,5 +189,5 @@ export function identifyCustomer(user: Record<string, unknown> | null) {
 }
 
 export function resetCustomer() {
-  if (posthogStarted) posthog.reset();
+  posthog?.reset();
 }
