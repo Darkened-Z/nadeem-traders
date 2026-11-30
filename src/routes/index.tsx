@@ -12,7 +12,7 @@ import {
   useStoreSettings,
   stagger,
 } from "../components/store-layout";
-import { sanitizeWhatsappNumber } from "../lib/store-settings";
+import { parseCsvIds, sanitizeWhatsappNumber } from "../lib/store-settings";
 
 export const Route = createFileRoute("/")({
   head: ({ matches }) => ({
@@ -59,10 +59,23 @@ const STEPS = [
 
 function HomePage() {
   const { categories, products, currentUser } = useStoreData();
+  const settings = useStoreSettings();
 
-  const trending = categories
-    .map((c) => products.find((p) => p.category_id === c.id))
-    .filter(Boolean);
+  const featuredCatIds = parseCsvIds(settings.featured_category_ids);
+  const featuredCategories = featuredCatIds.length
+    ? featuredCatIds
+        .map((id) => categories.find((c) => Number(c.id) === id))
+        .filter((c): c is (typeof categories)[number] => Boolean(c))
+    : categories;
+
+  const customTrendingIds = parseCsvIds(settings.trending_product_ids);
+  const trending = customTrendingIds.length
+    ? customTrendingIds
+        .map((id) => products.find((p) => Number(p.id) === id))
+        .filter((p): p is (typeof products)[number] => Boolean(p))
+    : categories
+        .map((c) => products.find((p) => p.category_id === c.id))
+        .filter(Boolean);
 
   const categoryRows = categories
     .map((c) => ({ category: c, items: products.filter((p) => p.category_id === c.id) }))
@@ -100,7 +113,7 @@ function HomePage() {
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:space-y-16 sm:px-6 sm:py-14">
         <section>
           <SectionHeader title="Shop By Category" subtitle="Apna Section Chuno." href="/categories" />
-          <CategoryRail categories={categories} />
+          <CategoryRail categories={featuredCategories.length > 0 ? featuredCategories : categories} />
         </section>
 
         <TrendingSection products={trending} />
@@ -185,7 +198,7 @@ function StepsShowcase() {
   const current = STEPS[step];
 
   return (
-    <section ref={containerRef} className="relative hidden h-[320vh] bg-emerald-deep text-white md:motion-safe:block" aria-label="Order Kaise Karein?">
+    <section ref={containerRef} className="relative hidden h-[320vh] bg-[#141311] text-white md:motion-safe:block" aria-label="Order Kaise Karein?">
       <div className="sticky top-14 h-[calc(100svh-3.5rem)] overflow-hidden sm:top-16 sm:h-[calc(100svh-4rem)]">
         {STEP_IMAGES.map((src, i) => (
           <img
@@ -197,19 +210,19 @@ function StepsShowcase() {
             style={{ transform: "scale(calc(1.02 + var(--p, 0) * 0.18))" }}
           />
         ))}
-        <div className="absolute inset-0 bg-emerald-deep/80" />
+        <div className="absolute inset-0 bg-[#141311]/75" />
 
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-between px-4 py-8 sm:px-6 sm:py-12">
           <div>
             <div className="flex items-baseline justify-between gap-4">
               <h2 className="font-display text-3xl font-semibold sm:text-5xl">Order Kaise Karein?</h2>
-              <span className="hidden shrink-0 text-sm font-semibold text-gold-light sm:inline">3 Steps. Bas.</span>
+              <span className="hidden shrink-0 text-sm font-semibold text-[#E6CE9C] sm:inline">3 Steps. Bas.</span>
             </div>
             <div className="mt-5 grid grid-cols-3 gap-2">
               {STEPS.map((s, i) => (
                 <span key={s.title} className="block h-1 bg-white/20">
                   <span
-                    className="block h-full origin-left bg-gold"
+                    className="block h-full origin-left bg-[#E6CE9C]"
                     style={{ transform: `scaleX(var(--s${i}, 0))` }}
                   />
                 </span>
@@ -221,7 +234,7 @@ function StepsShowcase() {
             <div className="flex items-end gap-5 sm:gap-8">
               <span
                 key={`n${step}`}
-                className="animate-step-num font-display text-[9rem] font-bold leading-[0.78] lining-nums text-gold-light sm:text-[14rem] lg:text-[18rem]"
+                className="animate-step-num font-display text-[9rem] font-bold leading-[0.78] lining-nums text-[#E6CE9C] sm:text-[14rem] lg:text-[18rem]"
               >
                 {step + 1}
               </span>
@@ -279,16 +292,17 @@ function StepsSimple() {
 }
 
 const HERO_SLIDES = [
-  { image: "/hero/slide-1.webp", label: "Shop All", line: "Poori Dukaan, Ek Click Pe", href: "/shop", color: "#0B4A36" },
-  { image: "/hero/slide-2.webp", label: "Daawat Season", line: "Daawat Ka Plan? Saman Humara", href: "/shop", color: "#0E3D2E" },
-  { image: "/hero/slide-3.webp", label: "Spices", line: "Lal Mirch, Full Garmi", href: "/category/spices", color: "#14563F" },
-  { image: "/hero/slide-4.webp", label: "Whole Spices", line: "Daig Ka Asli Raaz: Sabut Masalay", href: "/category/whole-spices", color: "#09392A" },
-  { image: "/hero/slide-5.webp", label: "Seeds", line: "Chotay Seeds, Achi Immunity", href: "/category/seeds", color: "#0E3D2E" },
+  { image: "/hero/slide-1.webp", label: "Shop All", line: "Poori Dukaan, Ek Click Pe", href: "/shop", color: "#6B4226" },
+  { image: "/hero/slide-2.webp", label: "Daawat Season", line: "Daawat Ka Plan? Saman Humara", href: "/shop", color: "#2F6B3A" },
+  { image: "/hero/slide-3.webp", label: "Spices", line: "Lal Mirch, Full Garmi", href: "/category/spices", color: "#A1281C" },
+  { image: "/hero/slide-4.webp", label: "Whole Spices", line: "Daig Ka Asli Raaz: Sabut Masalay", href: "/category/whole-spices", color: "#8A6100" },
+  { image: "/hero/slide-5.webp", label: "Seeds", line: "Chotay Seeds, Achi Immunity", href: "/category/seeds", color: "#2F6B3A" },
 ];
 
 const SLIDE_MS = 5000;
 
 function Hero() {
+  const settings = useStoreSettings();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -310,7 +324,7 @@ function Hero() {
 
   return (
     <section
-      className="relative overflow-hidden bg-emerald-deep text-white lg:h-[min(86vh,760px)] lg:min-h-[600px]"
+      className="relative overflow-hidden bg-[#141311] text-white lg:h-[min(86vh,760px)] lg:min-h-[600px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -361,11 +375,11 @@ function Hero() {
 
         <Link
           to={current.href as any}
-          className="absolute left-3 top-3 flex items-center gap-3 border-l-2 border-gold px-3.5 py-2.5 text-white transition-colors duration-500 lg:bottom-10 lg:left-auto lg:right-10 lg:top-auto lg:px-5 lg:py-4"
+          className="absolute left-3 top-3 flex items-center gap-3 px-3.5 py-2.5 text-white transition-colors duration-500 lg:bottom-10 lg:left-auto lg:right-10 lg:top-auto lg:px-5 lg:py-4"
           style={{ backgroundColor: current.color }}
         >
           <div>
-            <p className="text-[11px] font-semibold text-gold-light lg:text-xs">{current.label}</p>
+            <p className="text-[11px] font-semibold text-white/80 lg:text-xs">{current.label}</p>
             <p className="text-sm font-semibold leading-tight lg:text-lg">{current.line}</p>
           </div>
           <ArrowRight className="h-4 w-4 shrink-0 lg:h-5 lg:w-5" />
@@ -374,25 +388,26 @@ function Hero() {
 
       <div className="relative z-10 mx-auto -mt-14 max-w-7xl px-4 pb-10 sm:-mt-20 sm:px-6 lg:mt-0 lg:flex lg:h-full lg:items-center lg:pb-0">
         <div className="hero-parallax-text lg:max-w-[46%]">
-          <p className="animate-fade-up text-sm font-semibold text-gold-light">Apka Trusted Stop</p>
+          <p className="animate-fade-up text-sm font-semibold text-[#E6CE9C]">{settings.hero_eyebrow || "Apka Trusted Stop"}</p>
           <h1 style={{ animationDelay: "120ms" }} className="animate-fade-up mt-3 font-display text-[2.5rem] font-semibold leading-[1.02] sm:text-6xl xl:text-7xl">
-            Good Food Starts With Good Ingredients.
+            {settings.hero_title || "Good Food Starts With Good Ingredients."}
           </h1>
           <p style={{ animationDelay: "240ms" }} className="animate-fade-up mt-4 max-w-md text-base leading-relaxed text-white/80">
-            Dry Fruits, Seeds Aur Masalay — Duniya Bhar Se Chun Kar, Aapke Kitchen Tak. 100% Purity, Zero Milawat.
+            {settings.hero_subtitle || "Dry Fruits, Seeds Aur Masalay — Duniya Bhar Se Chun Kar, Aapke Kitchen Tak. 100% Purity, Zero Milawat."}
           </p>
           <div style={{ animationDelay: "360ms" }} className="animate-fade-up mt-7 flex gap-3">
             <Link
               to="/shop"
-              className="btn-gold flex-1 py-3.5 text-center text-sm font-semibold sm:flex-none sm:px-8"
+              className="btn-swipe flex-1 bg-white py-3.5 text-center text-sm font-semibold text-[#141311] sm:flex-none sm:px-8"
             >
-              Shop Now
+              {settings.hero_primary_cta || "Shop Now"}
             </Link>
             <Link
               to="/categories"
-              className="btn-swipe flex-1 border border-gold-light/70 py-3.5 text-center text-sm font-semibold text-gold-light sm:flex-none sm:px-8"
+              className="btn-swipe flex-1 border border-white/60 py-3.5 text-center text-sm font-semibold text-white sm:flex-none sm:px-8"
+              style={{ "--swipe": "#fff" } as React.CSSProperties}
             >
-              Categories
+              {settings.hero_secondary_cta || "Categories"}
             </Link>
           </div>
 
@@ -409,24 +424,27 @@ function WhatsAppBand() {
     "Assalam o Alaikum! Mujhe larger quantity / custom quotation chahiye. Meri requirement:",
   )}`;
   return (
-    <section className="stack-section sticky top-14 bg-emerald-deep text-white sm:top-16">
+    <section className="stack-section sticky top-14 bg-[#141311] text-white sm:top-16">
       <div data-reveal className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-14">
         <div>
           <h2 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">
-            Need Larger Quantities?
+            {settings.wholesale_band_title || "Need Larger Quantities?"}
           </h2>
           <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/75">
-            For larger quantities or custom quotations, you can contact us directly —{" "}
-            <strong className="font-semibold text-white">Jitna Zyada Saman, Utna Behtar Rate.</strong>
+            {settings.wholesale_band_subtitle || "For larger quantities or custom quotations, you can contact us directly —"}{" "}
+            <strong className="font-semibold text-white">
+              {settings.wholesale_band_highlight || "Jitna Zyada Saman, Utna Behtar Rate."}
+            </strong>
           </p>
         </div>
         <a
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-gold shrink-0 px-7 py-3.5 text-center text-sm font-semibold"
+          className="btn-swipe shrink-0 bg-[#25D366] px-7 py-3.5 text-center text-sm font-semibold text-[#0B3D1F]"
+          style={{ "--swipe": "#fff", "--swipe-fg": "#0B3D1F" } as React.CSSProperties}
         >
-          Contact For Quotation
+          {settings.wholesale_band_cta || "Contact For Quotation"}
         </a>
       </div>
     </section>

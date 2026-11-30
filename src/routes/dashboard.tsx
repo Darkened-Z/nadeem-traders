@@ -553,6 +553,7 @@ function DashboardPage() {
                     const getStatusStep = (status: string) => {
                       switch (status) {
                         case "Pending": return 1;
+                        case "Confirmed":
                         case "Processing": return 2;
                         case "Shipped": return 3;
                         case "Delivered": return 4;
@@ -569,7 +570,7 @@ function DashboardPage() {
                               <span className="font-extrabold text-slate-800 dark:text-white">Order #{order.id}</span>
                               <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
                                 order.status === "Pending" ? "bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300" :
-                                order.status === "Processing" ? "bg-blue-100 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300" :
+                                order.status === "Confirmed" || order.status === "Processing" ? "bg-blue-100 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300" :
                                 order.status === "Shipped" ? "bg-indigo-100 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300" :
                                 order.status === "Delivered" ? "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300" :
                                 "bg-rose-100 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300"
@@ -588,7 +589,7 @@ function DashboardPage() {
                         </div>
 
                         {/* Timeline stepper */}
-                        {order.status !== "Cancelled" ? (
+                        {order.status !== "Cancelled" && order.status !== "Returned" ? (
                           <div className="my-6 relative py-2">
                             <div className="absolute top-7 left-4 right-4 h-0.5 bg-border -z-10" />
                             <div
@@ -624,7 +625,7 @@ function DashboardPage() {
                         ) : (
                           <div className="my-4 flex items-center gap-2 rounded-xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30 p-3 text-rose-700 dark:text-rose-400 text-xs font-semibold">
                             <AlertTriangle className="h-4 w-4 shrink-0" />
-                            This transaction was marked as Cancelled.
+                            This transaction was marked as {order.status}.
                           </div>
                         )}
 
@@ -686,7 +687,7 @@ function DashboardPage() {
                 <button
                   type="submit"
                   disabled={trackingLoading}
-                  className="rounded btn-gold px-5 py-2.5 text-xs font-bold disabled:opacity-50 flex items-center gap-2"
+                  className="rounded-xl bg-gradient-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-soft hover:shadow-glow disabled:opacity-50 flex items-center gap-2"
                 >
                   {trackingLoading && <Loader2 className="h-3 w-3 animate-spin" />}
                   Track Status
@@ -828,7 +829,7 @@ function DashboardPage() {
                 {!isAddingAddress && (
                   <button
                     onClick={() => setIsAddingAddress(true)}
-                    className="rounded btn-gold px-4 py-2 text-xs font-bold flex items-center gap-1.5"
+                    className="rounded-xl bg-gradient-primary px-4 py-2 text-xs font-bold text-primary-foreground flex items-center gap-1.5 hover:shadow-glow transition"
                   >
                     <Plus className="h-4 w-4" /> Add Address
                   </button>
@@ -960,7 +961,7 @@ function DashboardPage() {
                     </button>
                     <button
                       type="submit"
-                      className="rounded btn-gold px-5 py-2 text-xs font-bold"
+                      className="rounded-xl bg-gradient-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow-soft hover:shadow-glow"
                     >
                       Save Address
                     </button>
@@ -1072,7 +1073,7 @@ function DashboardPage() {
                 <div className="pt-4 flex justify-end">
                   <button
                     type="submit"
-                    className="rounded btn-gold px-6 py-2.5 text-xs font-bold"
+                    className="rounded-xl bg-gradient-primary px-6 py-2.5 text-xs font-bold text-primary-foreground shadow-soft hover:shadow-glow"
                   >
                     Save Preferences
                   </button>

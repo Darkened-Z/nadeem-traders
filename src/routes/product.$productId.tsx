@@ -1,7 +1,16 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
-import { Plus, Minus, Loader2, ChevronLeft, MapPin, ShieldCheck, Truck } from "lucide-react";
-import { getProductSeo, recordRecentlyViewedDb, type ProductSeoData } from "../lib/actions";
+import { useState, useEffect, useCallback, type FormEvent } from "react";
+import { Plus, Minus, Loader2, ChevronLeft, MapPin, ShieldCheck, Truck, Star, MessageSquare } from "lucide-react";
+import { toast } from "sonner";
+import {
+  getProductSeo,
+  getProductReviews,
+  getProductQuestions,
+  submitReview,
+  submitProductQuestion,
+  recordRecentlyViewedDb,
+  type ProductSeoData,
+} from "../lib/actions";
 import { breadcrumbJsonLd, commerceFromMatches, productJsonLd, toAbsoluteUrl, type StoreCommerce } from "../lib/structured-data";
 import { cartStore, openCheckoutModal } from "../lib/cart-store";
 import { getProductDetailInfo } from "../lib/product-descriptions";
@@ -142,7 +151,7 @@ function ProductDetailsPage() {
           <h1 className="font-display text-3xl font-semibold">Product Nahi Mila</h1>
           <Link
             to="/shop"
-            className="btn-gold mt-6 inline-block px-6 py-3 text-sm font-semibold"
+            className="mt-6 inline-block bg-foreground px-6 py-3 text-sm font-semibold text-background"
           >
             All products
           </Link>
@@ -272,8 +281,8 @@ function ProductDetailsPage() {
                         }}
                         className={`flex flex-col items-center justify-center p-3 text-center border transition-all ${
                           active
-                            ? "border-primary bg-primary text-primary-foreground shadow-xs font-semibold"
-                            : "border-border bg-card text-foreground hover:border-gold"
+                            ? "border-foreground bg-foreground text-background shadow-xs font-semibold"
+                            : "border-border bg-card text-foreground hover:border-foreground/50"
                         }`}
                       >
                         <span className="text-sm font-semibold">{c.name}</span>
@@ -332,7 +341,7 @@ function ProductDetailsPage() {
                       type="button"
                       onClick={() => addToBag(targetProduct, qty)}
                       disabled={!canBuy}
-                      className="h-12 btn-gold-outline bg-background text-sm font-semibold text-foreground disabled:opacity-40"
+                      className="h-12 border border-foreground bg-background text-sm font-semibold text-foreground transition-colors hover:bg-foreground hover:text-background disabled:opacity-40"
                     >
                       {product.stock ? "Add To Bag" : "Out Of Stock"}
                     </button>
@@ -340,7 +349,7 @@ function ProductDetailsPage() {
                       type="button"
                       onClick={buyNow}
                       disabled={!canBuy}
-                      className="btn-gold h-12 text-sm font-semibold disabled:opacity-40"
+                      className="h-12 bg-foreground text-sm font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-40"
                     >
                       Buy Now
                     </button>
@@ -362,10 +371,10 @@ function ProductDetailsPage() {
 
             {/* Brand-Level Editorial Description */}
             <div className="mt-7 border-t border-border pt-6">
-              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-secondary">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C5A56E]">
                 Product Overview &amp; Heritage
               </span>
-              <p className="mt-2 text-sm sm:text-base font-serif italic text-foreground leading-relaxed border-l-2 border-gold pl-3">
+              <p className="mt-2 text-sm sm:text-base font-serif italic text-foreground leading-relaxed border-l-2 border-[#C5A56E] pl-3">
                 "{details.tagline}"
               </p>
               <p className="mt-3 text-xs sm:text-sm text-foreground/80 leading-relaxed font-light">
@@ -384,7 +393,7 @@ function ProductDetailsPage() {
               <div className="mt-5 space-y-4 rounded-xl border border-border bg-card/60 p-4 sm:p-5">
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#C5A56E]" />
                     Flavor &amp; Texture Profile
                   </h3>
                   <p className="mt-1 text-xs sm:text-sm text-muted-foreground pl-3.5">
@@ -394,7 +403,7 @@ function ProductDetailsPage() {
 
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#C5A56E]" />
                     Culinary Uses &amp; Pairing Ideas
                   </h3>
                   <ul className="mt-1.5 space-y-1 pl-3.5 text-xs sm:text-sm text-muted-foreground list-disc list-inside">
@@ -408,7 +417,7 @@ function ProductDetailsPage() {
 
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#C5A56E]" />
                     Key Health &amp; Nutrition Highlights
                   </h3>
                   <div className="mt-2 flex flex-wrap gap-1.5 pl-3.5">
@@ -431,7 +440,7 @@ function ProductDetailsPage() {
               {/* Trust & Dispatch Guarantees */}
               <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3 text-xs">
                 <div className="flex items-start gap-2 rounded-lg border border-border/80 bg-muted/30 p-2.5">
-                  <ShieldCheck className="h-4 w-4 text-secondary shrink-0 mt-0.5" />
+                  <ShieldCheck className="h-4 w-4 text-[#C5A56E] shrink-0 mt-0.5" />
                   <div>
                     <strong className="block font-semibold text-foreground">100% Purity</strong>
                     <span className="text-[11px] text-muted-foreground">Unadulterated source.</span>
@@ -458,6 +467,8 @@ function ProductDetailsPage() {
           </div>
         </div>
 
+        <ProductFeedbackSection productId={product.id} currentUser={currentUser} />
+
         {relatedProducts.length > 0 && (
           <div className="mt-14 border-t border-border pt-8">
             <h2 className="font-display text-3xl font-semibold">Isse Bhi Try Karo</h2>
@@ -468,5 +479,224 @@ function ProductDetailsPage() {
         )}
       </div>
     </StoreLayout>
+  );
+}
+
+interface PublicProductReview {
+  id: number;
+  user_name?: string | null;
+  rating: number;
+  comment?: string | null;
+  admin_reply?: string | null;
+}
+
+interface PublicProductQuestion {
+  id: number;
+  author_name: string;
+  question: string;
+  answer?: string | null;
+}
+
+function ProductFeedbackSection({
+  productId,
+  currentUser,
+}: {
+  productId: number;
+  currentUser: { name?: string | null } | null;
+}) {
+  const [reviews, setReviews] = useState<PublicProductReview[]>([]);
+  const [questions, setQuestions] = useState<PublicProductQuestion[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [qForm, setQForm] = useState({ authorName: currentUser?.name || "", question: "" });
+  const [askingQ, setAskingQ] = useState(false);
+  const [rForm, setRForm] = useState({ rating: 5, comment: "" });
+  const [submittingR, setSubmittingR] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [rev, qa] = await Promise.all([
+        getProductReviews({ data: { productId } }).catch(() => []),
+        getProductQuestions({ data: { productId } }).catch(() => []),
+      ]);
+      setReviews((Array.isArray(rev) ? rev : []) as unknown as PublicProductReview[]);
+      setQuestions((Array.isArray(qa) ? qa : []) as unknown as PublicProductQuestion[]);
+    } finally {
+      setLoading(false);
+    }
+  }, [productId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  useEffect(() => {
+    const name = currentUser?.name;
+    if (!name) return;
+    setQForm((prev) => (prev.authorName ? prev : { ...prev, authorName: name }));
+  }, [currentUser?.name]);
+
+  const handleAsk = async (e: FormEvent) => {
+    e.preventDefault();
+    setAskingQ(true);
+    try {
+      await submitProductQuestion({
+        data: { productId, authorName: qForm.authorName, question: qForm.question },
+      });
+      toast.success("Question submitted! Our team will respond shortly.");
+      setQForm((prev) => ({ ...prev, question: "" }));
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not submit question");
+    } finally {
+      setAskingQ(false);
+    }
+  };
+
+  const handleReview = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmittingR(true);
+    try {
+      await submitReview({ data: { productId, rating: rForm.rating, comment: rForm.comment } });
+      toast.success("Thank you for your review!");
+      setRForm({ rating: 5, comment: "" });
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not submit review");
+    } finally {
+      setSubmittingR(false);
+    }
+  };
+
+  return (
+    <section className="mt-14 border-t border-border pt-8 grid gap-10 md:grid-cols-2">
+      <div>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-display text-2xl font-semibold">Customer Reviews ({reviews.length})</h2>
+        </div>
+
+        {loading ? (
+          <p className="mt-4 text-xs text-muted-foreground">Loading reviews...</p>
+        ) : reviews.length === 0 ? (
+          <p className="mt-4 text-xs text-muted-foreground">No reviews yet. Be the first to review after trying this product.</p>
+        ) : (
+          <div className="mt-4 space-y-3">
+            {reviews.map((r) => (
+              <div key={r.id} className="rounded-lg border border-border bg-card p-4 text-xs space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-foreground">{r.user_name || "Customer"}</span>
+                  <div className="flex items-center gap-0.5 text-amber-500">
+                    {Array.from({ length: 5 }, (_, idx) => (
+                      <Star key={idx} className={`h-3.5 w-3.5 ${idx < Number(r.rating) ? "fill-amber-400 text-amber-400" : "text-muted"}`} />
+                    ))}
+                  </div>
+                </div>
+                {r.comment && <p className="text-foreground/85 leading-relaxed">{r.comment}</p>}
+                {r.admin_reply && (
+                  <div className="rounded bg-muted/60 border-l-2 border-primary px-3 py-2 text-[11px] text-foreground/90">
+                    <strong className="text-primary">Nadeem Traders Reply:</strong> {r.admin_reply}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {currentUser ? (
+          <form onSubmit={handleReview} className="mt-5 rounded-lg border border-border bg-card/60 p-4 space-y-3">
+            <p className="text-xs font-semibold text-foreground">Write a review</p>
+            <div className="flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  onClick={() => setRForm((prev) => ({ ...prev, rating: star }))}
+                  className="p-0.5"
+                  aria-label={`Rate ${star} stars`}
+                >
+                  <Star className={`h-4 w-4 ${star <= rForm.rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"}`} />
+                </button>
+              ))}
+            </div>
+            <textarea
+              rows={2}
+              required
+              placeholder="Share quality, freshness, or packaging feedback..."
+              value={rForm.comment}
+              onChange={(e) => setRForm((prev) => ({ ...prev, comment: e.target.value }))}
+              className="w-full rounded border border-border bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-primary"
+            />
+            <button
+              type="submit"
+              disabled={submittingR}
+              className="bg-foreground px-4 py-2 text-xs font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
+            >
+              {submittingR ? "Submitting..." : "Post Review"}
+            </button>
+          </form>
+        ) : (
+          <p className="mt-4 text-[11px] text-muted-foreground">
+            <Link to="/login" className="text-primary underline">Sign in</Link> to post a verified customer review.
+          </p>
+        )}
+      </div>
+
+      <div>
+        <div className="flex items-center gap-2">
+          <MessageSquare className="h-4 w-4 text-primary" />
+          <h2 className="font-display text-2xl font-semibold">Questions &amp; Answers ({questions.length})</h2>
+        </div>
+
+        {loading ? (
+          <p className="mt-4 text-xs text-muted-foreground">Loading questions...</p>
+        ) : questions.length === 0 ? (
+          <p className="mt-4 text-xs text-muted-foreground">No questions yet. Ask about origin, bulk rates, or packaging below.</p>
+        ) : (
+          <div className="mt-4 space-y-3">
+            {questions.map((qa) => (
+              <div key={qa.id} className="rounded-lg border border-border bg-card p-4 text-xs space-y-2">
+                <p className="font-semibold text-foreground">Q: {qa.question}</p>
+                <p className="text-[11px] text-muted-foreground">Asked by {qa.author_name}</p>
+                {qa.answer ? (
+                  <p className="rounded bg-muted/60 border-l-2 border-primary px-3 py-2 text-foreground/90">
+                    <strong className="text-primary">A:</strong> {qa.answer}
+                  </p>
+                ) : (
+                  <p className="text-[11px] italic text-muted-foreground">Awaiting reply from our store team.</p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        <form onSubmit={handleAsk} className="mt-5 rounded-lg border border-border bg-card/60 p-4 space-y-3">
+          <p className="text-xs font-semibold text-foreground">Ask a question</p>
+          <input
+            type="text"
+            required
+            placeholder="Your name"
+            value={qForm.authorName}
+            onChange={(e) => setQForm((prev) => ({ ...prev, authorName: e.target.value }))}
+            className="w-full rounded border border-border bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-primary"
+          />
+          <textarea
+            rows={2}
+            required
+            minLength={5}
+            placeholder="Ask about crop year, packaging weight, or wholesale rate..."
+            value={qForm.question}
+            onChange={(e) => setQForm((prev) => ({ ...prev, question: e.target.value }))}
+            className="w-full rounded border border-border bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-primary"
+          />
+          <button
+            type="submit"
+            disabled={askingQ}
+            className="border border-foreground px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-foreground hover:text-background disabled:opacity-50"
+          >
+            {askingQ ? "Sending..." : "Submit Question"}
+          </button>
+        </form>
+      </div>
+    </section>
   );
 }
