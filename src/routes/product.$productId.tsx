@@ -572,7 +572,7 @@ function ProductFeedbackSection({
   };
 
   return (
-    <section className="mt-14 border-t border-border pt-8 grid gap-10 md:grid-cols-2">
+    <section id="reviews" className="mt-14 scroll-mt-24 border-t border-border pt-8 grid gap-10 md:grid-cols-2">
       <div>
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-display text-2xl font-semibold">Customer Reviews ({reviews.length})</h2>

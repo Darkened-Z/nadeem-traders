@@ -12,11 +12,13 @@ import {
   Printer,
   X,
   Search,
+  Star,
 } from "lucide-react";
 import { toast } from "sonner";
 import { adminListOrders, adminUpdateOrderTracking, adminGetSettings, type OrderListFilters } from "../lib/admin";
 import { DEFAULT_STORE_SETTINGS, type StoreSettings } from "../lib/store-settings";
 import { updateOrderStatus } from "../lib/actions";
+import { productPath } from "../lib/catalog";
 import {
   ORDER_STATUSES,
   PAYMENT_METHODS,
@@ -446,6 +448,14 @@ function OrdersPage() {
                   const paymentMethod = o.payment_method || "COD";
                   const cityHint = extractCityHint(o.shipping_address);
 
+                  const reviewItems = [
+                    ...new Map(
+                      (o.items || []).filter((it) => it.product_id).map((it) => [it.product_id, it] as const),
+                    ).values(),
+                  ].slice(0, 3);
+                  const reviewMsg = `Assalam-o-Alaikum ${o.customer_name}! Umeed hai aapko Nadeem Traders ka order #${o.id} pasand aaya. Agar 1 minute ho to apna review zaroor dein, is se doosre customers ki madad hoti hai:\n${reviewItems
+                    .map((it) => `${it.product_name}: https://nadeemtraders.com${productPath({ id: it.product_id!, name: it.product_name })}#reviews`)
+                    .join("\n")}\nShukriya!`;
                   const confirmMsg = `Assalam-o-Alaikum ${o.customer_name}! Aapka Nadeem Traders order #${o.id} confirm ho chuka hai.\nTotal Bill: Rs. ${Number(o.total_amount).toLocaleString()} (${paymentMethod}).\nAddress: ${o.shipping_address}\nShukriya!`;
                   const trackUrl =
                     draft.tracking && draft.courier.toLowerCase().includes("postex")
@@ -695,6 +705,16 @@ function OrdersPage() {
                                       >
                                         <Truck className="h-3.5 w-3.5" /> Send Tracking via WhatsApp
                                       </a>
+                                      {displayStatus === "Delivered" && reviewItems.length > 0 && (
+                                        <a
+                                          href={`https://wa.me/${phoneForWa}?text=${encodeURIComponent(reviewMsg)}`}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#25D366]/10 px-2.5 py-1.5 text-xs font-medium text-[#075E54] hover:bg-[#25D366]/20 transition-colors"
+                                        >
+                                          <Star className="h-3.5 w-3.5" /> Ask for a Review via WhatsApp
+                                        </a>
+                                      )}
                                       <a
                                         href={`https://wa.me/${phoneForWa}`}
                                         target="_blank"

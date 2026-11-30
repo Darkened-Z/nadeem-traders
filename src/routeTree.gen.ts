@@ -22,6 +22,7 @@ import { Route as DeliveryInfoRouteImport } from './routes/delivery-info'
 import { Route as GalaMandiRouteImport } from './routes/gala-mandi'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MerchantFeedDotxmlRouteImport } from './routes/merchant-feed[.]xml'
 import { Route as OffersRouteImport } from './routes/offers'
 import { Route as PriceListRouteImport } from './routes/price-list'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
@@ -118,6 +119,11 @@ const HelpRoute = HelpRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MerchantFeedDotxmlRoute = MerchantFeedDotxmlRouteImport.update({
+  id: '/merchant-feed.xml',
+  path: '/merchant-feed.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OffersRoute = OffersRouteImport.update({
@@ -295,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/gala-mandi': typeof GalaMandiRoute
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/merchant-feed.xml': typeof MerchantFeedDotxmlRoute
   '/offers': typeof OffersRoute
   '/price-list': typeof PriceListRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -341,6 +348,7 @@ export interface FileRoutesByTo {
   '/gala-mandi': typeof GalaMandiRoute
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/merchant-feed.xml': typeof MerchantFeedDotxmlRoute
   '/offers': typeof OffersRoute
   '/price-list': typeof PriceListRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -389,6 +397,7 @@ export interface FileRoutesById {
   '/gala-mandi': typeof GalaMandiRoute
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/merchant-feed.xml': typeof MerchantFeedDotxmlRoute
   '/offers': typeof OffersRoute
   '/price-list': typeof PriceListRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -438,6 +447,7 @@ export interface FileRouteTypes {
     | '/gala-mandi'
     | '/help'
     | '/login'
+    | '/merchant-feed.xml'
     | '/offers'
     | '/price-list'
     | '/privacy-policy'
@@ -484,6 +494,7 @@ export interface FileRouteTypes {
     | '/gala-mandi'
     | '/help'
     | '/login'
+    | '/merchant-feed.xml'
     | '/offers'
     | '/price-list'
     | '/privacy-policy'
@@ -531,6 +542,7 @@ export interface FileRouteTypes {
     | '/gala-mandi'
     | '/help'
     | '/login'
+    | '/merchant-feed.xml'
     | '/offers'
     | '/price-list'
     | '/privacy-policy'
@@ -579,6 +591,7 @@ export interface RootRouteChildren {
   GalaMandiRoute: typeof GalaMandiRoute
   HelpRoute: typeof HelpRoute
   LoginRoute: typeof LoginRoute
+  MerchantFeedDotxmlRoute: typeof MerchantFeedDotxmlRoute
   OffersRoute: typeof OffersRoute
   PriceListRoute: typeof PriceListRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
@@ -687,6 +700,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/merchant-feed.xml': {
+      id: '/merchant-feed.xml'
+      path: '/merchant-feed.xml'
+      fullPath: '/merchant-feed.xml'
+      preLoaderRoute: typeof MerchantFeedDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/offers': {
@@ -972,6 +992,7 @@ const rootRouteChildren: RootRouteChildren = {
   GalaMandiRoute: GalaMandiRoute,
   HelpRoute: HelpRoute,
   LoginRoute: LoginRoute,
+  MerchantFeedDotxmlRoute: MerchantFeedDotxmlRoute,
   OffersRoute: OffersRoute,
   PriceListRoute: PriceListRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
