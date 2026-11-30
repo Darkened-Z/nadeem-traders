@@ -328,8 +328,8 @@ function ReviewsPage() {
                     onChange={(e) => setReplies((prev) => ({ ...prev, [key]: e.target.value }))}
                     className={`${inputClass} flex-1`}
                   />
-                  <Button variant="primary" loading={busy} onClick={() => saveQuestion(qa, qa.published)}>
-                    <Save className="h-3.5 w-3.5" /> Save Answer
+                  <Button variant="primary" loading={busy} onClick={() => saveQuestion(qa, true)}>
+                    <Save className="h-3.5 w-3.5" /> Answer &amp; Publish
                   </Button>
                 </div>
               </div>

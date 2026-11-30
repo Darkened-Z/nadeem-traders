@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { categoryPath, productPath } from "../lib/catalog";
 import {
   Outlet,
   Link,
@@ -24,8 +25,10 @@ export type RootLoaderData = {
 
 function canonicalUrlFromMatches(matches: ReadonlyArray<{ pathname?: string; routeId?: string; loaderData?: unknown }>): string {
   const last = matches[matches.length - 1];
-  const categoryId = last?.routeId === "/category/$categoryId" ? (last.loaderData as { id?: number } | null | undefined)?.id : undefined;
-  if (categoryId != null) return `${SITE_URL}/category/${categoryId}`;
+  const categoryName = last?.routeId === "/category/$categoryId" ? (last.loaderData as { name?: string } | null | undefined)?.name : undefined;
+  if (categoryName) return `${SITE_URL}${categoryPath({ name: categoryName })}`;
+  const product = last?.routeId === "/product/$productId" ? (last.loaderData as { id?: number; name?: string } | null | undefined) : undefined;
+  if (product?.id != null) return `${SITE_URL}${productPath({ id: product.id, name: product.name })}`;
   const raw = (last?.pathname || "/").split("?")[0].split("#")[0];
   const normalized = raw.length > 1 ? raw.replace(/\/+$/, "") : raw || "/";
   return `${SITE_URL}${normalized.startsWith("/") ? normalized : `/${normalized}`}`;

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { productPath } from "../lib/catalog";
 import { useEffect, useState } from "react";
 import { 
   User, ShoppingBag, Heart, MapPin, CreditCard, Gift, Bell, 
@@ -512,7 +513,7 @@ function DashboardPage() {
                   <h3 className="font-bold text-sm text-foreground mb-4 flex items-center gap-1.5"><Eye className="h-4 w-4 text-primary" /> Keep Browsing</h3>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {recentlyViewed.slice(0, 4).map((p) => (
-                      <Link key={p.id} to={`/product/${p.id}` as any} className="group bg-background border border-border rounded-xl p-3 hover:-translate-y-0.5 transition block shadow-sm">
+                      <Link key={p.id} to={productPath(p) as any} className="group bg-background border border-border rounded-xl p-3 hover:-translate-y-0.5 transition block shadow-sm">
                         <div className="h-24 bg-muted rounded-lg flex items-center justify-center overflow-hidden border border-border mb-2">
                           {p.image_url ? (
                             <img src={p.image_url} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition" />
@@ -757,7 +758,7 @@ function DashboardPage() {
                       </div>
                       <div className="flex items-center justify-between mt-4 pt-3 border-t border-border">
                         <span className="text-sm font-black text-primary">Rs. {p.price}</span>
-                        <Link to={`/product/${p.id}` as any} className="rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-primary border border-primary/30 px-3 py-1.5 text-[10px] font-bold hover:bg-primary hover:text-white transition">
+                        <Link to={productPath(p) as any} className="rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-primary border border-primary/30 px-3 py-1.5 text-[10px] font-bold hover:bg-primary hover:text-white transition">
                           View details
                         </Link>
                       </div>

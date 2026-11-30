@@ -558,6 +558,7 @@ export const adminNavCounts = createServerFn({ method: "GET" }).handler(async ()
   let pendingOrders = 0;
   let totalProducts = 0;
   let openMessages = 0;
+  let pendingReviews = 0;
 
   try {
     if (hasAdminPermission(actor.role, "orders")) {
@@ -577,11 +578,20 @@ export const adminNavCounts = createServerFn({ method: "GET" }).handler(async ()
       `;
       openMessages = Number(row?.n ?? 0);
     }
+    if (hasAdminPermission(actor.role, "reviews")) {
+      await ensureCareTables();
+      const [row] = await q`
+        SELECT
+          (SELECT count(*)::int FROM reviews WHERE approved = FALSE AND admin_reply IS NULL) +
+          (SELECT count(*)::int FROM product_questions WHERE published = FALSE AND answer IS NULL) AS n
+      `;
+      pendingReviews = Number(row?.n ?? 0);
+    }
   } catch (err) {
     console.error("adminNavCounts error:", err);
   }
 
-  return { pendingOrders, totalProducts, openMessages };
+  return { pendingOrders, totalProducts, openMessages, pendingReviews };
 });
 
 const PAGE_SIZE = 100;

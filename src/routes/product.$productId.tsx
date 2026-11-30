@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useState, useEffect, useCallback, type FormEvent } from "react";
 import { Plus, Minus, Loader2, ChevronLeft, MapPin, ShieldCheck, Truck, Star, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
@@ -15,7 +15,7 @@ import { breadcrumbJsonLd, commerceFromMatches, productJsonLd, toAbsoluteUrl, ty
 import { cartStore, openCheckoutModal } from "../lib/cart-store";
 import { getProductDetailInfo } from "../lib/product-descriptions";
 import { guideForProduct } from "../lib/guides";
-import { productOptions, optionView, productImageAlt } from "../lib/catalog";
+import { productOptions, optionView, productImageAlt, productPath, categoryPath, productIdFromParam } from "../lib/catalog";
 import { track } from "../lib/analytics";
 import {
   StoreLayout,
@@ -71,9 +71,9 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
 
   const breadcrumbs = [{ name: "Home", path: "/" }];
   if (product.category_id != null && product.category_name) {
-    breadcrumbs.push({ name: product.category_name, path: `/category/${product.category_id}` });
+    breadcrumbs.push({ name: product.category_name, path: categoryPath({ name: product.category_name }) });
   }
-  breadcrumbs.push({ name, path: `/product/${product.id}` });
+  breadcrumbs.push({ name, path: productPath(product) });
 
   const ogImage =
     toAbsoluteUrl(product.options[0]?.image_url) ?? toAbsoluteUrl(product.image_url);
@@ -100,8 +100,11 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
 
 export const Route = createFileRoute("/product/$productId")({
   loader: async ({ params }) => {
-    const product = await getProductSeo({ data: { id: params.productId } }).catch(() => undefined);
+    const product = await getProductSeo({ data: { id: productIdFromParam(params.productId) } }).catch(() => undefined);
     if (product === null) throw notFound();
+    if (product && `/product/${params.productId}` !== productPath(product)) {
+      throw redirect({ href: productPath(product), statusCode: 301 });
+    }
     return product;
   },
   staleTime: 5 * 60_000,
@@ -115,7 +118,7 @@ function ProductDetailsPage() {
   const [qty, setQty] = useState(1);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-  const product = products.find((p) => p.id === Number(productId)) || null;
+  const product = products.find((p) => p.id === productIdFromParam(productId)) || null;
   const classifications = productOptions(product);
   const [selectedVariant, setSelectedVariant] = useState(classifications[0]?.name || "");
 
@@ -191,7 +194,7 @@ function ProductDetailsPage() {
       <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-10">
         {product.category_id && (
           <Link
-            to={`/category/${product.category_id}` as any}
+            to={(product.category_name ? categoryPath({ name: product.category_name }) : `/category/${product.category_id}`) as any}
             className="-ml-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
             <ChevronLeft className="h-4 w-4" /> {product.category_name}
@@ -543,7 +546,7 @@ function ProductFeedbackSection({
       await submitProductQuestion({
         data: { productId, authorName: qForm.authorName, question: qForm.question },
       });
-      toast.success("Question submitted! Our team will respond shortly.");
+      toast.success("Question received! It will appear here once our team answers it.");
       setQForm((prev) => ({ ...prev, question: "" }));
       await load();
     } catch (err) {
@@ -558,7 +561,7 @@ function ProductFeedbackSection({
     setSubmittingR(true);
     try {
       await submitReview({ data: { productId, rating: rForm.rating, comment: rForm.comment } });
-      toast.success("Thank you for your review!");
+      toast.success("Thank you! Your review will appear after a quick check.");
       setRForm({ rating: 5, comment: "" });
       await load();
     } catch (err) {

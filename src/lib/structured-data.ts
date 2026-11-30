@@ -1,4 +1,5 @@
 import type { ProductSeoData } from "./actions";
+import { productPath } from "./catalog";
 
 export const SITE_URL = "https://nadeemtraders.com";
 
@@ -136,7 +137,7 @@ export function productJsonLd(
   description: string,
   commerce: StoreCommerce,
 ) {
-  const productUrl = `${SITE_URL}/product/${product.id}`;
+  const productUrl = `${SITE_URL}${productPath(product)}`;
   const availability =
     product.stock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock";
 
@@ -158,6 +159,7 @@ export function productJsonLd(
     url: string;
     brand: { "@type": string; name: string };
     offers?: Record<string, unknown>;
+    aggregateRating?: Record<string, unknown>;
   } = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -205,6 +207,17 @@ export function productJsonLd(
       url: productUrl,
       shippingDetails: shippingDetails(product.price, commerce),
       hasMerchantReturnPolicy: RETURN_POLICY,
+    };
+  }
+
+  // Only real, approved customer reviews, so Google can show stars without risking a manual action.
+  if (product.rating) {
+    schema.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: product.rating.average,
+      reviewCount: product.rating.count,
+      bestRating: 5,
+      worstRating: 1,
     };
   }
 

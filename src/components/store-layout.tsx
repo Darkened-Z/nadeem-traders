@@ -26,7 +26,7 @@ import {
   subscribeCheckoutModal,
   openCartDrawer,
 } from "../lib/cart-store";
-import { CATALOG_CATEGORIES, CATALOG_PRODUCTS, productOptions, optionView, cleanProductTitle, productImageAlt } from "../lib/catalog";
+import { CATALOG_CATEGORIES, CATALOG_PRODUCTS, productOptions, optionView, cleanProductTitle, productImageAlt, productPath, categoryPath } from "../lib/catalog";
 import { track, identifyCustomer } from "../lib/analytics";
 export { cleanProductTitle };
 
@@ -224,7 +224,7 @@ export function ModernProductCard({ product }: { product: any }) {
   return (
     <div data-reveal className="flex flex-col transition-transform duration-300 hover:-translate-y-1">
       <Link
-        to={`/product/${product.id}` as any}
+        to={productPath(product) as any}
         className="group relative block aspect-[4/3] w-full overflow-hidden bg-muted"
       >
         {imageSrc && imageSrc !== failedSrc ? (
@@ -267,7 +267,7 @@ export function ModernProductCard({ product }: { product: any }) {
 
       <div className="flex flex-1 flex-col pt-2.5">
         <Link
-          to={`/product/${product.id}` as any}
+          to={productPath(product) as any}
           className="line-clamp-2 text-sm font-medium leading-snug text-foreground hover:underline underline-offset-2"
         >
           {displayName}
@@ -357,7 +357,7 @@ export function CategoryTile({ category }: { category: any }) {
   const meta = getCategoryMeta(category.name);
   const [imgError, setImgError] = useState(false);
   return (
-    <Link data-reveal to={`/category/${category.id}` as any} className="group flex w-full flex-col overflow-hidden">
+    <Link data-reveal to={categoryPath(category) as any} className="group flex w-full flex-col overflow-hidden">
       <div className="aspect-[4/3] overflow-hidden" style={{ backgroundColor: categoryTint(meta.color) }}>
         {category.image_url && !imgError ? (
           category.image_url.startsWith("data:") ? (
@@ -466,7 +466,7 @@ export function CategorySection({ category, items }: { category: any; items: any
         <SectionHeader
           title={category.name}
           subtitle={meta.tagline}
-          href={`/category/${category.id}`}
+          href={categoryPath(category)}
           accent={meta.color}
           showSwipeHint
           onScrollLeft={scrollLeft}
@@ -933,7 +933,7 @@ export function StoreLayout({
                     searchResults.map((item) => (
                       <Link
                         key={item.id}
-                        to={`/product/${item.id}` as any}
+                        to={productPath(item) as any}
                         onClick={() => setIsSearchOpen(false)}
                         className="flex items-center gap-3 py-2.5"
                       >
@@ -983,7 +983,7 @@ export function StoreLayout({
                 {categories.map((c) => (
                   <li key={c.id}>
                     <Link
-                      to={`/category/${c.id}` as any}
+                      to={categoryPath(c) as any}
                       onClick={() => setIsNavDrawerOpen(false)}
                       className="flex items-center gap-3 py-3 text-base"
                     >
@@ -1049,7 +1049,7 @@ export function StoreLayout({
               <ul className="mt-3 space-y-2 text-sm text-[#A39E93]">
                 {categories.map((cat) => (
                   <li key={cat.id}>
-                    <Link to={`/category/${cat.id}` as any} className="hover:text-white">
+                    <Link to={categoryPath(cat) as any} className="hover:text-white">
                       {cat.name}
                     </Link>
                   </li>

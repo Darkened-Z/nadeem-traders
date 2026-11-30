@@ -622,7 +622,7 @@ export const submitReview = createServerFn({ method: "POST" })
     const comment = data.comment?.trim() || "";
     const result = await sql`
       INSERT INTO reviews (user_id, product_id, rating, comment, approved)
-      VALUES (${userId}, ${data.productId}, ${data.rating}, ${comment}, TRUE)
+      VALUES (${userId}, ${data.productId}, ${data.rating}, ${comment}, FALSE)
       RETURNING *
     `;
 
@@ -684,7 +684,7 @@ export const submitProductQuestion = createServerFn({ method: "POST" })
 
     const [row] = await sql`
       INSERT INTO product_questions (product_id, user_id, author_name, author_email, question, published)
-      VALUES (${data.productId}, ${userId}, ${authorName}, ${authorEmail}, ${question}, TRUE)
+      VALUES (${data.productId}, ${userId}, ${authorName}, ${authorEmail}, ${question}, FALSE)
       RETURNING id, product_id, author_name, question, answer, answered_by, answered_at, created_at
     `;
     return row;
@@ -962,6 +962,7 @@ export interface ProductSeoData {
   description: string | null;
   stock: boolean;
   options: ProductSeoOption[];
+  rating: { average: number; count: number } | null;
 }
 
 export interface CategorySeoData {
@@ -1004,6 +1005,7 @@ export const getProductSeo = createServerFn({ method: "GET" })
           weight: v.weight ?? null,
           image_url: v.image_url ?? null,
         })),
+        rating: null,
       };
     }
     const { serverCache } = await import("./server-cache");
@@ -1025,6 +1027,13 @@ export const getProductSeo = createServerFn({ method: "GET" })
       WHERE product_id = ${p.id}
       ORDER BY position, id
     `;
+    await ensureCareTables();
+    const [ratingRow] = await sql`
+      SELECT count(*)::int AS n, avg(rating)::float AS avg
+      FROM reviews
+      WHERE product_id = ${p.id} AND approved = TRUE
+    `;
+    const reviewCount = Number(ratingRow?.n ?? 0);
     const titleName = cleanProductTitle(p.name);
     let img = (p.image_url as string | null) ?? null;
     if (!img || img.includes("wikimedia")) {
@@ -1048,6 +1057,7 @@ export const getProductSeo = createServerFn({ method: "GET" })
         weight: (o.weight as string | null) ?? null,
         image_url: (o.image_url as string | null) ?? null,
       })),
+      rating: reviewCount > 0 ? { average: Math.round(Number(ratingRow.avg) * 10) / 10, count: reviewCount } : null,
     };
     serverCache.set(cacheKey, result, 30_000);
     return result;

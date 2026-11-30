@@ -1,4 +1,5 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
+import { categoryPath, productPath } from "../lib/catalog";
 import { useState, useMemo, useEffect } from "react";
 import { ChevronLeft, Search, X } from "lucide-react";
 import { getCategorySeo, truncateWords, type CategorySeoData } from "../lib/actions";
@@ -47,7 +48,7 @@ function buildCategoryHead(category: CategorySeoData | null | undefined) {
       {
         "script:ld+json": breadcrumbJsonLd([
           { name: "Home", path: "/" },
-          { name: category.name, path: `/category/${category.id}` },
+          { name: category.name, path: categoryPath(category) },
         ]),
       },
     ],
@@ -58,6 +59,9 @@ export const Route = createFileRoute("/category/$categoryId")({
   loader: async ({ params }) => {
     const category = await getCategorySeo({ data: { id: params.categoryId } }).catch(() => undefined);
     if (category === null) throw notFound();
+    if (category && `/category/${params.categoryId}` !== categoryPath(category)) {
+      throw redirect({ href: categoryPath(category), statusCode: 301 });
+    }
     return category;
   },
   staleTime: 5 * 60_000,
@@ -222,7 +226,7 @@ function CategoryPage() {
           data={itemListJsonLd(
             products
               .filter((p) => p.category_id === activeCategory.id)
-              .map((p) => ({ name: p.name, path: `/product/${p.id}` })),
+              .map((p) => ({ name: p.name, path: productPath(p) })),
           )}
         />
 
@@ -232,7 +236,7 @@ function CategoryPage() {
             {otherCategories.map((c) => (
               <Link
                 key={c.id}
-                to={`/category/${c.id}` as any}
+                to={categoryPath(c) as any}
                 className="shrink-0 px-4 py-2.5 text-sm font-medium text-white"
                 style={{ backgroundColor: getCategoryMeta(c.name).color }}
               >

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { breadcrumbJsonLd, faqJsonLd } from "../lib/structured-data";
-import { productOptions } from "../lib/catalog";
+import { productOptions, productPath } from "../lib/catalog";
 import { StoreLayout, useStoreData, cleanProductTitle } from "../components/store-layout";
 
 const FAQ = [
@@ -81,7 +81,7 @@ function PriceListPage() {
                       return (
                         <tr key={p.id} className="align-top">
                           <td className="py-3 pr-3">
-                            <Link to={`/product/${p.id}` as any} className="font-semibold text-foreground hover:text-primary">
+                            <Link to={productPath(p) as any} className="font-semibold text-foreground hover:text-primary">
                               {name}
                             </Link>
                             {p.name_ur && (

@@ -148,6 +148,26 @@ export function productImageAlt(product: { name?: string | null; name_ur?: strin
     .join(", ");
 }
 
+export function slugify(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+}
+
+// "/product/12-kalonji-black-seed": the id keeps links stable if a product is renamed; the words help search.
+export function productPath(product: { id: number | string; name?: string | null }): string {
+  const name = cleanProductTitle(product.name) || product.name || "";
+  const alias = SEARCH_ALIASES[name]?.split(",")[0];
+  const words = slugify([name, alias].filter(Boolean).join(" "));
+  return `/product/${product.id}${words ? `-${words}` : ""}`;
+}
+
+export function productIdFromParam(param: string | number | undefined | null): number {
+  return Number.parseInt(String(param ?? ""), 10);
+}
+
+export function categoryPath(category: { name: string }): string {
+  return `/category/${slugify(category.name)}`;
+}
+
 export function cleanProductTitle(name?: string | null): string {
   if (!name) return "";
   let n = name.trim();

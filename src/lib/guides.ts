@@ -249,6 +249,319 @@ export const GUIDES: Guide[] = [
     productIds: [9, 11, 23],
   },
   {
+    slug: "badam-ke-fayde",
+    title: "Badam ke Fayde: Almond Benefits, Soaked Badam and How Many to Eat",
+    metaTitle: "Badam ke Fayde (بادام کے فائدے) – Almond Benefits & Uses",
+    description:
+      "Badam (almond) benefits, why soaked badam is popular, how many almonds to eat a day, badam in milk and halwa, and how to pick fresh, sweet almonds in Pakistan.",
+    urduTitle: "بادام کے فائدے",
+    published: "2026-12-01",
+    updated: "2026-12-01",
+    image: "/products/almonds.jpg",
+    imageAlt: "Badam (بادام), whole almonds",
+    intro: [
+      "Badam is the dry fruit most Pakistani families reach for first: a handful for children before school, soaked almonds for elders in the morning, and crushed badam in milk, halwa and sheer khurma.",
+      "This guide explains what almonds are good for, how many to eat, why so many people soak them overnight, and how to tell fresh, sweet badam from old or bitter stock.",
+    ],
+    sections: [
+      {
+        heading: "Badam ke fayde: what almonds are known for",
+        bullets: [
+          "A good source of plant protein and fibre, so a small handful keeps you full for longer.",
+          "Rich in vitamin E and healthy monounsaturated fats.",
+          "Contain magnesium, which the body needs for muscles, nerves and energy.",
+          "A traditional 'brain food' for students in desi homes, mostly because they are a filling, nutritious snack.",
+          "An easy, healthier swap for biscuits or namkeen between meals.",
+        ],
+      },
+      {
+        heading: "Soaked badam: why soak almonds overnight?",
+        paragraphs: [
+          "Soaking almonds in water overnight softens them and makes the skin easy to peel. Many people find soaked badam easier to chew and lighter on the stomach, which is why it is a common morning habit for children and elders.",
+          "Soak 5 to 8 almonds in a small bowl of water at night, peel them in the morning and eat them on an empty stomach or with breakfast.",
+        ],
+      },
+      {
+        heading: "How many almonds per day?",
+        paragraphs: [
+          "For most adults, a small handful (about 8 to 12 almonds, roughly 20 to 30 grams) a day is a sensible amount. Almonds are high in calories, so a handful is enough. For children, 4 to 6 soaked almonds is common. Anyone with a nut allergy should avoid them completely.",
+        ],
+      },
+      {
+        heading: "Ways to use badam at home",
+        bullets: [
+          "Badam milk: blend soaked, peeled almonds with warm milk, a little sugar or honey and a pinch of elaichi.",
+          "Add slivered almonds to sheer khurma, kheer, zarda and halwa.",
+          "Roast lightly in a dry pan and mix with kishmish and akhrot for a winter snack.",
+          "Grind into a paste to thicken korma and shahi gravies.",
+          "Chop over oats or yogurt for breakfast.",
+        ],
+      },
+      {
+        heading: "How to choose good almonds",
+        bullets: [
+          "Kernels should be whole, evenly sized and light brown, without dark spots or holes.",
+          "Taste one: fresh badam is sweet and crunchy. A bitter or stale taste means old or poorly stored stock.",
+          "There should be no dust or broken pieces at the bottom of the pack.",
+          "Kaghzi (paper-shell) and Mamra are the best-known varieties; Mamra is the most expensive.",
+        ],
+      },
+      {
+        heading: "How to store almonds",
+        paragraphs: [
+          "Keep almonds in an airtight jar away from heat and sunlight. In Pakistan's summer heat, the fridge keeps them fresh for months; at room temperature use them within a few weeks of opening.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Are soaked almonds better than raw?",
+        a: "Both are nutritious. Soaked almonds are softer and easier to digest for many people, which is why they are popular in the morning.",
+      },
+      {
+        q: "Can I eat almonds in summer?",
+        a: "Yes. Many people prefer soaked almonds in summer because they feel lighter. Keep the portion to a handful a day.",
+      },
+      {
+        q: "What is the badam price in Pakistan today?",
+        a: "Almond prices change with the market. See today's rate on our Almonds product page or the live price list.",
+      },
+    ],
+    productIds: [1, 4, 6],
+  },
+  {
+    slug: "akhrot-ke-fayde",
+    title: "Akhrot ke Fayde: Walnut Benefits, How to Eat and Choose Akhrot",
+    metaTitle: "Akhrot ke Fayde (اخروٹ کے فائدے) – Walnut Benefits & Uses",
+    description:
+      "Akhrot (walnut) benefits, how many walnuts to eat a day, cap vs without-cap akhrot, winter uses, and how to tell fresh walnut kernels from rancid ones.",
+    urduTitle: "اخروٹ کے فائدے",
+    published: "2026-12-01",
+    updated: "2026-12-01",
+    image: "/products/walnuts.jpg",
+    imageAlt: "Akhrot (اخروٹ), walnuts in shell",
+    intro: [
+      "Akhrot is the winter dry fruit in most Pakistani homes. Cracked by the fire, mixed into panjiri, or eaten with honey, walnuts are what many families buy first when the cold sets in.",
+      "This guide covers what walnuts are good for, how many to eat, the difference between cap and without-cap akhrot, and how to avoid stale kernels.",
+    ],
+    sections: [
+      {
+        heading: "Akhrot ke fayde: what walnuts are known for",
+        bullets: [
+          "One of the few nuts rich in plant omega-3 (ALA), a fat the body cannot make on its own.",
+          "Packed with antioxidants, mostly found in the thin brown skin of the kernel.",
+          "A filling source of protein, fibre and healthy fats.",
+          "Traditionally eaten in winter for warmth and energy.",
+          "Often called 'brain food', partly because the kernel looks like a brain, and partly for its omega-3 content.",
+        ],
+      },
+      {
+        heading: "How many walnuts per day?",
+        paragraphs: [
+          "Around 2 to 4 whole walnuts (a small handful of kernels, about 20 to 30 grams) a day is a common amount for adults. Walnuts are rich and high in calories, so more is not better. Avoid them if you have a nut allergy.",
+        ],
+      },
+      {
+        heading: "Cap vs without-cap akhrot",
+        paragraphs: [
+          "Akhrot with cap is the whole walnut in its shell. It keeps longer, is cheaper per kilo, and many people enjoy cracking it fresh. Without-cap akhrot (giri or kernels) is already shelled: more convenient and ready for cooking, but it should be eaten sooner because the oils go stale faster once exposed to air.",
+        ],
+      },
+      {
+        heading: "Ways to use akhrot",
+        bullets: [
+          "Eat 2 to 3 kernels with a teaspoon of honey on winter mornings.",
+          "Add to panjiri, gajar ka halwa and pinni.",
+          "Chop into oats, yogurt or salads.",
+          "Mix with badam, kishmish and pista for a winter dry fruit mix.",
+          "Grind with garlic and herbs for a quick walnut chutney.",
+        ],
+      },
+      {
+        heading: "How to tell fresh walnuts from stale",
+        bullets: [
+          "Fresh kernels are light golden to light brown; very dark kernels are often old.",
+          "They should smell mild and nutty. A sharp, paint-like or bitter smell means the oil has gone rancid.",
+          "In-shell walnuts should feel heavy for their size, with no cracks or holes.",
+          "Kernels should snap cleanly, not bend or feel rubbery.",
+        ],
+      },
+      {
+        heading: "How to store akhrot",
+        paragraphs: [
+          "Keep in-shell walnuts in a cool, dry place. Store kernels in an airtight jar in the fridge; they keep for several months that way, compared with a few weeks on the shelf.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Should walnuts be soaked?",
+        a: "Soaking is optional. Some people soak 2 to 3 kernels overnight to soften them; dry walnuts are equally nutritious.",
+      },
+      {
+        q: "Can walnuts be eaten in summer?",
+        a: "Yes, in small amounts. They are traditionally a winter food in Pakistan, but a couple of kernels a day is fine all year.",
+      },
+      {
+        q: "What is the akhrot price in Pakistan today?",
+        a: "Walnut prices change with the season and crop. See today's rate on our Walnuts product page or the live price list.",
+      },
+    ],
+    productIds: [4, 1, 3],
+  },
+  {
+    slug: "alsi-ke-fayde",
+    title: "Alsi ke Fayde: Flax Seed Benefits and How to Eat Alsi",
+    metaTitle: "Alsi ke Fayde (السی کے فائدے) – Flax Seeds Benefits & Uses",
+    description:
+      "Alsi (flax seeds) benefits, why ground alsi is better than whole, how much to eat a day, easy desi ways to add it to roti, raita and panjiri, and how to store it.",
+    urduTitle: "السی کے فائدے",
+    published: "2026-12-01",
+    updated: "2026-12-01",
+    image: "/products/flax-seeds.jpg",
+    imageAlt: "Alsi (السی), flax seeds",
+    intro: [
+      "Alsi, or flax seed, is a small brown seed that has been part of Punjabi winter food for generations, especially in alsi pinni and panjiri. Today it is also popular with people looking for an easy fibre and omega-3 boost.",
+      "This guide explains what alsi is good for, why you should grind it, how much to eat, and simple ways to use it every day.",
+    ],
+    sections: [
+      {
+        heading: "Alsi ke fayde: what flax seeds are known for",
+        bullets: [
+          "One of the richest plant sources of omega-3 (ALA).",
+          "High in fibre, which supports regular digestion.",
+          "Contains lignans, plant compounds with antioxidant properties.",
+          "Keeps you full, which helps if you are watching portions.",
+          "A traditional winter food in Punjab, used in pinni and panjiri.",
+        ],
+      },
+      {
+        heading: "Whole or ground: which is better?",
+        paragraphs: [
+          "Ground alsi is better. Whole flax seeds often pass through the body undigested, so you miss most of the benefit. Lightly dry-roast the seeds, cool them, and grind a small batch at a time. Ground alsi goes stale quickly, so make only a week's worth and keep it in the fridge.",
+        ],
+      },
+      {
+        heading: "How much alsi per day?",
+        paragraphs: [
+          "About 1 to 2 tablespoons of ground flax seed a day is a common amount for adults. Drink plenty of water, because it is high in fibre. If you are pregnant, take regular medication or have a digestive condition, check with your doctor first.",
+        ],
+      },
+      {
+        heading: "Easy ways to eat alsi",
+        bullets: [
+          "Mix a tablespoon of ground alsi into atta when kneading dough for roti or paratha.",
+          "Stir into raita, yogurt or lassi.",
+          "Sprinkle over oats or daliya.",
+          "Use in alsi pinni and panjiri in winter.",
+          "Add to smoothies or homemade granola.",
+        ],
+      },
+      {
+        heading: "How to choose and store flax seeds",
+        bullets: [
+          "Seeds should be shiny, evenly brown and free of dust or stones.",
+          "Fresh alsi smells mild and nutty; a bitter, sharp smell means it is old.",
+          "Store whole seeds in an airtight jar away from heat for several months.",
+          "Keep ground alsi in the fridge and use it within a week or two.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Can alsi be eaten raw?",
+        a: "Yes, but ground and lightly roasted alsi is easier to digest and tastes better. Whole raw seeds mostly pass through undigested.",
+      },
+      {
+        q: "Is alsi the same as chia seeds?",
+        a: "No. Both are high in fibre and omega-3, but chia seeds are smaller, can be eaten whole and form a gel in water. Alsi should be ground.",
+      },
+      {
+        q: "What is the alsi price in Pakistan?",
+        a: "See today's rate on our Flax Seeds product page or the live price list.",
+      },
+    ],
+    productIds: [11, 9, 23],
+  },
+  {
+    slug: "haldi-ke-fayde",
+    title: "Haldi ke Fayde: Turmeric Benefits, Haldi Doodh and Pure Haldi",
+    metaTitle: "Haldi ke Fayde (ہلدی کے فائدے) – Turmeric Benefits & Uses",
+    description:
+      "Haldi (turmeric) benefits, how to make haldi doodh, whole haldi vs powder, why black pepper helps, and how to spot adulterated haldi powder in Pakistan.",
+    urduTitle: "ہلدی کے فائدے",
+    published: "2026-12-01",
+    updated: "2026-12-01",
+    image: "/products/haldi-powder.jpg",
+    imageAlt: "Haldi (ہلدی), turmeric powder",
+    intro: [
+      "Haldi is in almost every Pakistani salan, and haldi doodh is the first thing many mothers make when someone catches a cold. It gives food its golden colour and has a long place in traditional home remedies.",
+      "This guide covers what haldi is known for, how to make haldi doodh, whole vs powder, and how to avoid the adulterated haldi that is common in loose markets.",
+    ],
+    sections: [
+      {
+        heading: "Haldi ke fayde: what turmeric is known for",
+        bullets: [
+          "Contains curcumin, the compound behind its colour and most of its reputation.",
+          "Curcumin is studied for its anti-inflammatory and antioxidant properties.",
+          "Traditionally used in haldi doodh during colds and seasonal changes.",
+          "Adds colour and an earthy flavour to food without artificial colouring.",
+        ],
+      },
+      {
+        heading: "Why add black pepper to haldi?",
+        paragraphs: [
+          "On its own the body absorbs very little curcumin. Black pepper contains piperine, which greatly improves how much curcumin the body takes in. That is why a pinch of kali mirch is often added to haldi doodh, and why haldi works well in salan cooked with oil and pepper.",
+        ],
+      },
+      {
+        heading: "How to make haldi doodh",
+        bullets: [
+          "Heat one glass of milk.",
+          "Add a quarter to half a teaspoon of haldi powder and a small pinch of black pepper.",
+          "Optional: a small piece of ginger or a pinch of cinnamon.",
+          "Simmer for 2 to 3 minutes, then sweeten with a little honey once it cools slightly.",
+        ],
+      },
+      {
+        heading: "Whole haldi or powder?",
+        paragraphs: [
+          "Whole haldi (gaanth) keeps its aroma for much longer, and grinding it yourself guarantees purity. Haldi powder is convenient for daily cooking; buy it in smaller packs from a source you trust so it stays fresh.",
+        ],
+      },
+      {
+        heading: "How to check if haldi is pure",
+        bullets: [
+          "Stir half a teaspoon into a glass of warm water. Pure haldi settles at the bottom and leaves the water lightly yellow; added colour streaks or tints the water strongly.",
+          "Rub a pinch on your palm: pure haldi leaves a yellow stain that washes off with soap. An unusually bright, oily stain can mean added colour.",
+          "Pure haldi smells earthy and warm; a dusty, flat smell often means fillers or old stock.",
+          "Very cheap loose haldi is the most likely to be mixed with starch or colour.",
+        ],
+      },
+      {
+        heading: "How to store haldi",
+        paragraphs: [
+          "Keep haldi powder in an airtight, opaque container away from sunlight, which fades the colour and curcumin. Whole haldi keeps for a year or more in a dry jar.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Can I drink haldi doodh every day?",
+        a: "Many people drink a glass of haldi doodh at night regularly. Keep the haldi to about half a teaspoon, and ask your doctor if you take blood thinners or have gallbladder problems.",
+      },
+      {
+        q: "Is haldi good for the skin?",
+        a: "Haldi is used in traditional ubtan and face masks. It can stain the skin briefly, and anyone with sensitive skin should do a patch test first.",
+      },
+      {
+        q: "What is the haldi price in Pakistan?",
+        a: "See today's rate on our Turmeric product page (powder or whole) or the live price list.",
+      },
+    ],
+    productIds: [14, 17, 22],
+  },
+  {
     slug: "winter-dry-fruits-ke-fayde",
     title: "Winter Dry Fruits Guide: Badam, Akhrot, Pista, Kaju and Kishmish ke Fayde",
     metaTitle: "Dry Fruits ke Fayde – Badam, Akhrot, Pista, Kaju Guide",

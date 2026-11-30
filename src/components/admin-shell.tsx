@@ -87,7 +87,7 @@ type NavItem = {
   icon: any;
   exact?: boolean;
   permission: AdminPermission;
-  badgeKey?: "pendingOrders" | "totalProducts" | "openMessages";
+  badgeKey?: "pendingOrders" | "totalProducts" | "openMessages" | "pendingReviews";
   badgeTone?: "alert" | "neutral";
 };
 
@@ -112,7 +112,7 @@ const NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
   {
     title: "Customer Care",
     items: [
-      { to: "/admin/reviews", label: "Q&A & Reviews", icon: MessageSquareQuote, permission: "reviews" },
+      { to: "/admin/reviews", label: "Q&A & Reviews", icon: MessageSquareQuote, permission: "reviews", badgeKey: "pendingReviews", badgeTone: "alert" },
       { to: "/admin/messages", label: "Messages", icon: Inbox, permission: "messages", badgeKey: "openMessages", badgeTone: "alert" },
     ],
   },
@@ -181,7 +181,7 @@ export function AdminShell({ initialSession }: { initialSession?: AdminSessionIn
     retry: false,
     staleTime: 30_000,
   });
-  const counts = countsQuery.data ?? { pendingOrders: 0, totalProducts: 0, openMessages: 0 };
+  const counts = countsQuery.data ?? { pendingOrders: 0, totalProducts: 0, openMessages: 0, pendingReviews: 0 };
   useEffect(() => {
     if (!authed) return;
     let stopped = false;
