@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, Save, Settings, Phone, Truck, ShieldCheck, Mail, MapPin } from "lucide-react";
+import { Loader2, Save, Settings, Phone, Truck, ShieldCheck, Mail, MapPin, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { adminGetSettings, adminSaveSettings } from "../lib/admin";
-import { DEFAULT_STORE_SETTINGS } from "../lib/store-settings";
+import { DEFAULT_STORE_SETTINGS, parseCityRates, type CityRate } from "../lib/store-settings";
 import { useAdminQuery } from "../components/admin-shell";
 import { Button, Card, Field, PageHeader, errorMessage, inputClass } from "../components/admin-ui";
 
@@ -27,6 +27,28 @@ function SettingsPage() {
   const update = (key: string, val: string) => {
     setForm((prev) => ({ ...prev, [key]: val }));
   };
+
+  const [cityRows, setCityRows] = useState<{ city: string; fee: string; days: string }[]>([]);
+  useEffect(() => {
+    if (settings) {
+      setCityRows(
+        parseCityRates((settings as Record<string, string>).city_delivery_rates).map((r) => ({
+          city: r.city,
+          fee: String(r.fee),
+          days: r.days,
+        })),
+      );
+    }
+  }, [settings]);
+  const setCities = (rows: { city: string; fee: string; days: string }[]) => {
+    setCityRows(rows);
+    const clean: CityRate[] = rows
+      .filter((r) => r.city.trim())
+      .map((r) => ({ city: r.city.trim(), fee: Number(r.fee) || 0, days: r.days.trim() }));
+    update("city_delivery_rates", JSON.stringify(clean));
+  };
+  const editCity = (i: number, key: "city" | "fee" | "days", val: string) =>
+    setCities(cityRows.map((r, idx) => (idx === i ? { ...r, [key]: val } : r)));
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,6 +158,65 @@ function SettingsPage() {
                 />
               </div>
             </Field>
+          </div>
+
+          <div className="mt-6 border-t border-black/[0.06] pt-5">
+            <div className="mb-1 text-sm font-semibold text-[#1A1A1A]">Delivery fee by city</div>
+            <p className="mb-3 text-xs text-[#616161]">
+              Customers pick their city at checkout. Listed cities use their own fee; any other city uses the standard fee
+              above. Free delivery minimum still applies. Each city listed here also gets its own delivery page on the website
+              for Google.
+            </p>
+            {cityRows.length > 0 && (
+              <div className="space-y-2">
+                <div className="hidden grid-cols-12 gap-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-[#8A8A8A] sm:grid">
+                  <span className="col-span-5">City</span>
+                  <span className="col-span-3">Fee (Rs.)</span>
+                  <span className="col-span-3">Delivery time</span>
+                </div>
+                {cityRows.map((r, i) => (
+                  <div key={i} className="grid grid-cols-12 gap-2">
+                    <input
+                      type="text"
+                      placeholder="Lahore"
+                      value={r.city}
+                      onChange={(e) => editCity(i, "city", e.target.value)}
+                      className={`${inputClass} col-span-12 sm:col-span-5`}
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="250"
+                      value={r.fee}
+                      onChange={(e) => editCity(i, "fee", e.target.value)}
+                      className={`${inputClass} col-span-5 sm:col-span-3`}
+                    />
+                    <input
+                      type="text"
+                      placeholder="2-3 days"
+                      value={r.days}
+                      onChange={(e) => editCity(i, "days", e.target.value)}
+                      className={`${inputClass} col-span-5 sm:col-span-3`}
+                    />
+                    <button
+                      type="button"
+                      aria-label={`Remove ${r.city || "city"}`}
+                      onClick={() => setCities(cityRows.filter((_, idx) => idx !== i))}
+                      className="col-span-2 flex items-center justify-center rounded-lg text-[#8A8A8A] hover:bg-red-50 hover:text-red-600 sm:col-span-1"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <Button
+              type="button"
+              className="mt-3"
+              onClick={() => setCities([...cityRows, { city: "", fee: form.delivery_fee ?? "250", days: "" }])}
+            >
+              <Plus className="h-4 w-4" /> Add city
+            </Button>
           </div>
         </Card>
 

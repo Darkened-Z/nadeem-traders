@@ -1190,6 +1190,7 @@ export const createOrder = createServerFn({ method: "POST" })
       customer_email: string;
       customer_phone?: string;
       shipping_address: string;
+      city?: string;
       coupon_code?: string;
       items: CartLineInput[];
     }) => data
@@ -1198,7 +1199,10 @@ export const createOrder = createServerFn({ method: "POST" })
     if (!sql) throw new Error("Database not connected");
     const customerName = data.customer_name?.trim();
     const customerEmail = data.customer_email?.trim();
-    const shippingAddress = data.shipping_address?.trim();
+    const city = data.city?.trim().slice(0, 60) || "";
+    const address = data.shipping_address?.trim();
+    const shippingAddress =
+      address && city && !address.toLowerCase().includes(city.toLowerCase()) ? `${address}, ${city}` : address;
     if (!customerName || !customerEmail || !shippingAddress) {
       throw new Error("Please complete all required fields.");
     }
@@ -1215,7 +1219,7 @@ export const createOrder = createServerFn({ method: "POST" })
       couponCode = coupon.code;
       discount = coupon.discount;
     }
-    const deliveryFee = calculateDeliveryFee(subtotal, await readStoreSettings());
+    const deliveryFee = calculateDeliveryFee(subtotal, await readStoreSettings(), city);
     const total = Math.max(0, subtotal - discount) + deliveryFee;
 
     const { serverCache } = await import("./server-cache");

@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Truck, ShieldCheck, MapPin, Clock } from "lucide-react";
 import { pageMeta } from "../lib/structured-data";
+import { cityDeliveryList, cityDeliveryPath, feeLabel } from "../lib/city-delivery";
 import { StoreLayout, useStoreData } from "../components/store-layout";
 
 export const Route = createFileRoute("/delivery-info")({
@@ -17,6 +18,7 @@ function DeliveryInfoPage() {
   const { categories, products, currentUser, storeSettings } = useStoreData();
   const fee = Math.max(0, Number(storeSettings.delivery_fee) || 0);
   const threshold = Math.max(0, Number(storeSettings.free_delivery_threshold) || 0);
+  const cities = cityDeliveryList(storeSettings);
 
   return (
     <StoreLayout categories={categories} products={products} currentUser={currentUser}>
@@ -29,7 +31,7 @@ function DeliveryInfoPage() {
             Delivery via PostEx Courier
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
-            Nadeem Traders partners with <strong>PostEx Courier</strong> to provide fast, tracked Cash on Delivery (COD) across every city and town in Pakistan. No delivery selection required — automated doorstep dispatch.
+            Nadeem Traders partners with <strong>PostEx Courier</strong> to provide fast, tracked Cash on Delivery (COD) across every city and town in Pakistan.
           </p>
         </div>
 
@@ -102,6 +104,33 @@ function DeliveryInfoPage() {
             </div>
           </div>
         </div>
+
+        {cities.length > 0 && (
+          <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-soft">
+            <div className="border-b border-border bg-muted/50 px-6 py-4">
+              <h2 className="font-display text-base font-bold text-foreground">Delivery by city</h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Cities not listed pay the standard fee{fee > 0 ? ` of Rs. ${fee.toLocaleString()}` : ""}.
+              </p>
+            </div>
+            <div className="divide-y divide-border text-xs">
+              <div className="grid grid-cols-3 px-6 py-3.5 font-semibold text-muted-foreground">
+                <span>City</span>
+                <span>Delivery Time</span>
+                <span>Fee</span>
+              </div>
+              {cities.map((c) => (
+                <div key={c.slug} className="grid grid-cols-3 px-6 py-3.5">
+                  <Link to={cityDeliveryPath(c) as any} className="font-semibold text-foreground underline-offset-2 hover:underline">
+                    {c.city}
+                  </Link>
+                  <span>{c.days || "—"}</span>
+                  <span className="font-mono font-semibold">{feeLabel(c.fee)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </StoreLayout>
   );

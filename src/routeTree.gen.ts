@@ -48,6 +48,7 @@ import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminTeamRouteImport } from './routes/admin.team'
 import { Route as AdminVisitorsRouteImport } from './routes/admin.visitors'
 import { Route as CategoryCategoryIdRouteImport } from './routes/category.$categoryId'
+import { Route as DeliveryCityRouteImport } from './routes/delivery.$city'
 import { Route as GuidesIndexRouteImport } from './routes/guides.index'
 import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
 import { Route as ProductProductIdRouteImport } from './routes/product.$productId'
@@ -249,6 +250,11 @@ const CategoryCategoryIdRoute = CategoryCategoryIdRouteImport.update({
   path: '/category/$categoryId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DeliveryCityRoute = DeliveryCityRouteImport.update({
+  id: '/delivery/$city',
+  path: '/delivery/$city',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuidesIndexRoute = GuidesIndexRouteImport.update({
   id: '/guides/',
   path: '/guides/',
@@ -314,6 +320,7 @@ export interface FileRoutesByFullPath {
   '/admin/team': typeof AdminTeamRoute
   '/admin/visitors': typeof AdminVisitorsRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
+  '/delivery/$city': typeof DeliveryCityRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -359,6 +366,7 @@ export interface FileRoutesByTo {
   '/admin/team': typeof AdminTeamRoute
   '/admin/visitors': typeof AdminVisitorsRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
+  '/delivery/$city': typeof DeliveryCityRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/admin': typeof AdminIndexRoute
@@ -406,6 +414,7 @@ export interface FileRoutesById {
   '/admin/team': typeof AdminTeamRoute
   '/admin/visitors': typeof AdminVisitorsRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
+  '/delivery/$city': typeof DeliveryCityRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -454,6 +463,7 @@ export interface FileRouteTypes {
     | '/admin/team'
     | '/admin/visitors'
     | '/category/$categoryId'
+    | '/delivery/$city'
     | '/guides/$slug'
     | '/product/$productId'
     | '/admin/'
@@ -499,6 +509,7 @@ export interface FileRouteTypes {
     | '/admin/team'
     | '/admin/visitors'
     | '/category/$categoryId'
+    | '/delivery/$city'
     | '/guides/$slug'
     | '/product/$productId'
     | '/admin'
@@ -545,6 +556,7 @@ export interface FileRouteTypes {
     | '/admin/team'
     | '/admin/visitors'
     | '/category/$categoryId'
+    | '/delivery/$city'
     | '/guides/$slug'
     | '/product/$productId'
     | '/admin/'
@@ -578,6 +590,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsOfUseRoute: typeof TermsOfUseRoute
   CategoryCategoryIdRoute: typeof CategoryCategoryIdRoute
+  DeliveryCityRoute: typeof DeliveryCityRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
   ProductProductIdRoute: typeof ProductProductIdRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
@@ -858,6 +871,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CategoryCategoryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/delivery/$city': {
+      id: '/delivery/$city'
+      path: '/delivery/$city'
+      fullPath: '/delivery/$city'
+      preLoaderRoute: typeof DeliveryCityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides/': {
       id: '/guides/'
       path: '/guides'
@@ -963,6 +983,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsOfUseRoute: TermsOfUseRoute,
   CategoryCategoryIdRoute: CategoryCategoryIdRoute,
+  DeliveryCityRoute: DeliveryCityRoute,
   GuidesSlugRoute: GuidesSlugRoute,
   ProductProductIdRoute: ProductProductIdRoute,
   GuidesIndexRoute: GuidesIndexRoute,

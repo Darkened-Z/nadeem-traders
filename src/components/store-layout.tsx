@@ -17,6 +17,8 @@ import {
   DEFAULT_STORE_SETTINGS,
   sanitizeWhatsappNumber,
   calculateDeliveryFee,
+  findCityRate,
+  parseCityRates,
   type StoreSettings,
 } from "../lib/store-settings";
 import {
@@ -676,7 +678,9 @@ export function StoreLayout({
     email: currentUser?.email || "",
     phone: currentUser?.phone_number || "",
     address: "",
+    city: "",
   });
+  const [otherCity, setOtherCity] = useState(false);
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
   const [createdOrderId, setCreatedOrderId] = useState<number | null>(null);
   const lastCheckoutField = useRef<string | null>(null);
@@ -701,7 +705,7 @@ export function StoreLayout({
         const def = addrs.find((a: any) => a.is_default) || addrs[0];
         if (def) {
           const fullAddr = `${def.address_line1}, ${def.address_line2 ? def.address_line2 + ", " : ""}${def.city}, ${def.state} - ${def.postal_code}`;
-          setCheckoutForm((prev) => ({ ...prev, address: prev.address || fullAddr }));
+          setCheckoutForm((prev) => ({ ...prev, address: prev.address || fullAddr, city: prev.city || def.city || "" }));
         }
       })
       .catch(() => {});
@@ -710,7 +714,10 @@ export function StoreLayout({
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const discountAmount = appliedCoupon ? appliedCoupon.discount_amount : 0;
-  const deliveryFee = calculateDeliveryFee(subtotal, settings);
+  const cityRates = parseCityRates(settings.city_delivery_rates);
+  const selectedCityRate = findCityRate(cityRates, checkoutForm.city);
+  const showCitySelect = cityRates.length > 0 && !otherCity && (!checkoutForm.city || !!selectedCityRate);
+  const deliveryFee = calculateDeliveryFee(subtotal, settings, checkoutForm.city);
   const finalTotal = Math.max(0, subtotal - discountAmount) + deliveryFee;
 
   const handleApplyCoupon = async () => {
@@ -751,7 +758,7 @@ export function StoreLayout({
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (cart.length === 0) return;
-    if (!checkoutForm.name || !checkoutForm.email || !checkoutForm.address) {
+    if (!checkoutForm.name || !checkoutForm.email || !checkoutForm.address || !checkoutForm.city.trim()) {
       toast.error("Please complete all required fields.");
       return;
     }
@@ -765,6 +772,7 @@ export function StoreLayout({
           customer_email: checkoutForm.email,
           customer_phone: checkoutForm.phone,
           shipping_address: checkoutForm.address,
+          city: checkoutForm.city,
           coupon_code: appliedCoupon?.code,
           items: cart.map((item) => ({ product_id: item.id, variant: item.variant, quantity: item.quantity })),
         },
@@ -1270,6 +1278,65 @@ export function StoreLayout({
                   </label>
 
                   <label className="block text-sm font-medium">
+                    City
+                    {showCitySelect ? (
+                      <select
+                        required
+                        value={selectedCityRate?.city ?? ""}
+                        onChange={(e) => {
+                          if (e.target.value === "__other") {
+                            setOtherCity(true);
+                            setCheckoutForm({ ...checkoutForm, city: "" });
+                          } else {
+                            setCheckoutForm({ ...checkoutForm, city: e.target.value });
+                          }
+                        }}
+                        className={inputClass}
+                      >
+                        <option value="" disabled>
+                          Select your city
+                        </option>
+                        {cityRates.map((r) => (
+                          <option key={r.city} value={r.city}>
+                            {r.city}
+                          </option>
+                        ))}
+                        <option value="__other">Other city</option>
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        required
+                        autoComplete="address-level2"
+                        value={checkoutForm.city}
+                        onChange={(e) => {
+                          setOtherCity(true);
+                          setCheckoutForm({ ...checkoutForm, city: e.target.value });
+                        }}
+                        placeholder="e.g. Faisalabad"
+                        className={inputClass}
+                      />
+                    )}
+                    {cityRates.length > 0 && !showCitySelect && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOtherCity(false);
+                          setCheckoutForm({ ...checkoutForm, city: "" });
+                        }}
+                        className="mt-1 text-xs text-muted-foreground underline underline-offset-2"
+                      >
+                        Choose from list
+                      </button>
+                    )}
+                    {selectedCityRate?.days && (
+                      <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                        Delivery time to {selectedCityRate.city}: {selectedCityRate.days}
+                      </span>
+                    )}
+                  </label>
+
+                  <label className="block text-sm font-medium">
                     Address
                     <textarea
                       required
@@ -1277,7 +1344,7 @@ export function StoreLayout({
                       autoComplete="street-address"
                       value={checkoutForm.address}
                       onChange={(e) => setCheckoutForm({ ...checkoutForm, address: e.target.value })}
-                      placeholder="House #, street, area, city"
+                      placeholder="House #, street, area"
                       className={`${inputClass} resize-none`}
                     />
                   </label>

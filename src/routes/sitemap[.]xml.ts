@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { sql } from "../lib/db";
 import { GUIDES } from "../lib/guides";
 import { categoryPath, productPath } from "../lib/catalog";
+import { cityDeliveryList, cityDeliveryPath } from "../lib/city-delivery";
 
 const SITE_URL = "https://nadeemtraders.com";
 
@@ -39,10 +40,12 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const [categories, products, variants] = await Promise.all([
+        const { readStoreSettings } = await import("../lib/admin");
+        const [categories, products, variants, settings] = await Promise.all([
           sql`SELECT id, name, image_url FROM categories ORDER BY position, id`,
           sql`SELECT id, name, image_url FROM products WHERE status = 'active' ORDER BY id`,
           sql`SELECT product_id, image_url FROM product_variants WHERE image_url IS NOT NULL ORDER BY position, id`,
+          readStoreSettings(),
         ]);
         const variantImages = new Map<number, string[]>();
         for (const v of variants) {
@@ -53,6 +56,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const entries = [
           ...STATIC_PATHS.map((p) => urlEntry(p)),
           ...GUIDES.map((g) => urlEntry(`/guides/${g.slug}`, [g.image])),
+          ...cityDeliveryList(settings).map((c) => urlEntry(cityDeliveryPath(c))),
           ...categories.map((c) => urlEntry(categoryPath({ name: String(c.name) }), [c.image_url])),
           ...products.map((p) => urlEntry(productPath({ id: Number(p.id), name: String(p.name) }), [p.image_url, ...(variantImages.get(Number(p.id)) ?? [])])),
         ];

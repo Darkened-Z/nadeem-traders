@@ -3,6 +3,7 @@ export type StoreSettings = {
   announcement_text: string;
   delivery_fee: string;
   free_delivery_threshold: string;
+  city_delivery_rates: string;
   store_phone: string;
   store_email: string;
   store_address: string;
@@ -25,6 +26,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
     "100% Purity Guaranteed · Apka Trusted Stop · Fast Doorstep Delivery via PostEx Courier",
   delivery_fee: "250",
   free_delivery_threshold: "3000",
+  city_delivery_rates: "[]",
   store_phone: "+92 300 0000000",
   store_email: "info@nadeemtraders.pk",
   store_address: "Gala Mandi, Pakistan",
@@ -54,12 +56,44 @@ export function sanitizeWhatsappNumber(raw?: string | null): string {
   return digits || DEFAULT_STORE_SETTINGS.whatsapp_number;
 }
 
+export type CityRate = { city: string; fee: number; days: string };
+
+// Stored as JSON in the city_delivery_rates setting; bad rows are dropped rather than breaking checkout.
+export function parseCityRates(raw?: string | null): CityRate[] {
+  try {
+    const rows = JSON.parse(raw || "[]");
+    if (!Array.isArray(rows)) return [];
+    const seen = new Set<string>();
+    return rows
+      .map((r) => ({
+        city: String(r?.city ?? "").trim().slice(0, 60),
+        fee: Math.max(0, Math.round(Number(r?.fee) || 0)),
+        days: String(r?.days ?? "").trim().slice(0, 30),
+      }))
+      .filter((r) => {
+        const key = r.city.toLowerCase();
+        if (!r.city || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  } catch {
+    return [];
+  }
+}
+
+export function findCityRate(rates: CityRate[], city?: string | null): CityRate | null {
+  const key = (city ?? "").trim().toLowerCase();
+  return key ? (rates.find((r) => r.city.toLowerCase() === key) ?? null) : null;
+}
+
 export function calculateDeliveryFee(
   subtotal: number,
-  settings: Pick<StoreSettings, "delivery_fee" | "free_delivery_threshold">,
+  settings: Pick<StoreSettings, "delivery_fee" | "free_delivery_threshold"> & { city_delivery_rates?: string },
+  city?: string | null,
 ): number {
   if (subtotal <= 0) return 0;
-  const fee = Math.max(0, Number(settings.delivery_fee) || 0);
+  const cityRate = findCityRate(parseCityRates(settings.city_delivery_rates), city);
+  const fee = cityRate ? cityRate.fee : Math.max(0, Number(settings.delivery_fee) || 0);
   if (fee === 0) return 0;
   const threshold = Math.max(0, Number(settings.free_delivery_threshold) || 0);
   if (threshold > 0 && subtotal >= threshold) return 0;

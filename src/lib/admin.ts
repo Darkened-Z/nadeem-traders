@@ -4,7 +4,7 @@ import crypto from "crypto";
 import { sql } from "./db";
 import { ensureCareTables, ensureOrderColumns } from "./care-tables";
 import { assertOrderStatus, assertPaymentStatus } from "./order-status";
-import { DEFAULT_STORE_SETTINGS, type StoreSettings } from "./store-settings";
+import { DEFAULT_STORE_SETTINGS, parseCityRates, type StoreSettings } from "./store-settings";
 import {
   ADMIN_ROLES,
   assignableAdminRoles,
@@ -840,7 +840,9 @@ export const adminSaveSettings = createServerFn({ method: "POST" })
           updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
         )
       `;
-      const validEntries = Object.entries(data).filter(([k]) => k in DEFAULT_STORE_SETTINGS);
+      const validEntries = Object.entries(data)
+        .filter(([k]) => k in DEFAULT_STORE_SETTINGS)
+        .map(([k, v]): [string, string] => [k, k === "city_delivery_rates" ? JSON.stringify(parseCityRates(String(v))) : String(v)]);
       await q.begin(async (tx) => {
         for (const [k, v] of validEntries) {
           await tx`
