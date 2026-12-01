@@ -257,7 +257,7 @@ export function ModernProductCard({ product }: { product: any }) {
           )
         ) : (
           <div className="grid h-full w-full place-items-center">
-            <img src="/LOGO.png" alt="" className="h-14 w-14 object-contain opacity-60 pointer-events-none select-none" draggable={false} />
+            <img src="/logo-96.webp" alt="" className="h-14 w-14 object-contain opacity-60 pointer-events-none select-none" draggable={false} />
           </div>
         )}
         {!product.stock && (
@@ -389,7 +389,7 @@ export function CategoryTile({ category }: { category: any }) {
           )
         ) : (
           <div className="grid h-full w-full place-items-center">
-            <img src="/LOGO.png" alt="" className="h-14 w-14 object-contain opacity-60 pointer-events-none select-none" draggable={false} />
+            <img src="/logo-96.webp" alt="" className="h-14 w-14 object-contain opacity-60 pointer-events-none select-none" draggable={false} />
           </div>
         )}
       </div>
@@ -858,7 +858,7 @@ export function StoreLayout({
           </button>
 
           <Link to="/" className="flex min-w-0 items-center gap-2">
-            <img src="/LOGO.png" alt="Nadeem Traders" className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0" />
+            <img src="/logo-96.webp" width={36} height={36} alt="Nadeem Traders" className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0" />
             <span className="font-display text-xl sm:text-2xl font-semibold leading-none whitespace-nowrap">
               Nadeem Traders
             </span>
@@ -1043,7 +1043,7 @@ export function StoreLayout({
           <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
             <div className="col-span-2 md:col-span-1">
               <div className="flex items-center gap-2.5">
-                <img src="/LOGO.png" alt="Nadeem Traders" className="h-9 w-9 object-contain" />
+                <img src="/logo-96.webp" width={36} height={36} loading="lazy" alt="Nadeem Traders" className="h-9 w-9 object-contain" />
                 <span className="font-display text-2xl font-semibold text-white">Nadeem Traders</span>
               </div>
               <p className="mt-2 text-sm text-[#C5A56E]">Apka Trusted Stop</p>

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sql } from "../lib/db";
 import { cleanProductTitle, productPath } from "../lib/catalog";
+import { findProductDescription } from "../lib/product-descriptions";
 
 const SITE_URL = "https://nadeemtraders.com";
 
@@ -61,7 +62,10 @@ export const Route = createFileRoute("/merchant-feed.xml")({
         for (const p of products) {
           const name = cleanProductTitle(p.name) || String(p.name);
           const link = `${SITE_URL}${productPath({ id: Number(p.id), name: String(p.name) })}`;
-          const own = String(p.description ?? "").replace(/\s+/g, " ").trim();
+          const written = findProductDescription(name);
+          const own =
+            String(p.description ?? "").replace(/\s+/g, " ").trim() ||
+            (written ? `${written.tagline} ${written.description}` : "");
           const describe = (weight?: string | null) =>
             (own ||
               `${name}${p.name_ur ? ` (${p.name_ur})` : ""}${weight ? `, ${weight} pack` : ""}${p.origin ? `, origin ${p.origin}` : ""}. Fresh stock from Nadeem Traders, Faisalabad. Sealed food-grade packing, cash on delivery across Pakistan.`

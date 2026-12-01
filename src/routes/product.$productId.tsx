@@ -234,7 +234,7 @@ function ProductDetailsPage() {
               )
             ) : (
               <div className="grid h-full w-full place-items-center">
-                <img src="/LOGO.png" alt="" className="h-24 w-24 object-contain opacity-60" />
+                <img src="/logo-96.webp" alt="" className="h-24 w-24 object-contain opacity-60" />
               </div>
             )}
           </div>

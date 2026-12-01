@@ -313,13 +313,23 @@ export const PRODUCT_DESCRIPTIONS: Record<string, ProductDetailInfo> = {
   },
 };
 
+const NAME_ALIASES: Record<string, string> = { raisins: "Kishmish" };
+
+export function findProductDescription(productName?: string | null): ProductDetailInfo | null {
+  if (!productName) return null;
+  const name = productName.toLowerCase();
+  const alias = NAME_ALIASES[name];
+  if (alias) return PRODUCT_DESCRIPTIONS[alias] ?? null;
+  for (const [key, info] of Object.entries(PRODUCT_DESCRIPTIONS)) {
+    if (name.includes(key.toLowerCase()) || key.toLowerCase().includes(name)) return info;
+  }
+  return null;
+}
+
 export function getProductDetailInfo(productName?: string | null): ProductDetailInfo {
   if (!productName) return PRODUCT_DESCRIPTIONS["Sunflower Seeds"];
-  for (const [key, info] of Object.entries(PRODUCT_DESCRIPTIONS)) {
-    if (productName.toLowerCase().includes(key.toLowerCase()) || key.toLowerCase().includes(productName.toLowerCase())) {
-      return info;
-    }
-  }
+  const found = findProductDescription(productName);
+  if (found) return found;
   return {
     tagline: "100% pure, single-origin commodity directly from harvest source.",
     description:
