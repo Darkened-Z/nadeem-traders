@@ -582,7 +582,10 @@ export function StoreLayout({
   storeSettings?: StoreSettings;
 }) {
   const cart = useCart();
-  const [settings, setSettings] = useState<StoreSettings>(propSettings ?? cachedStoreSettings);
+  const seed = useCatalogSeed();
+  const [settings, setSettings] = useState<StoreSettings>(
+    () => propSettings ?? (seed?.settings ? { ...DEFAULT_STORE_SETTINGS, ...seed.settings } : cachedStoreSettings),
+  );
   const whatsappNumber = sanitizeWhatsappNumber(settings.whatsapp_number);
 
   useEffect(() => {
