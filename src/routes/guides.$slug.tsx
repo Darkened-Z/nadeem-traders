@@ -1,8 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, MessageSquare } from "lucide-react";
 import { GUIDES, getGuide } from "../lib/guides";
 import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, toAbsoluteUrl } from "../lib/structured-data";
-import { StoreLayout, ModernProductCard, useStoreData } from "../components/store-layout";
+import { StoreLayout, ModernProductCard, useStoreData, orderLink, pricePerKg } from "../components/store-layout";
+import { cleanProductTitle, optionView, productOptions, productPath } from "../lib/catalog";
 
 export const Route = createFileRoute("/guides/$slug")({
   loader: ({ params }) => {
@@ -48,7 +49,7 @@ export const Route = createFileRoute("/guides/$slug")({
 
 function GuidePage() {
   const guide = Route.useLoaderData();
-  const { categories, products, currentUser } = useStoreData();
+  const { categories, products, currentUser, storeSettings } = useStoreData();
   const featured = guide.productIds
     .map((id) => products.find((p) => p.id === id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
@@ -83,6 +84,8 @@ function GuidePage() {
             <p key={p}>{p}</p>
           ))}
         </div>
+
+        {featured[0] && <GuideBuyBox product={featured[0]} whatsappNumber={storeSettings.whatsapp_number} />}
 
         {guide.sections.map((s) => (
           <section key={s.heading} className="mt-10">
@@ -150,5 +153,55 @@ function GuidePage() {
         </section>
       </article>
     </StoreLayout>
+  );
+}
+
+function GuideBuyBox({ product, whatsappNumber }: { product: any; whatsappNumber?: string }) {
+  const priced = productOptions(product).filter((o) => o.price != null);
+  const pick = priced.length ? priced.reduce((min, o) => (o.price! < min.price! ? o : min)) : null;
+  const view = optionView(product, pick?.name);
+  if (view.price == null || !product.stock) return null;
+  const name = cleanProductTitle(product.name) || product.name;
+  const perKg = pricePerKg(view.price, view.weight);
+  return (
+    <aside className="mt-8 flex items-center gap-4 border border-border bg-card p-4">
+      {view.image_url && (
+        <Link to={productPath(product) as any} className="h-20 w-20 shrink-0 overflow-hidden bg-muted">
+          <img src={view.image_url} alt={name} loading="lazy" className="h-full w-full object-cover" />
+        </Link>
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Buy fresh from Faisalabad</p>
+        <Link to={productPath(product) as any} className="mt-0.5 block truncate font-semibold hover:underline">
+          {name}
+          {pick?.name ? ` (${pick.name})` : ""}
+        </Link>
+        <p className="text-sm">
+          <strong>Rs. {view.price.toLocaleString()}</strong>
+          {view.weight ? ` / ${view.weight}` : ""}
+          {perKg ? <span className="text-muted-foreground"> · Rs. {perKg.toLocaleString()}/kg</span> : null}
+          <span className="text-muted-foreground"> · Cash on delivery</span>
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <a
+            href={orderLink(
+              { name, variant: pick?.name, weight: view.weight ?? undefined, qty: 1, price: view.price, url: `https://nadeemtraders.com${productPath(product)}` },
+              whatsappNumber,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-9 items-center gap-1.5 bg-[#25D366] px-3 text-xs font-semibold text-[#0B3D1F] hover:opacity-90"
+          >
+            <MessageSquare className="h-3.5 w-3.5" /> Order on WhatsApp
+          </a>
+          <Link
+            to={productPath(product) as any}
+            className="inline-flex h-9 items-center border border-foreground px-3 text-xs font-semibold hover:bg-foreground hover:text-background"
+          >
+            View sizes & prices
+          </Link>
+        </div>
+      </div>
+    </aside>
   );
 }

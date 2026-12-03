@@ -355,6 +355,25 @@ export function rateLink(product: any, variant?: string, whatsappNumber?: string
   )}`;
 }
 
+export function orderLink(
+  order: { name: string; variant?: string; weight?: string; qty: number; price: number; url: string },
+  whatsappNumber?: string,
+) {
+  const phone = sanitizeWhatsappNumber(whatsappNumber ?? cachedStoreSettings.whatsapp_number);
+  const item = [order.name, order.variant && `(${order.variant})`, order.weight].filter(Boolean).join(" ");
+  return `https://wa.me/${phone}?text=${encodeURIComponent(
+    `Assalam o Alaikum! Mujhe ye order karna hai:\n${item} x ${order.qty} = Rs ${(order.price * order.qty).toLocaleString()}\nCash on delivery.\n${order.url}`,
+  )}`;
+}
+
+export function pricePerKg(price: number, weight?: string | null) {
+  const m = weight?.match(/(\d+(?:\.\d+)?)\s*(kg|kilo|g|gm|gms|gram|grams)\b/i);
+  if (!m) return null;
+  const grams = Number(m[1]) * (/^k/i.test(m[2]) ? 1000 : 1);
+  if (!grams || grams === 1000) return null;
+  return Math.round((price * 1000) / grams);
+}
+
 export function CategoryTile({ category }: { category: any }) {
   const meta = getCategoryMeta(category.name);
   const [imgError, setImgError] = useState(false);

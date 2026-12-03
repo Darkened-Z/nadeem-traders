@@ -24,6 +24,8 @@ import {
   getCategoryMeta,
   addToBag,
   rateLink,
+  orderLink,
+  pricePerKg,
   cleanProductTitle,
 } from "../components/store-layout";
 
@@ -310,6 +312,11 @@ function ProductDetailsPage() {
                   / {effectiveWeight}
                 </span>
               </div>
+              {effectivePrice != null && pricePerKg(effectivePrice, effectiveWeight) != null && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Rs. {pricePerKg(effectivePrice, effectiveWeight)!.toLocaleString()} per kg · Cash on delivery
+                </p>
+              )}
 
               {effectivePrice != null ? (
                 <>
@@ -358,6 +365,27 @@ function ProductDetailsPage() {
                       Buy Now
                     </button>
                   </div>
+                  {canBuy && (
+                    <a
+                      href={orderLink(
+                        {
+                          name: cleanProductTitle(product.name) || product.name,
+                          variant: selectedVariant || undefined,
+                          weight: effectiveWeight,
+                          qty,
+                          price: effectivePrice,
+                          url: `https://nadeemtraders.com${productPath(product)}`,
+                        },
+                        storeSettings.whatsapp_number,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 bg-[#25D366] px-6 text-sm font-semibold text-[#0B3D1F] transition-opacity hover:opacity-90"
+                    >
+                      <MessageSquare className="h-4 w-4" />
+                      Order on WhatsApp
+                    </a>
+                  )}
                 </>
               ) : (
                 <div className="mt-5">
