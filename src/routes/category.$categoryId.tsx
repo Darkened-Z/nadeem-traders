@@ -27,7 +27,7 @@ function buildCategoryHead(category: CategorySeoData | null | undefined) {
     if (category === null) meta.push({ name: "robots", content: "noindex" });
     return { meta };
   }
-  const title = `${category.name} – Buy Online in Pakistan | Nadeem Traders`;
+  const title = `${category.name} Price in Pakistan Today – Buy Online | Nadeem Traders`;
   const names = category.productNames.slice(0, 4);
   const full =
     names.length > 0

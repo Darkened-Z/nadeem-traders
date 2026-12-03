@@ -20,15 +20,16 @@ export const GUIDES: Guide[] = [
   {
     slug: "kalonji-ke-fayde",
     title: "Kalonji ke Fayde: Benefits, Uses and How to Eat Black Seed",
-    metaTitle: "Kalonji ke Fayde (کلونجی کے فائدے): Shehad, Miqdar & Pehchan",
+    metaTitle: "Kalonji (کلونجی) Benefits in Urdu: Fayde, Shehad & Miqdar",
     description:
-      "Kalonji (black seed) ke fayde, shehad ke sath kaise khayein, rozana kitni miqdar sahi hai, aur asli kalonji ki pehchan. Pakistani gharon ke liye aasan guide.",
+      "Nigella seeds ko Urdu mein کلونجی (kalonji) kehte hain. Jaanein kalonji ke fayde, shehad ke sath kaise khayein, rozana miqdar aur asli kalonji ki pehchan.",
     urduTitle: "کلونجی کے فائدے",
     published: "2026-11-29",
     updated: "2026-12-03",
     image: "/products/kalonji.jpg",
     imageAlt: "Kalonji (کلونجی) black seeds, Nigella sativa",
     intro: [
+      "Quick answer: nigella seeds ya black seed ko Urdu mein کلونجی (kalonji) kaha jata hai. Ise kala dana ya shuniz bhi kehte hain.",
       "Kalonji, also called black seed or Nigella sativa, has been part of desi kitchens and traditional remedies for centuries. You will find it on naan, in achar, and in many homes as a spoonful with honey in the morning.",
       "This guide covers what kalonji is, the benefits it is known for, simple ways to use it every day, and how to tell pure kalonji from the cheap mixed kind sold loose in markets.",
     ],
@@ -104,9 +105,9 @@ export const GUIDES: Guide[] = [
   {
     slug: "sonf-ke-fayde",
     title: "Sonf ke Fayde: Fennel Seeds Benefits, Sonf Water and Uses",
-    metaTitle: "Sonf ke Fayde (سونف کے فائدے) – Fennel Seeds Benefits",
+    metaTitle: "Sonf (سونف) ke Fayde in Urdu: Sonf ka Pani & Asli Pehchan",
     description:
-      "Sonf (fennel seeds) benefits for digestion and fresh breath, how to make sonf ka pani, sonf in cooking, and how to choose good quality green sonf in Pakistan.",
+      "Sonf (fennel seeds) ke fayde: hazma, gas aur saans ki taazgi. Sonf ka pani banane ka tareeqa, khane mein istemal, aur achi hari sonf ki pehchan.",
     urduTitle: "سونف کے فائدے",
     published: "2026-11-29",
     updated: "2026-11-29",
@@ -256,9 +257,9 @@ export const GUIDES: Guide[] = [
   {
     slug: "badam-ke-fayde",
     title: "Badam ke Fayde: Almond Benefits, Soaked Badam and How Many to Eat",
-    metaTitle: "Badam ke Fayde (بادام کے فائدے) – Almond Benefits & Uses",
+    metaTitle: "Badam (بادام) ke Fayde: Bheege Badam & Rozana Kitne Khayein",
     description:
-      "Badam (almond) benefits, why soaked badam is popular, how many almonds to eat a day, badam in milk and halwa, and how to pick fresh, sweet almonds in Pakistan.",
+      "Badam (almonds) ke fayde, bheege badam kyun behtar hain, rozana kitne khayein, doodh aur halwa mein istemal, aur meethe taaza badam ki pehchan.",
     urduTitle: "بادام کے فائدے",
     published: "2026-12-01",
     updated: "2026-12-01",
@@ -337,9 +338,9 @@ export const GUIDES: Guide[] = [
   {
     slug: "akhrot-ke-fayde",
     title: "Akhrot ke Fayde: Walnut Benefits, How to Eat and Choose Akhrot",
-    metaTitle: "Akhrot ke Fayde (اخروٹ کے فائدے) – Walnut Benefits & Uses",
+    metaTitle: "Akhrot (اخروٹ) ke Fayde: Rozana Kitne, Cap vs Giri & Pehchan",
     description:
-      "Akhrot (walnut) benefits, how many walnuts to eat a day, cap vs without-cap akhrot, winter uses, and how to tell fresh walnut kernels from rancid ones.",
+      "Akhrot (walnuts) ke fayde, rozana kitne khayein, cap aur bina cap akhrot ka farq, sardiyon mein istemal, aur taaza aur baasi giri ki pehchan.",
     urduTitle: "اخروٹ کے فائدے",
     published: "2026-12-01",
     updated: "2026-12-01",
@@ -417,9 +418,9 @@ export const GUIDES: Guide[] = [
   {
     slug: "alsi-ke-fayde",
     title: "Alsi ke Fayde: Flax Seed Benefits and How to Eat Alsi",
-    metaTitle: "Alsi ke Fayde (السی کے فائدے) – Flax Seeds Benefits & Uses",
+    metaTitle: "Alsi (السی) ke Fayde in Urdu: Flax Seeds, Miqdar & Istemal",
     description:
-      "Alsi (flax seeds) benefits, why ground alsi is better than whole, how much to eat a day, easy desi ways to add it to roti, raita and panjiri, and how to store it.",
+      "Alsi (flax seeds) ke fayde, peesi hui alsi kyun behtar hai, rozana kitni khayein, aur roti, raita ya panjiri mein dalne ke aasan desi tareeqe.",
     urduTitle: "السی کے فائدے",
     published: "2026-12-01",
     updated: "2026-12-01",
@@ -491,9 +492,9 @@ export const GUIDES: Guide[] = [
   {
     slug: "haldi-ke-fayde",
     title: "Haldi ke Fayde: Turmeric Benefits, Haldi Doodh and Pure Haldi",
-    metaTitle: "Haldi ke Fayde (ہلدی کے فائدے) – Turmeric Benefits & Uses",
+    metaTitle: "Haldi (ہلدی) ke Fayde in Urdu: Haldi Doodh & Asli Pehchan",
     description:
-      "Haldi (turmeric) benefits, how to make haldi doodh, whole haldi vs powder, why black pepper helps, and how to spot adulterated haldi powder in Pakistan.",
+      "Haldi (turmeric) ke fayde, haldi doodh banane ka tareeqa, kali mirch kyun zaroori hai, aur milawati haldi powder ki pehchan. Pakistani gharon ke liye guide.",
     urduTitle: "ہلدی کے فائدے",
     published: "2026-12-01",
     updated: "2026-12-01",
@@ -569,9 +570,9 @@ export const GUIDES: Guide[] = [
   {
     slug: "winter-dry-fruits-ke-fayde",
     title: "Winter Dry Fruits Guide: Badam, Akhrot, Pista, Kaju and Kishmish ke Fayde",
-    metaTitle: "Dry Fruits ke Fayde – Badam, Akhrot, Pista, Kaju Guide",
+    metaTitle: "Kaju, Badam, Pista, Akhrot Khane ke Fayde: Sardi Guide",
     description:
-      "Benefits of almonds, walnuts, pistachios, cashews and raisins, how many to eat a day, soaked badam, and how to buy good quality dry fruits in Pakistan this winter.",
+      "Badam, akhrot, pista, kaju aur kishmish khane ke fayde, rozana kitne khayein, bheege badam, aur sardiyon mein ache dry fruits kaise khareedein.",
     urduTitle: "خشک میوہ جات کے فائدے",
     published: "2026-11-29",
     updated: "2026-11-29",
@@ -648,9 +649,9 @@ export const GUIDES: Guide[] = [
   {
     slug: "ispaghol-chilka-ke-fayde",
     title: "Ispaghol Chilka ke Fayde: Psyllium Husk Benefits and How to Take It",
-    metaTitle: "Ispaghol ke Fayde (اسپغول) – Psyllium Husk Benefits & Use",
+    metaTitle: "Ispaghol Chilka (اسپغول) ke Fayde: Kaise Lein & Miqdar",
     description:
-      "Ispaghol chilka (psyllium husk) benefits for digestion, how to take it with water or yogurt, the right time and amount, and important precautions.",
+      "Ispaghol chilka (isabgol, psyllium husk) ke fayde, pani ya dahi ke sath kaise lein, sahi waqt aur miqdar, aur zaroori ehtiyaat. Aasan Urdu guide.",
     urduTitle: "اسپغول کے فائدے",
     published: "2026-11-29",
     updated: "2026-11-29",
