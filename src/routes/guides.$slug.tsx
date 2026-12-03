@@ -14,7 +14,7 @@ export const Route = createFileRoute("/guides/$slug")({
     g
       ? {
           meta: [
-            { title: `${g.metaTitle} | Nadeem Traders` },
+            { title: g.metaTitle.length > 44 ? g.metaTitle : `${g.metaTitle} | Nadeem Traders` },
             { name: "description", content: g.description },
             { property: "og:title", content: g.metaTitle },
             { property: "og:description", content: g.description },

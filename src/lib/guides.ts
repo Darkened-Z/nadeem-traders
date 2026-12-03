@@ -20,12 +20,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "kalonji-ke-fayde",
     title: "Kalonji ke Fayde: Benefits, Uses and How to Eat Black Seed",
-    metaTitle: "Kalonji ke Fayde (کلونجی کے فائدے) – Benefits & Uses",
+    metaTitle: "Kalonji ke Fayde (کلونجی کے فائدے): Shehad, Miqdar & Pehchan",
     description:
-      "Kalonji (black seed, Nigella sativa) benefits, daily uses, how much to eat, kalonji with honey, and how to spot pure kalonji. A practical guide for Pakistani kitchens.",
+      "Kalonji (black seed) ke fayde, shehad ke sath kaise khayein, rozana kitni miqdar sahi hai, aur asli kalonji ki pehchan. Pakistani gharon ke liye aasan guide.",
     urduTitle: "کلونجی کے فائدے",
     published: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-12-03",
     image: "/products/kalonji.jpg",
     imageAlt: "Kalonji (کلونجی) black seeds, Nigella sativa",
     intro: [
@@ -180,15 +180,16 @@ export const GUIDES: Guide[] = [
   {
     slug: "chia-seeds-in-urdu",
     title: "Chia Seeds in Urdu: Benefits, How to Use and Chia Seeds for Weight Loss",
-    metaTitle: "Chia Seeds in Urdu (چیا سیڈز) – Benefits & How to Use",
+    metaTitle: "Chia Seeds in Urdu (چیا سیڈز): Fayde, Use & Weight Loss",
     description:
-      "Chia seeds meaning in Urdu, benefits, how to soak them, chia water for weight loss, daily amount, and the difference between chia and tukh malanga.",
+      "Chia seeds ko Urdu mein چیا سیڈز hi kehte hain, yeh tukh malanga nahi. Jaanein fayde, bhigone ka tareeqa, weight loss ke liye chia water aur rozana miqdar.",
     urduTitle: "چیا سیڈز کے فائدے",
     published: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-12-03",
     image: "/products/chia-seeds.jpg",
     imageAlt: "Chia seeds (چیا سیڈز) in a bowl",
     intro: [
+      "Quick answer: chia seeds ko Urdu mein چیا سیڈز (chia seeds) hi kaha jata hai. Inka koi alag Urdu naam nahi hai, aur yeh تخم ملنگا (tukh malanga) se alag beej hain.",
       "Chia seeds have become one of the most searched health foods in Pakistan, often for weight loss and breakfast. They are tiny, grey-black seeds that swell into a soft gel when soaked.",
       "This guide explains what chia seeds are called in Urdu, their benefits, the right way to soak and eat them, and how they differ from tukh malanga.",
     ],
@@ -233,6 +234,10 @@ export const GUIDES: Guide[] = [
       },
     ],
     faq: [
+      {
+        q: "Chia seeds ko Urdu mein kya kehte hain?",
+        a: "Urdu mein inhe چیا سیڈز (chia seeds) hi kaha jata hai. Inka koi alag Urdu naam nahi hai. Tukh malanga (تخم ملنگا) ek alag beej hai jo dekhne mein milta julta hai.",
+      },
       {
         q: "Are chia seeds and tukh malanga the same?",
         a: "No. Chia seeds are oval and grey-speckled; tukh malanga (basil seeds) are smaller, round and fully black. Both swell in water but they are different plants.",
