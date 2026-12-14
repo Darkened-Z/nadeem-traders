@@ -668,7 +668,7 @@ function ProductFeedbackSection({
           </form>
         ) : (
           <p className="mt-4 text-[11px] text-muted-foreground">
-            <Link to="/login" className="text-primary underline">Sign in</Link> to post a verified customer review.
+            Reviews come from verified buyers after delivery.
           </p>
         )}
       </div>
