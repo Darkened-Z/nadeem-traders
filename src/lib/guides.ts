@@ -718,6 +718,25 @@ export function getGuide(slug: string) {
   return GUIDES.find((g) => g.slug === slug) ?? null;
 }
 
+// The next guide in list order (so every guide is linked from at least one other), then those sharing the most products.
+export function relatedGuides(slug: string, count = 3): Guide[] {
+  const idx = GUIDES.findIndex((g) => g.slug === slug);
+  const self = GUIDES[idx];
+  if (!self) return GUIDES.slice(0, count);
+  const others = [...GUIDES.slice(idx + 1), ...GUIDES.slice(0, idx)];
+  const overlap = (g: Guide) => g.productIds.filter((id) => self.productIds.includes(id)).length;
+  const [next, ...rest] = others;
+  const byOverlap = rest
+    .map((g, order) => ({ g, order, score: overlap(g) }))
+    .sort((a, b) => b.score - a.score || a.order - b.order)
+    .map((x) => x.g);
+  return [next, ...byOverlap].slice(0, count);
+}
+
+export function guidesForProducts(productIds: number[]): Guide[] {
+  return GUIDES.filter((g) => g.productIds.some((id) => productIds.includes(id)));
+}
+
 // Product id -> guide, for "Read the guide" links on product pages.
 export function guideForProduct(productId: number) {
   return GUIDES.find((g) => g.productIds[0] === productId) ?? null;

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ChevronLeft, MessageSquare } from "lucide-react";
-import { GUIDES, getGuide } from "../lib/guides";
+import { getGuide, relatedGuides } from "../lib/guides";
 import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, toAbsoluteUrl } from "../lib/structured-data";
 import { StoreLayout, ModernProductCard, useStoreData, orderLink, pricePerKg } from "../components/store-layout";
 import { cleanProductTitle, optionView, productOptions, productPath } from "../lib/catalog";
@@ -53,7 +53,7 @@ function GuidePage() {
   const featured = guide.productIds
     .map((id) => products.find((p) => p.id === id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
-  const others = GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 3);
+  const others = relatedGuides(guide.slug);
   const updated = new Date(`${guide.updated}T12:00:00`).toLocaleDateString("en-PK", {
     day: "numeric",
     month: "long",

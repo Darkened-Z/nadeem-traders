@@ -5,6 +5,7 @@ import { ChevronLeft, Search, X } from "lucide-react";
 import { getCategorySeo, truncateWords, type CategorySeoData } from "../lib/actions";
 import { breadcrumbJsonLd, itemListJsonLd, toAbsoluteUrl } from "../lib/structured-data";
 import { CATEGORY_COPY } from "../lib/category-copy";
+import { guidesForProducts } from "../lib/guides";
 import { JsonLd } from "../components/json-ld";
 import { track } from "../lib/analytics";
 import {
@@ -125,6 +126,9 @@ function CategoryPage() {
   const activeCategory = category || categories[0];
   const meta = getCategoryMeta(activeCategory.name);
   const otherCategories = categories.filter((c) => c.id !== activeCategory.id);
+  const categoryGuides = guidesForProducts(
+    products.filter((p) => p.category_id === activeCategory.id).map((p) => Number(p.id)),
+  );
 
   return (
     <StoreLayout categories={categories} products={products} currentUser={currentUser}>
@@ -220,6 +224,20 @@ function CategoryPage() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+        {categoryGuides.length > 0 && (
+          <div className="mt-10 max-w-3xl">
+            <h2 className="font-display text-xl font-semibold">{activeCategory.name} guides</h2>
+            <ul className="mt-3 space-y-2">
+              {categoryGuides.map((g) => (
+                <li key={g.slug}>
+                  <Link to={`/guides/${g.slug}` as any} className="text-sm font-medium text-primary underline-offset-2 hover:underline">
+                    {g.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
         <JsonLd
