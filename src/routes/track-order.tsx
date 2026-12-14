@@ -16,9 +16,10 @@ import { breadcrumbJsonLd, pageMeta } from "../lib/structured-data";
 import { StoreLayout, useStoreData, useStoreSettings } from "../components/store-layout";
 
 export const Route = createFileRoute("/track-order")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    id: typeof search.id === "string" || typeof search.id === "number" ? String(search.id) : "",
-  }),
+  validateSearch: (search: Record<string, unknown>): { id?: number } => {
+    const id = Number.parseInt(String(search.id ?? "").replace(/^#/, ""), 10);
+    return Number.isInteger(id) && id > 0 ? { id } : {};
+  },
   head: () => ({
     meta: pageMeta(
       "Track Your Order | Nadeem Traders",
@@ -64,14 +65,14 @@ function TrackOrderPage() {
   const { categories, products, currentUser } = useStoreData();
   const settings = useStoreSettings();
 
-  const [orderId, setOrderId] = useState(initialId || "");
+  const [orderId, setOrderId] = useState(initialId ? String(initialId) : "");
   const [contact, setContact] = useState<string>(currentUser?.phone_number || currentUser?.email || "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TrackedOrderResult | null>(null);
 
   useEffect(() => {
-    if (initialId) setOrderId(initialId);
+    if (initialId) setOrderId(String(initialId));
   }, [initialId]);
 
   useEffect(() => {
