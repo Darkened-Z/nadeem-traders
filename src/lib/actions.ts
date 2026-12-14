@@ -2,10 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { sql } from "./db";
 import { CATALOG_CATEGORIES, CATALOG_PRODUCTS, cleanProductTitle, type ProductOption } from "./catalog";
 import { assertAdmin, readStoreSettings } from "./admin";
-import { ensureCareTables, syncProductRating } from "./care-tables";
+import { ensureCareTables, ensureOrderColumns, syncProductRating } from "./care-tables";
 import { escapeHtml, sendTransactionalEmail } from "./mailer";
+import { adminNotificationEmail, sendOrderStatusEmail as sendSharedOrderEmail } from "./order-emails";
 import { calculateDeliveryFee } from "./store-settings";
-import { assertOrderStatus } from "./order-status";
+import { assertOrderStatus, normalizeOrderStatus } from "./order-status";
 import { OAuth2Client } from "google-auth-library";
 import crypto from "crypto";
 
@@ -13,8 +14,7 @@ const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || "";
 const oauthClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 
 async function getAdminNotificationEmail(): Promise<string> {
-  if (process.env.ADMIN_EMAIL) return process.env.ADMIN_EMAIL;
-  return (await readStoreSettings()).store_email;
+  return adminNotificationEmail(await readStoreSettings());
 }
 
 // Helper to send order status emails
@@ -26,89 +26,22 @@ async function sendOrderStatusEmail(
   totalAmount: number,
   items: Array<{ name: string; quantity: number; price: number }>,
   deliveryFee?: number,
+  trackingNumber?: string | null,
+  courier?: string | null,
 ) {
   const settings = await readStoreSettings();
-  const safeName = escapeHtml(customerName);
-  const safeEmail = escapeHtml(customerEmail);
-  const safeStatus = escapeHtml(status);
-  const safeAddress = escapeHtml(settings.store_address);
-  const itemsHtml = items
-    .map(
-      (item) =>
-        `<li>${escapeHtml(item.name)} x ${item.quantity} - Rs. ${(
-          item.price * item.quantity
-        ).toLocaleString()}</li>`
-    )
-    .join("");
-  const deliveryRowHtml =
-    deliveryFee !== undefined
-      ? `<p style="font-size: 14px; color: #333333; margin-top: 12px;">Delivery (PostEx): <strong>${
-          deliveryFee === 0 ? "FREE" : `Rs. ${deliveryFee.toLocaleString()}`
-        }</strong></p>`
-      : "";
-
-  const emailHtml = `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 12px; background-color: #fdfdfd;">
-      <div style="background-color: #0B4A36; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0;">
-        <h1 style="margin: 0; font-size: 24px;">Nadeem Traders</h1>
-        <p style="margin: 5px 0 0 0; font-size: 14px; opacity: 0.9;">Order Update</p>
-      </div>
-      <div style="padding: 20px; color: #333333; line-height: 1.6;">
-        <p>Dear <strong>${safeName}</strong>,</p>
-        <p>Your order <strong>#${orderId}</strong> status has been updated to: <span style="background-color: #e6f2ed; color: #0B4A36; padding: 4px 8px; border-radius: 6px; font-weight: bold; font-size: 14px;">${safeStatus}</span></p>
-        
-        <h3 style="border-bottom: 2px solid #f3f4f6; padding-bottom: 8px; margin-top: 24px;">Order Summary</h3>
-        <ul style="padding-left: 20px; margin-top: 10px;">
-          ${itemsHtml}
-        </ul>
-        ${deliveryRowHtml}
-        <p style="font-size: 16px; font-weight: bold; margin-top: 12px;">Total Amount: <span style="color: #0B4A36;">Rs. ${totalAmount.toLocaleString()}</span></p>
-        
-        <div style="margin-top: 30px; padding: 15px; background-color: #f9fafb; border-radius: 8px; font-size: 12px; color: #6b7280; border-left: 4px solid #0B4A36;">
-          <strong>Order Tracking:</strong> You can track this order live on our website using Order ID: <strong>${orderId}</strong>.
-          <br/><br/>
-          <em style="font-size: 11px;">* Note: This email was sent to your registered address: ${safeEmail}</em>
-        </div>
-      </div>
-      <div style="text-align: center; padding: 15px; font-size: 12px; color: #9ca3af; border-top: 1px solid #f3f4f6; margin-top: 30px;">
-        &copy; ${new Date().getFullYear()} Nadeem Traders. ${safeAddress}.
-      </div>
-    </div>
-  `;
-
-  try {
-    const sent = await sendTransactionalEmail({
-      to: customerEmail,
-      subject: `[Order #${orderId}] Status Update: ${status}`,
-      html: emailHtml,
-    });
-    if (sent.ok) {
-      console.log(`Email successfully sent for Order #${orderId} to ${customerEmail} with status ${status}`);
-    } else if (!sent.simulated) {
-      console.error(`Failed to send order email to ${customerEmail} via Resend:`, sent.error);
-    }
-  } catch (err) {
-    console.error(`Failed to send order email to ${customerEmail} via Resend:`, err);
-  }
-
-  // Admin / Store Owner Notification
-  try {
-    const adminEmail = await getAdminNotificationEmail();
-    const sent = await sendTransactionalEmail({
-      to: adminEmail,
-      subject: `[Admin Alert - Order #${orderId}] Status: ${status}`,
-      html: `<div style="background: #fff3cd; color: #856404; padding: 12px; border: 1px solid #ffeeba; border-radius: 6px; margin-bottom: 20px;">
-        <strong>Admin Notification:</strong> This is a copy of the customer notification sent to the store owner.
-      </div>` + emailHtml,
-    });
-    if (sent.ok) {
-      console.log(`Admin copy successfully sent to ${adminEmail} for Order #${orderId}`);
-    } else if (!sent.simulated) {
-      console.error(`Failed to send admin order email copy via Resend:`, sent.error);
-    }
-  } catch (err) {
-    console.error(`Failed to send admin order email copy via Resend:`, err);
-  }
+  await sendSharedOrderEmail({
+    orderId,
+    customerName,
+    customerEmail,
+    status,
+    totalAmount,
+    items,
+    deliveryFee,
+    trackingNumber,
+    courier,
+    settings,
+  });
 }
 
 // Helper to verify Google ID Token
@@ -1295,6 +1228,97 @@ export const getMyOrders = createServerFn({ method: "GET" }).handler(async () =>
   return orders.map((o) => ({ ...o, items: items.filter((it) => it.order_id === o.id) }));
 });
 
+export interface TrackedOrderResult {
+  id: number;
+  customer_first_name: string;
+  shipping_area: string;
+  total_amount: number;
+  discount_amount: number;
+  coupon_code: string | null;
+  status: string;
+  payment_status: string;
+  payment_method: string;
+  courier: string;
+  tracking_number: string | null;
+  created_at: string | Date;
+  items: Array<{ id: number; product_id: number | null; product_name: string; quantity: number; price: number }>;
+}
+
+// Order ids are sequential, so the lookup never returns enough to locate the customer: first name and the last address part only.
+function shippingArea(address?: string | null): string {
+  const parts = String(address ?? "").split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
+  return parts.length > 1 ? parts[parts.length - 1] : "";
+}
+
+function normalizePakDigits(raw?: string | null): string {
+  const digits = String(raw ?? "").replace(/\D/g, "");
+  return digits.length > 10 ? digits.slice(-10) : digits;
+}
+
+export const trackOrderLookup = createServerFn({ method: "POST" })
+  .validator((data: { orderId: string; contact: string }) => {
+    const cleanedId = String(data.orderId ?? "")
+      .trim()
+      .replace(/^#/, "")
+      .replace(/^gt-/i, "");
+    const orderId = Number.parseInt(cleanedId, 10);
+    const contact = String(data.contact ?? "").trim().slice(0, 160);
+    if (!Number.isInteger(orderId) || orderId <= 0) throw new Error("Enter a valid Order number (e.g. 12).");
+    if (!contact) throw new Error("Enter the phone number or email used at checkout.");
+    return { orderId, contact };
+  })
+  .handler(async ({ data }): Promise<TrackedOrderResult> => {
+    if (!sql) throw new Error("Database not connected");
+    const { getClientIp } = await import("./server-cookies");
+    const { assertUnderLimit, recordAttempt } = await import("./rate-limit");
+    const ipKey = `track-order:${getClientIp() ?? "unknown"}`;
+    await assertUnderLimit(ipKey, 15, 15);
+    await recordAttempt(ipKey);
+
+    await ensureOrderColumns();
+    const [order] = await sql`SELECT * FROM orders WHERE id = ${data.orderId} LIMIT 1`;
+    if (!order) throw new Error("No order found matching that Order # and phone/email.");
+
+    const isEmail = data.contact.includes("@");
+    let matched = false;
+    if (isEmail) {
+      matched = String(order.customer_email || "").trim().toLowerCase() === data.contact.toLowerCase();
+    } else {
+      const needle = normalizePakDigits(data.contact);
+      const storedPhone = normalizePakDigits(order.customer_phone);
+      matched = Boolean(needle && needle.length >= 7 && storedPhone === needle);
+    }
+    if (!matched) throw new Error("No order found matching that Order # and phone/email.");
+
+    const items = await sql`
+      SELECT id, product_id, product_name, quantity, price
+      FROM order_items
+      WHERE order_id = ${order.id}
+      ORDER BY id
+    `;
+    return {
+      id: Number(order.id),
+      customer_first_name: String(order.customer_name ?? "").trim().split(/\s+/)[0] ?? "",
+      shipping_area: shippingArea(order.shipping_address),
+      total_amount: Number(order.total_amount),
+      discount_amount: Number(order.discount_amount ?? 0),
+      coupon_code: order.coupon_code ? String(order.coupon_code) : null,
+      status: normalizeOrderStatus(order.status),
+      payment_status: String(order.payment_status || "Unpaid"),
+      payment_method: String(order.payment_method || "COD"),
+      courier: String(order.courier || "PostEx"),
+      tracking_number: order.tracking_number ? String(order.tracking_number) : null,
+      created_at: order.created_at as string | Date,
+      items: items.map((it) => ({
+        id: Number(it.id),
+        product_id: it.product_id != null ? Number(it.product_id) : null,
+        product_name: String(it.product_name),
+        quantity: Number(it.quantity),
+        price: Number(it.price),
+      })),
+    };
+  });
+
 export const updateOrderStatus = createServerFn({ method: "POST" })
   .validator((data: { id: number; status: string }) => data)
   .handler(async ({ data }) => {
@@ -1325,7 +1349,10 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
       order[0].customer_email,
       data.status,
       order[0].total_amount,
-      items as any
+      items as any,
+      undefined,
+      order[0].tracking_number,
+      order[0].courier,
     ).catch(console.error);
 
     return order[0];

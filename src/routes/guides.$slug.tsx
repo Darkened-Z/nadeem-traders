@@ -85,8 +85,6 @@ function GuidePage() {
           ))}
         </div>
 
-        {featured[0] && <GuideBuyBox product={featured[0]} whatsappNumber={storeSettings.whatsapp_number} />}
-
         {guide.sections.map((s) => (
           <section key={s.heading} className="mt-10">
             <h2 className="font-display text-2xl font-semibold">{s.heading}</h2>
@@ -104,6 +102,8 @@ function GuidePage() {
             )}
           </section>
         ))}
+
+        {featured[0] && <GuideBuyBox product={featured[0]} whatsappNumber={storeSettings.whatsapp_number} />}
 
         {featured.length > 0 && (
           <section className="mt-12 border-t border-border pt-8">

@@ -98,14 +98,14 @@ function ReviewsPage() {
     const key = `q-${qa.id}`;
     setBusyKey(key);
     try {
-      await adminAnswerQuestion({
+      const res = await adminAnswerQuestion({
         data: {
           id: qa.id,
           published: nextPublished,
           answer: replies[key] ?? qa.answer ?? "",
         },
       });
-      toast.success("Q&A updated");
+      toast.success(res?.emailed ? "Answer published & emailed customer" : "Q&A updated");
       await refresh();
     } catch (err) {
       toast.error(errorMessage(err));

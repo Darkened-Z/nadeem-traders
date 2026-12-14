@@ -1,8 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { sql } from "./db";
 import { assertAdmin, logAdminAction } from "./admin";
+import { productPath } from "./catalog";
 import { ensureCareTables, syncProductRating } from "./care-tables";
 import { escapeHtml, sendTransactionalEmail } from "./mailer";
+import { serverCache } from "./server-cache";
 
 const MESSAGE_STATUSES = ["Open", "In Progress", "Resolved", "Closed"] as const;
 
@@ -123,6 +125,7 @@ export const adminUpdateReview = createServerFn({ method: "POST" })
     `;
     if (!row) throw new Error("Review not found");
     await syncProductRating(Number(row.product_id));
+    serverCache.delete("products");
     await logAdminAction(actor, "review.updated", `#${data.id}${data.approved ? " (approved)" : " (hidden)"}`);
     return { ok: true };
   });
@@ -136,6 +139,7 @@ export const adminDeleteReview = createServerFn({ method: "POST" })
     const [row] = await q`DELETE FROM reviews WHERE id = ${data.id} RETURNING id, product_id`;
     if (!row) throw new Error("Review not found");
     await syncProductRating(Number(row.product_id));
+    serverCache.delete("products");
     await logAdminAction(actor, "review.deleted", `#${data.id}`);
     return { ok: true };
   });
@@ -157,11 +161,27 @@ export const adminAnswerQuestion = createServerFn({ method: "POST" })
         answered_at = CASE WHEN ${data.answer}::text IS NOT NULL THEN NOW() ELSE answered_at END,
         published = ${data.published}
       WHERE id = ${data.id}
-      RETURNING id
+      RETURNING id, product_id, author_name, author_email, question, answer_emailed_at
     `;
     if (!row) throw new Error("Question not found");
-    await logAdminAction(actor, "question.updated", `#${data.id}${data.published ? "" : " (hidden)"}`);
-    return { ok: true };
+
+    let emailed = false;
+    const recipient = row.author_email ? String(row.author_email).trim() : "";
+    if (data.published && data.answer && !row.answer_emailed_at && recipient && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
+      const [prod] = await q`SELECT id, name FROM products WHERE id = ${row.product_id} LIMIT 1`;
+      const prodName = prod ? String(prod.name) : `Product #${row.product_id}`;
+      const prodUrl = `https://nadeemtraders.com${productPath({ id: Number(row.product_id), name: prodName })}#reviews`;
+      const sent = await sendTransactionalEmail({
+        to: recipient,
+        subject: `Answer to your question on ${prodName} | Nadeem Traders`,
+        html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;border:1px solid #e5e5e5;border-radius:10px;"><h2 style="margin-top:0;color:#0B4A36;">Nadeem Traders Q&amp;A</h2><p style="font-size:14px;color:#333;">Assalam-o-Alaikum <strong>${escapeHtml(String(row.author_name || "Customer"))}</strong>,</p><p style="font-size:13px;color:#555;">We answered your question about <strong>${escapeHtml(prodName)}</strong>:</p><blockquote style="margin:12px 0;padding:10px 14px;background:#f7f7f7;border-left:3px solid #d4d4d8;color:#333;font-size:13px;"><strong>Q:</strong> ${escapeHtml(String(row.question))}</blockquote><div style="margin:12px 0;padding:12px 14px;background:#f0fdf4;border-left:3px solid #0B4A36;color:#14532d;font-size:14px;white-space:pre-line;"><strong>A:</strong> ${escapeHtml(data.answer)}</div><p style="margin-top:18px;"><a href="${escapeHtml(prodUrl)}" style="display:inline-block;background:#0B4A36;color:#fff;padding:10px 16px;text-decoration:none;border-radius:6px;font-size:13px;font-weight:bold;">View Product &amp; Buy Now</a></p></div>`,
+      }).catch(() => ({ ok: false }));
+      emailed = sent.ok;
+      if (emailed) await q`UPDATE product_questions SET answer_emailed_at = NOW() WHERE id = ${data.id}`;
+    }
+
+    await logAdminAction(actor, "question.updated", `#${data.id}${data.published ? "" : " (hidden)"}${emailed ? " [emailed]" : ""}`);
+    return { ok: true, emailed };
   });
 
 export const adminDeleteQuestion = createServerFn({ method: "POST" })

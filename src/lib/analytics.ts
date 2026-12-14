@@ -73,6 +73,7 @@ function whenIdle(fn: () => void) {
 
 export function initAnalytics() {
   if (typeof window === "undefined") return;
+  attachLinkListeners();
   whenIdle(() => void startAnalytics());
 }
 
@@ -93,7 +94,6 @@ async function startAnalytics() {
   }
 
   initGa4();
-  attachLinkListeners();
   ready = true;
   if (pendingPageView) trackPageView(pendingPageView);
   for (const call of queued.splice(0)) call();

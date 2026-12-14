@@ -40,6 +40,8 @@ export function ensureCareTables(): Promise<unknown> {
       )
     `;
 
+    await sql`ALTER TABLE product_questions ADD COLUMN IF NOT EXISTS answer_emailed_at TIMESTAMP WITH TIME ZONE`;
+
     await sql`ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS admin_reply TEXT`;
     await sql`ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS replied_by TEXT`;
     await sql`ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS replied_at TIMESTAMP WITH TIME ZONE`;

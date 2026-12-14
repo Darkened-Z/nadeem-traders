@@ -4,6 +4,7 @@ import crypto from "crypto";
 import { sql } from "./db";
 import { ensureCareTables, ensureOrderColumns } from "./care-tables";
 import { assertOrderStatus, assertPaymentStatus } from "./order-status";
+import { sendOrderStatusEmail } from "./order-emails";
 import { DEFAULT_STORE_SETTINGS, parseCityRates, type StoreSettings } from "./store-settings";
 import {
   ADMIN_ROLES,
@@ -745,13 +746,16 @@ export const adminUpdateOrderTracking = createServerFn({ method: "POST" })
     const tracking = data.tracking_number?.trim() || null;
     const courier = data.courier?.trim() || "PostEx";
     const notes = data.admin_notes?.trim() || null;
-    const status = data.status || (tracking ? "Shipped" : undefined);
+    const [prev] = await q`SELECT status, tracking_number FROM orders WHERE id = ${data.id}`;
+    if (!prev) throw new Error("Order not found");
+    const notDispatched = ["Pending", "Confirmed", "Processing"].includes(String(prev.status));
+    const status = data.status || (tracking && notDispatched ? "Shipped" : undefined);
     if (status) assertOrderStatus(status);
     if (data.payment_status) assertPaymentStatus(data.payment_status);
     const paymentStatus = data.payment_status || undefined;
     const paymentMethod = data.payment_method?.trim() || undefined;
 
-    await q`
+    const [updated] = await q`
       UPDATE orders SET
         tracking_number = ${tracking},
         courier = ${courier},
@@ -760,14 +764,43 @@ export const adminUpdateOrderTracking = createServerFn({ method: "POST" })
         payment_status = COALESCE(${paymentStatus ?? null}::text, payment_status),
         payment_method = COALESCE(${paymentMethod ?? null}::text, payment_method)
       WHERE id = ${data.id}
+      RETURNING *
     `;
+    if (!updated) throw new Error("Order not found");
     await bustStoreCache();
+
+    const statusChanged = Boolean(status) && status !== prev.status;
+    const trackingChanged = Boolean(tracking) && tracking !== prev.tracking_number;
+    let emailed = false;
+    if ((statusChanged || trackingChanged) && updated.customer_email) {
+      const [items, settings] = await Promise.all([
+        q`SELECT product_name AS name, quantity, price FROM order_items WHERE order_id = ${data.id}`,
+        readStoreSettings(),
+      ]);
+      const sent = await sendOrderStatusEmail({
+        orderId: Number(updated.id),
+        customerName: String(updated.customer_name || "Customer"),
+        customerEmail: String(updated.customer_email),
+        status: String(updated.status || "Updated"),
+        totalAmount: Number(updated.total_amount || 0),
+        items: items.map((it) => ({
+          name: String(it.name),
+          quantity: Number(it.quantity),
+          price: Number(it.price),
+        })),
+        trackingNumber: updated.tracking_number ? String(updated.tracking_number) : null,
+        courier: updated.courier ? String(updated.courier) : null,
+        settings,
+      }).catch(() => ({ customerEmailed: false, adminEmailed: false }));
+      emailed = sent.customerEmailed;
+    }
+
     await logAdminAction(
       actor,
       "order.updated",
-      `#${data.id}${status ? ` -> ${status}` : ""}${paymentStatus ? ` (${paymentStatus})` : ""}`,
+      `#${data.id}${status ? ` -> ${status}` : ""}${paymentStatus ? ` (${paymentStatus})` : ""}${emailed ? " [emailed]" : ""}`,
     );
-    return { ok: true };
+    return { ok: true, emailed };
   });
 
 export const adminListCustomers = createServerFn({ method: "GET" })
