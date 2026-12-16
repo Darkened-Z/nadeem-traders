@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { breadcrumbJsonLd, faqJsonLd } from "../lib/structured-data";
 import { productOptions, productPath } from "../lib/catalog";
-import { StoreLayout, useStoreData, cleanProductTitle } from "../components/store-layout";
+import { StoreLayout, useStoreData, cleanProductTitle, pricePerKg } from "../components/store-layout";
 
 const FAQ = [
   {
@@ -23,10 +23,10 @@ export const Route = createFileRoute("/price-list")({
   loader: () => ({ date: new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10) }),
   head: () => ({
     meta: [
-      { title: "Dry Fruits, Seeds & Spices Price in Pakistan Today | Nadeem Traders" },
-      { name: "description", content: "Today's price list for almonds, pistachios, cashews, walnuts, kalonji, chia seeds, cloves, cardamom, red chilli and more in Pakistan. Updated from the market." },
-      { property: "og:title", content: "Dry Fruits, Seeds & Spices Price in Pakistan Today | Nadeem Traders" },
-      { property: "og:description", content: "Today's price list for almonds, pistachios, cashews, walnuts, kalonji, chia seeds, cloves, cardamom, red chilli and more in Pakistan. Updated from the market." },
+      { title: "Dry Fruits, Seeds & Spices Price per kg in Pakistan Today | Nadeem Traders" },
+      { name: "description", content: "Today's price per kg and pack price for almonds, pistachios, cashews, walnuts, kalonji, chia seeds, cloves, cardamom, red chilli and more in Pakistan." },
+      { property: "og:title", content: "Dry Fruits, Seeds & Spices Price per kg in Pakistan Today | Nadeem Traders" },
+      { property: "og:description", content: "Today's price per kg and pack price for almonds, pistachios, cashews, walnuts, kalonji, chia seeds, cloves, cardamom, red chilli and more in Pakistan." },
       { "script:ld+json": breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Price List", path: "/price-list" }]) },
       { "script:ld+json": faqJsonLd(FAQ) },
     ],
@@ -44,7 +44,7 @@ function PriceListPage() {
       <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
         <span className="text-xs font-bold uppercase tracking-widest text-primary">Price List</span>
         <h1 className="mt-2 font-display text-3xl font-semibold leading-tight sm:text-5xl">
-          Dry Fruits, Seeds & Spices Price in Pakistan
+          Dry Fruits, Seeds & Spices Price per kg in Pakistan
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Today's rates ({today}) for every product we sell, straight from Faisalabad's grain market. Prices change with the
@@ -70,7 +70,8 @@ function PriceListPage() {
                     <tr>
                       <th className="py-2 pr-3">Product</th>
                       <th className="py-2 pr-3">Origin</th>
-                      <th className="py-2 text-right">Price</th>
+                      <th className="py-2 pr-3 text-right">Pack price</th>
+                      <th className="py-2 text-right">Per kg</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -78,6 +79,9 @@ function PriceListPage() {
                       const options = productOptions(p).filter((o) => o.price != null);
                       const rows = options.length > 0 ? options : [{ name: "", price: p.price, weight: p.weight }];
                       const name = cleanProductTitle(p.name) || p.name;
+                      const perKg = rows
+                        .map((o) => (/^\s*1\s*kg\s*$/i.test(o.weight ?? "") ? Number(o.price) : pricePerKg(Number(o.price), o.weight)))
+                        .find((v): v is number => v != null);
                       return (
                         <tr key={p.id} className="align-top">
                           <td className="py-3 pr-3">
@@ -92,7 +96,7 @@ function PriceListPage() {
                             {p.stock === false && <span className="ml-2 text-xs text-muted-foreground">(out of stock)</span>}
                           </td>
                           <td className="py-3 pr-3 text-muted-foreground">{p.origin || "–"}</td>
-                          <td className="py-3 text-right tabular-nums">
+                          <td className="py-3 pr-3 text-right tabular-nums">
                             {rows.map((o) => (
                               <div key={`${o.name}-${o.weight}`}>
                                 {o.name && <span className="text-muted-foreground">{o.name}, </span>}
@@ -100,6 +104,9 @@ function PriceListPage() {
                                 <strong>Rs {Number(o.price).toLocaleString("en-PK")}</strong>
                               </div>
                             ))}
+                          </td>
+                          <td className="py-3 text-right tabular-nums">
+                            {perKg != null ? <strong>Rs {perKg.toLocaleString("en-PK")}</strong> : "–"}
                           </td>
                         </tr>
                       );

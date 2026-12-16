@@ -56,9 +56,11 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
       .join(" ") + " | Nadeem Traders";
 
   const suffix = "Cash on delivery across Pakistan.";
+  const kg = lowestPrice != null ? pricePerKg(lowestPrice, weight) : null;
+  const perKgLead = kg ? ` (Rs ${kg.toLocaleString("en-PK")} per kg)` : "";
   const priceLead =
     lowestPrice != null
-      ? `${name}${product.name_ur ? ` (${product.name_ur})` : ""} price in Pakistan: Rs ${lowestPrice}${weight ? ` for ${weight}` : ""}${product.origin ? `, from ${product.origin}` : ""}.`
+      ? `${name}${product.name_ur ? ` (${product.name_ur})` : ""} price in Pakistan: Rs ${lowestPrice}${weight ? ` for ${weight}` : ""}${perKgLead}${product.origin ? `, from ${product.origin}` : ""}.`
       : `Buy ${name}${product.origin ? ` from ${product.origin}` : ""} online.`;
   const info = getProductDetailInfo(product.name);
   const clean = (t: string) => t.trim().replace(/[.!]+$/, "");

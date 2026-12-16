@@ -20,12 +20,15 @@ export function toAbsoluteUrl(pathOrUrl?: string | null): string | undefined {
   return `${SITE_URL}${trimmed.startsWith("/") ? "" : "/"}${trimmed}`;
 }
 
+const BRAND_ALTERNATE_NAMES = ["Nadeem Trader", "ندیم ٹریڈرز", "nadeemtraders.com"];
+
 export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: "Nadeem Traders",
+    alternateName: BRAND_ALTERNATE_NAMES,
     url: SITE_URL,
     logo: `${SITE_URL}/LOGO.png`,
     hasMerchantReturnPolicy: RETURN_POLICY,
@@ -37,6 +40,7 @@ export function websiteJsonLd() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Nadeem Traders",
+    alternateName: BRAND_ALTERNATE_NAMES,
     url: SITE_URL,
     potentialAction: {
       "@type": "SearchAction",
