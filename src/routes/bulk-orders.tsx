@@ -3,14 +3,30 @@ import { useState } from "react";
 import { FileSpreadsheet, Send, Building2, Truck, ShieldCheck, Check } from "lucide-react";
 import { toast } from "sonner";
 import { submitInquiry } from "../lib/actions";
-import { pageMeta } from "../lib/structured-data";
+import { breadcrumbJsonLd, faqJsonLd, pageMeta } from "../lib/structured-data";
 import { StoreLayout, useStoreData } from "../components/store-layout";
+
+const BULK_FAQS = [
+  {
+    q: "Who can order in bulk, and in what pack sizes?",
+    a: "Restaurants, banquet halls, bakeries, hostels, caterers and kitchens can order 25 kg and 50 kg mandi sacks at direct rates. Send your item list and quantities and our wholesale desk shares a rate sheet by phone or WhatsApp within 24 hours.",
+  },
+  {
+    q: "How are bulk dry fruit and spice orders delivered across Pakistan?",
+    a: "Small-to-medium commercial orders go via courier, while 25 kg and 50 kg sacks are dispatched via dedicated freight or truck bilty transport from Faisalabad across Punjab and nationwide.",
+  },
+  {
+    q: "Can restaurants or caterers check batch quality before a large order?",
+    a: "Yes. Hotels and catering kitchens get pre-dispatch sample verification, so batch grading can be checked before a large order is sent.",
+  },
+];
 
 export const Route = createFileRoute("/bulk-orders")({
   head: () => ({
     meta: pageMeta(
-      "Bulk & Institutional Orders — Nadeem Traders | Apka Trusted Stop",
-      "Request commercial bulk quotes for bulk dry fruits, whole spices, ground masalay, edible seeds, and special items. Apka Trusted Stop.",
+      "Wholesale & Institutional Bulk Orders (25kg/50kg Sacks) — Nadeem Traders",
+      "Request wholesale dry fruits, whole spices, ground masalay, and edible seeds in 25kg/50kg mandi sacks with bilty dispatch across Pakistan.",
+      [breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Bulk Orders", path: "/bulk-orders" }]), faqJsonLd(BULK_FAQS)],
     ),
   }),
   component: BulkOrdersPage,
@@ -211,6 +227,18 @@ function BulkOrdersPage() {
             )}
           </div>
         </div>
+
+        <section className="mt-12 rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-soft">
+          <h2 className="font-display text-2xl font-bold text-foreground">Wholesale &amp; Bulk Ordering FAQs</h2>
+          <div className="mt-5 grid gap-5 md:grid-cols-3">
+            {BULK_FAQS.map((f) => (
+              <div key={f.q} className="space-y-1.5">
+                <h3 className="text-sm font-semibold text-foreground">{f.q}</h3>
+                <p className="text-xs leading-relaxed text-muted-foreground">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </StoreLayout>
   );

@@ -59,3 +59,12 @@ if (lowCtr.length) {
   console.log(`\nTop 5 but rarely clicked (rewrite the title/description):\n${head}  query  ->  page`);
   for (const r of lowCtr.slice(0, 20)) console.log(`${fmt(r)}  ${r.keys[0]}  ->  ${r.keys[1].replace("https://nadeemtraders.com", "")}`);
 }
+
+if (process.argv.includes("--aeo")) {
+  const aeoRx = /\b(fayde|benefits|uses|vs|versus|in urdu|meaning|kaise|kitna|price|per kg|what|how|taseer|pechan|pehchan)\b/i;
+  const aeoRows = rows.filter((r) => aeoRx.test(r.keys[0])).sort((a, b) => b.impressions - a.impressions);
+  console.log(`\nAEO question & intent queries (top 40 by impressions):\n${head}  query  ->  page`);
+  for (const r of aeoRows.slice(0, 40)) {
+    console.log(`${fmt(r)}  ${r.keys[0]}  ->  ${r.keys[1].replace("https://nadeemtraders.com", "")}`);
+  }
+}

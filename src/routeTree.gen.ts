@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BrandsRouteImport } from './routes/brands'
 import { Route as BulkOrdersRouteImport } from './routes/bulk-orders'
@@ -21,9 +22,12 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DeliveryInfoRouteImport } from './routes/delivery-info'
 import { Route as GalaMandiRouteImport } from './routes/gala-mandi'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MerchantFeedDotxmlRouteImport } from './routes/merchant-feed[.]xml'
 import { Route as OffersRouteImport } from './routes/offers'
+import { Route as PortalRouteImport } from './routes/portal'
 import { Route as PriceListRouteImport } from './routes/price-list'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -40,6 +44,7 @@ import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminCouponsRouteImport } from './routes/admin.coupons'
 import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
 import { Route as AdminGoogleAnalyticsRouteImport } from './routes/admin.google-analytics'
+import { Route as AdminGuidesRouteImport } from './routes/admin.guides'
 import { Route as AdminHomepageRouteImport } from './routes/admin.homepage'
 import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
@@ -53,6 +58,11 @@ import { Route as CategoryCategoryIdRouteImport } from './routes/category.$categ
 import { Route as DeliveryCityRouteImport } from './routes/delivery.$city'
 import { Route as GuidesIndexRouteImport } from './routes/guides.index'
 import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
+import { Route as PortalIndexRouteImport } from './routes/portal.index'
+import { Route as PortalChannelsRouteImport } from './routes/portal.channels'
+import { Route as PortalReportsRouteImport } from './routes/portal.reports'
+import { Route as PortalTasksRouteImport } from './routes/portal.tasks'
+import { Route as PortalTeamRouteImport } from './routes/portal.team'
 import { Route as ProductProductIdRouteImport } from './routes/product.$productId'
 import { Route as AdminProductsIndexRouteImport } from './routes/admin.products.index'
 import { Route as AdminProductsProductIdRouteImport } from './routes/admin.products.$productId'
@@ -60,6 +70,11 @@ import { Route as AdminProductsProductIdRouteImport } from './routes/admin.produ
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -117,6 +132,16 @@ const HelpRoute = HelpRouteImport.update({
   path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LlmsFullDottxtRoute = LlmsFullDottxtRouteImport.update({
+  id: '/llms-full.txt',
+  path: '/llms-full.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -130,6 +155,11 @@ const MerchantFeedDotxmlRoute = MerchantFeedDotxmlRouteImport.update({
 const OffersRoute = OffersRouteImport.update({
   id: '/offers',
   path: '/offers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalRoute = PortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PriceListRoute = PriceListRouteImport.update({
@@ -212,6 +242,11 @@ const AdminGoogleAnalyticsRoute = AdminGoogleAnalyticsRouteImport.update({
   path: '/google-analytics',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminGuidesRoute = AdminGuidesRouteImport.update({
+  id: '/guides',
+  path: '/guides',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminHomepageRoute = AdminHomepageRouteImport.update({
   id: '/homepage',
   path: '/homepage',
@@ -277,6 +312,31 @@ const GuidesSlugRoute = GuidesSlugRouteImport.update({
   path: '/guides/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortalIndexRoute = PortalIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalChannelsRoute = PortalChannelsRouteImport.update({
+  id: '/channels',
+  path: '/channels',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalReportsRoute = PortalReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalTasksRoute = PortalTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalTeamRoute = PortalTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => PortalRoute,
+} as any)
 const ProductProductIdRoute = ProductProductIdRouteImport.update({
   id: '/product/$productId',
   path: '/product/$productId',
@@ -295,6 +355,7 @@ const AdminProductsProductIdRoute = AdminProductsProductIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/brands': typeof BrandsRoute
   '/bulk-orders': typeof BulkOrdersRoute
@@ -306,9 +367,12 @@ export interface FileRoutesByFullPath {
   '/delivery-info': typeof DeliveryInfoRoute
   '/gala-mandi': typeof GalaMandiRoute
   '/help': typeof HelpRoute
+  '/llms-full.txt': typeof LlmsFullDottxtRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
   '/merchant-feed.xml': typeof MerchantFeedDotxmlRoute
   '/offers': typeof OffersRoute
+  '/portal': typeof PortalRouteWithChildren
   '/price-list': typeof PriceListRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
@@ -324,6 +388,7 @@ export interface FileRoutesByFullPath {
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/google-analytics': typeof AdminGoogleAnalyticsRoute
+  '/admin/guides': typeof AdminGuidesRoute
   '/admin/homepage': typeof AdminHomepageRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/orders': typeof AdminOrdersRoute
@@ -336,14 +401,20 @@ export interface FileRoutesByFullPath {
   '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/delivery/$city': typeof DeliveryCityRoute
   '/guides/$slug': typeof GuidesSlugRoute
+  '/portal/channels': typeof PortalChannelsRoute
+  '/portal/reports': typeof PortalReportsRoute
+  '/portal/tasks': typeof PortalTasksRoute
+  '/portal/team': typeof PortalTeamRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/admin/': typeof AdminIndexRoute
   '/guides/': typeof GuidesIndexRoute
+  '/portal/': typeof PortalIndexRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/admin/products/': typeof AdminProductsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/brands': typeof BrandsRoute
   '/bulk-orders': typeof BulkOrdersRoute
   '/catalog': typeof CatalogRoute
@@ -354,6 +425,8 @@ export interface FileRoutesByTo {
   '/delivery-info': typeof DeliveryInfoRoute
   '/gala-mandi': typeof GalaMandiRoute
   '/help': typeof HelpRoute
+  '/llms-full.txt': typeof LlmsFullDottxtRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
   '/merchant-feed.xml': typeof MerchantFeedDotxmlRoute
   '/offers': typeof OffersRoute
@@ -372,6 +445,7 @@ export interface FileRoutesByTo {
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/google-analytics': typeof AdminGoogleAnalyticsRoute
+  '/admin/guides': typeof AdminGuidesRoute
   '/admin/homepage': typeof AdminHomepageRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/orders': typeof AdminOrdersRoute
@@ -384,15 +458,21 @@ export interface FileRoutesByTo {
   '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/delivery/$city': typeof DeliveryCityRoute
   '/guides/$slug': typeof GuidesSlugRoute
+  '/portal/channels': typeof PortalChannelsRoute
+  '/portal/reports': typeof PortalReportsRoute
+  '/portal/tasks': typeof PortalTasksRoute
+  '/portal/team': typeof PortalTeamRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/admin': typeof AdminIndexRoute
   '/guides': typeof GuidesIndexRoute
+  '/portal': typeof PortalIndexRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/admin/products': typeof AdminProductsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/brands': typeof BrandsRoute
   '/bulk-orders': typeof BulkOrdersRoute
@@ -404,9 +484,12 @@ export interface FileRoutesById {
   '/delivery-info': typeof DeliveryInfoRoute
   '/gala-mandi': typeof GalaMandiRoute
   '/help': typeof HelpRoute
+  '/llms-full.txt': typeof LlmsFullDottxtRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
   '/merchant-feed.xml': typeof MerchantFeedDotxmlRoute
   '/offers': typeof OffersRoute
+  '/portal': typeof PortalRouteWithChildren
   '/price-list': typeof PriceListRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
@@ -422,6 +505,7 @@ export interface FileRoutesById {
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/google-analytics': typeof AdminGoogleAnalyticsRoute
+  '/admin/guides': typeof AdminGuidesRoute
   '/admin/homepage': typeof AdminHomepageRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/orders': typeof AdminOrdersRoute
@@ -434,9 +518,14 @@ export interface FileRoutesById {
   '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/delivery/$city': typeof DeliveryCityRoute
   '/guides/$slug': typeof GuidesSlugRoute
+  '/portal/channels': typeof PortalChannelsRoute
+  '/portal/reports': typeof PortalReportsRoute
+  '/portal/tasks': typeof PortalTasksRoute
+  '/portal/team': typeof PortalTeamRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/admin/': typeof AdminIndexRoute
   '/guides/': typeof GuidesIndexRoute
+  '/portal/': typeof PortalIndexRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/admin/products/': typeof AdminProductsIndexRoute
 }
@@ -444,6 +533,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/admin'
     | '/brands'
     | '/bulk-orders'
@@ -455,9 +545,12 @@ export interface FileRouteTypes {
     | '/delivery-info'
     | '/gala-mandi'
     | '/help'
+    | '/llms-full.txt'
+    | '/llms.txt'
     | '/login'
     | '/merchant-feed.xml'
     | '/offers'
+    | '/portal'
     | '/price-list'
     | '/privacy-policy'
     | '/profile'
@@ -473,6 +566,7 @@ export interface FileRouteTypes {
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/google-analytics'
+    | '/admin/guides'
     | '/admin/homepage'
     | '/admin/messages'
     | '/admin/orders'
@@ -485,14 +579,20 @@ export interface FileRouteTypes {
     | '/category/$categoryId'
     | '/delivery/$city'
     | '/guides/$slug'
+    | '/portal/channels'
+    | '/portal/reports'
+    | '/portal/tasks'
+    | '/portal/team'
     | '/product/$productId'
     | '/admin/'
     | '/guides/'
+    | '/portal/'
     | '/admin/products/$productId'
     | '/admin/products/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/brands'
     | '/bulk-orders'
     | '/catalog'
@@ -503,6 +603,8 @@ export interface FileRouteTypes {
     | '/delivery-info'
     | '/gala-mandi'
     | '/help'
+    | '/llms-full.txt'
+    | '/llms.txt'
     | '/login'
     | '/merchant-feed.xml'
     | '/offers'
@@ -521,6 +623,7 @@ export interface FileRouteTypes {
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/google-analytics'
+    | '/admin/guides'
     | '/admin/homepage'
     | '/admin/messages'
     | '/admin/orders'
@@ -533,14 +636,20 @@ export interface FileRouteTypes {
     | '/category/$categoryId'
     | '/delivery/$city'
     | '/guides/$slug'
+    | '/portal/channels'
+    | '/portal/reports'
+    | '/portal/tasks'
+    | '/portal/team'
     | '/product/$productId'
     | '/admin'
     | '/guides'
+    | '/portal'
     | '/admin/products/$productId'
     | '/admin/products'
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/admin'
     | '/brands'
     | '/bulk-orders'
@@ -552,9 +661,12 @@ export interface FileRouteTypes {
     | '/delivery-info'
     | '/gala-mandi'
     | '/help'
+    | '/llms-full.txt'
+    | '/llms.txt'
     | '/login'
     | '/merchant-feed.xml'
     | '/offers'
+    | '/portal'
     | '/price-list'
     | '/privacy-policy'
     | '/profile'
@@ -570,6 +682,7 @@ export interface FileRouteTypes {
     | '/admin/coupons'
     | '/admin/customers'
     | '/admin/google-analytics'
+    | '/admin/guides'
     | '/admin/homepage'
     | '/admin/messages'
     | '/admin/orders'
@@ -582,15 +695,21 @@ export interface FileRouteTypes {
     | '/category/$categoryId'
     | '/delivery/$city'
     | '/guides/$slug'
+    | '/portal/channels'
+    | '/portal/reports'
+    | '/portal/tasks'
+    | '/portal/team'
     | '/product/$productId'
     | '/admin/'
     | '/guides/'
+    | '/portal/'
     | '/admin/products/$productId'
     | '/admin/products/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
   BrandsRoute: typeof BrandsRoute
   BulkOrdersRoute: typeof BulkOrdersRoute
@@ -602,9 +721,12 @@ export interface RootRouteChildren {
   DeliveryInfoRoute: typeof DeliveryInfoRoute
   GalaMandiRoute: typeof GalaMandiRoute
   HelpRoute: typeof HelpRoute
+  LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   LoginRoute: typeof LoginRoute
   MerchantFeedDotxmlRoute: typeof MerchantFeedDotxmlRoute
   OffersRoute: typeof OffersRoute
+  PortalRoute: typeof PortalRouteWithChildren
   PriceListRoute: typeof PriceListRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ProfileRoute: typeof ProfileRoute
@@ -629,6 +751,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -708,6 +837,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/llms-full.txt': {
+      id: '/llms-full.txt'
+      path: '/llms-full.txt'
+      fullPath: '/llms-full.txt'
+      preLoaderRoute: typeof LlmsFullDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -727,6 +870,13 @@ declare module '@tanstack/react-router' {
       path: '/offers'
       fullPath: '/offers'
       preLoaderRoute: typeof OffersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal': {
+      id: '/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof PortalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/price-list': {
@@ -841,6 +991,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminGoogleAnalyticsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/guides': {
+      id: '/admin/guides'
+      path: '/guides'
+      fullPath: '/admin/guides'
+      preLoaderRoute: typeof AdminGuidesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/homepage': {
       id: '/admin/homepage'
       path: '/homepage'
@@ -932,6 +1089,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portal/': {
+      id: '/portal/'
+      path: '/'
+      fullPath: '/portal/'
+      preLoaderRoute: typeof PortalIndexRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/portal/channels': {
+      id: '/portal/channels'
+      path: '/channels'
+      fullPath: '/portal/channels'
+      preLoaderRoute: typeof PortalChannelsRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/portal/reports': {
+      id: '/portal/reports'
+      path: '/reports'
+      fullPath: '/portal/reports'
+      preLoaderRoute: typeof PortalReportsRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/portal/tasks': {
+      id: '/portal/tasks'
+      path: '/tasks'
+      fullPath: '/portal/tasks'
+      preLoaderRoute: typeof PortalTasksRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/portal/team': {
+      id: '/portal/team'
+      path: '/team'
+      fullPath: '/portal/team'
+      preLoaderRoute: typeof PortalTeamRouteImport
+      parentRoute: typeof PortalRoute
+    }
     '/product/$productId': {
       id: '/product/$productId'
       path: '/product/$productId'
@@ -962,6 +1154,7 @@ interface AdminRouteChildren {
   AdminCouponsRoute: typeof AdminCouponsRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
   AdminGoogleAnalyticsRoute: typeof AdminGoogleAnalyticsRoute
+  AdminGuidesRoute: typeof AdminGuidesRoute
   AdminHomepageRoute: typeof AdminHomepageRoute
   AdminMessagesRoute: typeof AdminMessagesRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
@@ -982,6 +1175,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCouponsRoute: AdminCouponsRoute,
   AdminCustomersRoute: AdminCustomersRoute,
   AdminGoogleAnalyticsRoute: AdminGoogleAnalyticsRoute,
+  AdminGuidesRoute: AdminGuidesRoute,
   AdminHomepageRoute: AdminHomepageRoute,
   AdminMessagesRoute: AdminMessagesRoute,
   AdminOrdersRoute: AdminOrdersRoute,
@@ -998,8 +1192,28 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface PortalRouteChildren {
+  PortalChannelsRoute: typeof PortalChannelsRoute
+  PortalReportsRoute: typeof PortalReportsRoute
+  PortalTasksRoute: typeof PortalTasksRoute
+  PortalTeamRoute: typeof PortalTeamRoute
+  PortalIndexRoute: typeof PortalIndexRoute
+}
+
+const PortalRouteChildren: PortalRouteChildren = {
+  PortalChannelsRoute: PortalChannelsRoute,
+  PortalReportsRoute: PortalReportsRoute,
+  PortalTasksRoute: PortalTasksRoute,
+  PortalTeamRoute: PortalTeamRoute,
+  PortalIndexRoute: PortalIndexRoute,
+}
+
+const PortalRouteWithChildren =
+  PortalRoute._addFileChildren(PortalRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
   BrandsRoute: BrandsRoute,
   BulkOrdersRoute: BulkOrdersRoute,
@@ -1011,9 +1225,12 @@ const rootRouteChildren: RootRouteChildren = {
   DeliveryInfoRoute: DeliveryInfoRoute,
   GalaMandiRoute: GalaMandiRoute,
   HelpRoute: HelpRoute,
+  LlmsFullDottxtRoute: LlmsFullDottxtRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   LoginRoute: LoginRoute,
   MerchantFeedDotxmlRoute: MerchantFeedDotxmlRoute,
   OffersRoute: OffersRoute,
+  PortalRoute: PortalRouteWithChildren,
   PriceListRoute: PriceListRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ProfileRoute: ProfileRoute,

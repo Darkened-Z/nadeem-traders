@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, useMemo } from "react";
 import { Search, X } from "lucide-react";
 import { track } from "../lib/analytics";
-import { itemListJsonLd, pageMeta } from "../lib/structured-data";
+import { itemListJsonLd, breadcrumbJsonLd, pageMeta } from "../lib/structured-data";
+import { matchesProductSearch, productPath } from "../lib/catalog";
 import { JsonLd } from "../components/json-ld";
 import {
   StoreLayout,
@@ -10,14 +11,25 @@ import {
   CategorySection,
   useStoreData,
   getCategoryMeta,
+  cleanProductTitle,
 } from "../components/store-layout";
 
 export const Route = createFileRoute("/shop")({
-  head: () => ({
-    meta: pageMeta(
-      "Shop Dry Fruits, Spices & Seeds Online | Nadeem Traders",
-      "Shop almonds, pistachios, kalonji, chia seeds, cloves, cardamom, red chilli and more at grain-market prices. Daily rates, cash on delivery across Pakistan.",
-    ),
+  validateSearch: (search: Record<string, unknown>): { q?: string; category?: string; brand?: string } => ({
+    q: typeof search.q === "string" && search.q.trim() ? search.q.trim() : undefined,
+    category: typeof search.category === "string" && search.category.trim() ? search.category.trim() : undefined,
+    brand: typeof search.brand === "string" && search.brand.trim() ? search.brand.trim() : undefined,
+  }),
+  loaderDeps: ({ search }) => ({ q: search.q }),
+  loader: ({ deps }) => ({ hasQuery: Boolean(deps.q) }),
+  head: ({ loaderData }) => ({
+    meta: [
+      ...pageMeta(
+        "Shop Dry Fruits, Spices & Seeds Online (Prices in PK) | Nadeem Traders",
+        "Shop almonds, pistachios, kalonji, chia seeds, cloves, cardamom, red chilli and more at Faisalabad grain-market prices. Cash on delivery across Pakistan.",
+      ),
+      ...(loaderData?.hasQuery ? [{ name: "robots", content: "noindex, follow" }] : []),
+    ],
   }),
   component: ShopPage,
 });
@@ -40,12 +52,9 @@ function ShopPage() {
   }, []);
 
   const sortedProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
     const list = products.filter(
       (p) =>
-        (!q ||
-          p.name.toLowerCase().includes(q) ||
-          (p.category_name && p.category_name.toLowerCase().includes(q))) &&
+        matchesProductSearch(p, searchQuery) &&
         (selectedCategory === null || p.category_id === selectedCategory) &&
         (selectedBrand === null || p.brand === selectedBrand),
     );
@@ -55,12 +64,13 @@ function ShopPage() {
   }, [products, searchQuery, selectedCategory, selectedBrand, sortOption]);
 
   // Logged once typing settles; zero-result searches show demand for products not in the catalogue.
+  const resultsCount = sortedProducts.length;
   useEffect(() => {
     const q = searchQuery.trim();
     if (q.length < 2) return;
-    const timer = setTimeout(() => track("searched", { query: q.toLowerCase(), results: sortedProducts.length }), 1200);
+    const timer = setTimeout(() => track("searched", { query: q.toLowerCase(), results: resultsCount }), 1200);
     return () => clearTimeout(timer);
-  }, [searchQuery]);
+  }, [searchQuery, resultsCount]);
 
   const isBrowsing = !searchQuery.trim() && selectedCategory === null && selectedBrand === null;
 
@@ -164,6 +174,8 @@ function ShopPage() {
           const items = sortedProducts.filter((p) => p.category_id === c.id);
           return items.length > 0 ? <CategorySection key={c.id} category={c} items={items} /> : null;
         })}
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Shop", path: "/shop" }])} />
+      <JsonLd data={itemListJsonLd(products.slice(0, 30).map((p) => ({ name: cleanProductTitle(p.name) || p.name, path: productPath(p) })))} />
     </StoreLayout>
   );
 }

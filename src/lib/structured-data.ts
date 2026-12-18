@@ -3,12 +3,25 @@ import { productPath } from "./catalog";
 
 export const SITE_URL = "https://nadeemtraders.com";
 
-export function pageMeta(title: string, description: string) {
+export type HeadMetaEntry = {
+  title?: string;
+  name?: string;
+  property?: string;
+  content?: string;
+  "script:ld+json"?: Record<string, unknown>;
+};
+
+export function pageMeta(
+  title: string,
+  description: string,
+  schemas: Array<Record<string, unknown>> = [],
+): HeadMetaEntry[] {
   return [
     { title },
     { name: "description", content: description },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
+    ...schemas.map((s) => ({ "script:ld+json": s })),
   ];
 }
 
@@ -22,15 +35,42 @@ export function toAbsoluteUrl(pathOrUrl?: string | null): string | undefined {
 
 const BRAND_ALTERNATE_NAMES = ["Nadeem Trader", "ندیم ٹریڈرز", "nadeemtraders.com"];
 
-export function organizationJsonLd() {
+export function organizationJsonLd(
+  settings?: { store_phone?: string; store_email?: string; whatsapp_number?: string } | null,
+) {
+  const phone = settings?.store_phone?.replace(/[^\d+]/g, "") ?? "";
+  const realPhone = phone.length >= 11 && !/0000000$/.test(phone);
+  const email =
+    settings?.store_email && !/nadeemtraders\.pk$/.test(settings.store_email) ? settings.store_email : undefined;
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: "Nadeem Traders",
     alternateName: BRAND_ALTERNATE_NAMES,
+    description:
+      "Wholesale-grade dry fruits, whole spices, ground masalay, and edible seeds sourced through Faisalabad's Grain Market (Gala Mandi), delivered with Cash on Delivery across Pakistan.",
     url: SITE_URL,
     logo: `${SITE_URL}/LOGO.png`,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Grain Market (Gala Mandi)",
+      addressLocality: "Faisalabad",
+      addressRegion: "Punjab",
+      addressCountry: "PK",
+    },
+    ...(realPhone || email
+      ? {
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "customer service",
+            areaServed: "PK",
+            availableLanguage: ["en", "ur"],
+            ...(realPhone ? { telephone: phone } : {}),
+            ...(email ? { email } : {}),
+          },
+        }
+      : {}),
     hasMerchantReturnPolicy: RETURN_POLICY,
   };
 }
@@ -39,9 +79,11 @@ export function websiteJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
     name: "Nadeem Traders",
     alternateName: BRAND_ALTERNATE_NAMES,
     url: SITE_URL,
+    publisher: { "@id": `${SITE_URL}/#organization` },
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -100,6 +142,7 @@ export function storeJsonLd(settings: { store_phone?: string; store_email?: stri
     "@context": "https://schema.org",
     "@type": "Store",
     "@id": `${SITE_URL}/#store`,
+    parentOrganization: { "@id": `${SITE_URL}/#organization` },
     name: "Nadeem Traders",
     url: SITE_URL,
     logo: `${SITE_URL}/LOGO.png`,
@@ -111,7 +154,7 @@ export function storeJsonLd(settings: { store_phone?: string; store_email?: stri
     areaServed: { "@type": "Country", name: "Pakistan" },
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Grain Market",
+      streetAddress: "Grain Market (Gala Mandi)",
       addressLocality: "Faisalabad",
       addressRegion: "Punjab",
       addressCountry: "PK",
@@ -135,6 +178,16 @@ export function itemListJsonLd(items: Array<{ name: string; path: string }>) {
   };
 }
 
+function quantitativeWeight(weight?: string | null) {
+  const m = weight?.match(/(\d+(?:\.\d+)?)\s*(kg|kilo|g|gm|gms|gram|grams)\b/i);
+  if (!m) return undefined;
+  return {
+    "@type": "QuantitativeValue",
+    value: Number(m[1]),
+    unitCode: /^k/i.test(m[2]) ? "KGM" : "GRM",
+  };
+}
+
 export function productJsonLd(
   product: ProductSeoData,
   displayName: string,
@@ -153,25 +206,31 @@ export function productJsonLd(
   const imageField =
     uniqueImages.length > 1 ? uniqueImages : uniqueImages[0] ?? `${SITE_URL}/LOGO.png`;
 
-  const schema: {
-    "@context": string;
-    "@type": string;
-    name: string;
-    image: string | string[];
-    description: string;
-    sku: string;
-    url: string;
-    brand: { "@type": string; name: string };
-    offers?: Record<string, unknown>;
-    aggregateRating?: Record<string, unknown>;
-  } = {
+  const additionalProperty = [
+    ...(product.name_ur
+      ? [{ "@type": "PropertyValue", name: "Urdu Name", value: product.name_ur }]
+      : []),
+    ...(product.origin
+      ? [{ "@type": "PropertyValue", name: "Origin", value: product.origin }]
+      : []),
+  ];
+  const baseWeight = quantitativeWeight(product.weight);
+  const sellerRef = { "@id": `${SITE_URL}/#organization` };
+
+  const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": `${productUrl}#product`,
     name: displayName,
+    ...(product.name_ur ? { alternateName: product.name_ur } : {}),
     image: imageField,
     description,
     sku: String(product.id),
     url: productUrl,
+    ...(product.category_name ? { category: product.category_name } : {}),
+    ...(product.origin ? { countryOfOrigin: { "@type": "Country", name: product.origin } } : {}),
+    ...(baseWeight ? { weight: baseWeight } : {}),
+    ...(additionalProperty.length > 0 ? { additionalProperty } : {}),
     brand: {
       "@type": "Brand",
       name: "Nadeem Traders",
@@ -192,11 +251,12 @@ export function productJsonLd(
         priceCurrency: "PKR",
         offers: priced.map((o) => ({
           "@type": "Offer",
-          name: o.name,
+          name: o.weight ? `${o.name} (${o.weight})` : o.name,
           price: o.price,
           priceCurrency: "PKR",
           availability,
           url: productUrl,
+          seller: sellerRef,
           shippingDetails: shippingDetails(o.price, commerce),
           hasMerchantReturnPolicy: RETURN_POLICY,
         })),
@@ -209,6 +269,7 @@ export function productJsonLd(
       priceCurrency: "PKR",
       availability,
       url: productUrl,
+      seller: sellerRef,
       shippingDetails: shippingDetails(product.price, commerce),
       hasMerchantReturnPolicy: RETURN_POLICY,
     };
@@ -223,6 +284,23 @@ export function productJsonLd(
       bestRating: 5,
       worstRating: 1,
     };
+  }
+
+  const writtenReviews = (product.reviews ?? [])
+    .filter((r) => Boolean(r.comment && r.comment.trim()))
+    .slice(0, 5);
+  if (writtenReviews.length > 0) {
+    schema.review = writtenReviews.map((r) => ({
+      "@type": "Review",
+      author: { "@type": "Person", name: r.user_name || "Verified Customer" },
+      reviewRating: {
+        "@type": "Rating",
+        ratingValue: r.rating,
+        bestRating: 5,
+        worstRating: 1,
+      },
+      reviewBody: r.comment,
+    }));
   }
 
   return schema;
@@ -249,14 +327,40 @@ export function articleJsonLd(a: { title: string; description: string; path: str
   return {
     "@context": "https://schema.org",
     "@type": "Article",
+    "@id": `${SITE_URL}${a.path}#article`,
     headline: a.title,
     description: a.description,
     image: toAbsoluteUrl(a.image),
     datePublished: a.published,
     dateModified: a.updated,
+    inLanguage: ["en", "ur"],
     mainEntityOfPage: `${SITE_URL}${a.path}`,
-    author: { "@type": "Organization", name: "Nadeem Traders", url: SITE_URL },
-    publisher: { "@type": "Organization", name: "Nadeem Traders", logo: { "@type": "ImageObject", url: `${SITE_URL}/LOGO.png` } },
+    speakable: {
+      "@type": "SpeakableSpecification",
+      cssSelector: ["h1", "[data-speakable='true']"],
+    },
+    author: { "@id": `${SITE_URL}/#organization`, "@type": "Organization", name: "Nadeem Traders", url: SITE_URL },
+    publisher: {
+      "@id": `${SITE_URL}/#organization`,
+      "@type": "Organization",
+      name: "Nadeem Traders",
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/LOGO.png` },
+    },
+  };
+}
+
+export function priceListDatasetJsonLd(dateModified: string, itemCount: number) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    "@id": `${SITE_URL}/price-list#dataset`,
+    name: "Daily Dry Fruits, Seeds & Spices Price List in Pakistan (PKR)",
+    description: `Current retail pack and per-kg rates (${dateModified} PKT) sourced from Grain Market (Gala Mandi), Faisalabad across ${itemCount} active products.`,
+    url: `${SITE_URL}/price-list`,
+    dateModified,
+    inLanguage: ["en", "ur"],
+    spatialCoverage: { "@type": "Country", name: "Pakistan" },
+    creator: { "@id": `${SITE_URL}/#organization`, "@type": "Organization", name: "Nadeem Traders", url: SITE_URL },
   };
 }
 

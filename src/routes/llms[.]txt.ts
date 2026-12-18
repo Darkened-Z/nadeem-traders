@@ -1,0 +1,53 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { loadManagedGuides } from "../lib/guides-server";
+import { SITE_URL } from "../lib/structured-data";
+
+export const Route = createFileRoute("/llms.txt")({
+  server: {
+    handlers: {
+      GET: async () => {
+        const guides = await loadManagedGuides({ includeDrafts: false });
+        const guideLines = guides.map(
+          (g) => `- [${g.title} (${g.urduTitle})](${SITE_URL}/guides/${g.slug}): ${g.description}`,
+        );
+
+        const body = [
+          "# Nadeem Traders",
+          "",
+          "> Dry fruits, whole spices, ground masalay, edible seeds, and pantry staples from Faisalabad's Grain Market (Gala Mandi), Pakistan. Daily wholesale-linked retail prices in PKR with Cash on Delivery (COD) nationwide.",
+          "",
+          "## Key Store Facts",
+          `- Storefront: ${SITE_URL}`,
+          "- Origin & Location: Grain Market (Gala Mandi), Faisalabad, Punjab, Pakistan",
+          "- Payment Methods: Cash on Delivery (PKR) across Pakistan — no advance payment required for retail orders",
+          "- Delivery Coverage: Same-day/local courier in Faisalabad via InDrive & Yango; nationwide tracked parcels via PostEx Courier (typically 1–4 business days)",
+          "- Orders & Support: Guest 30-second checkout or direct WhatsApp ordering",
+          "",
+          "## Core Store Pages",
+          `- [Shop All Products](${SITE_URL}/shop): Browse dry fruits, seeds, spices, and special items with live PKR rates`,
+          `- [Daily Price List (Per kg & Pack Rates)](${SITE_URL}/price-list): Current market rates per kg and pack size updated from Faisalabad's grain market`,
+          `- [About Nadeem Traders](${SITE_URL}/about): Sourcing standards, grain-market heritage, and quality grading`,
+          `- [Delivery Info & City Rates](${SITE_URL}/delivery-info): PostEx COD coverage, shipping fees, free-delivery threshold, and city timelines`,
+          `- [Institutional & Bulk Orders](${SITE_URL}/bulk-orders): 25kg/50kg mandi sacks and truck bilty dispatch for restaurants, bakeries, and caterers`,
+          `- [Help Center & FAQs](${SITE_URL}/help): Ordering, delivery, purity, and payment answers`,
+          "",
+          "## Bilingual Buying Guides (English, Roman Urdu & Urdu)",
+          ...guideLines,
+          "",
+          "## Full Machine-Readable Catalog & Data Feeds",
+          `- [Complete Markdown Catalog & Guide Answers](${SITE_URL}/llms-full.txt): Live prices, pack weights, stock status, origins, and guide summaries`,
+          `- [XML Sitemap](${SITE_URL}/sitemap.xml): Canonical list of products, categories, city delivery pages, and guides`,
+          `- [Google Merchant Feed](${SITE_URL}/merchant-feed.xml): Structured PKR product catalog feed`,
+          "",
+        ].join("\n");
+
+        return new Response(body, {
+          headers: {
+            "Content-Type": "text/markdown; charset=utf-8",
+            "Cache-Control": "public, max-age=3600",
+          },
+        });
+      },
+    },
+  },
+});

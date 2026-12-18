@@ -1,18 +1,19 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ChevronLeft, MessageSquare } from "lucide-react";
-import { getGuide, relatedGuides } from "../lib/guides";
+import { getPublicGuideBySlug } from "../lib/actions";
 import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, toAbsoluteUrl } from "../lib/structured-data";
 import { StoreLayout, ModernProductCard, useStoreData, orderLink, pricePerKg } from "../components/store-layout";
 import { cleanProductTitle, optionView, productOptions, productPath } from "../lib/catalog";
 
 export const Route = createFileRoute("/guides/$slug")({
-  loader: ({ params }) => {
-    const guide = getGuide(params.slug);
-    if (!guide) throw notFound();
-    return guide;
+  loader: async ({ params }) => {
+    const data = await getPublicGuideBySlug({ data: { slug: params.slug } });
+    if (!data) throw notFound();
+    return data;
   },
-  head: ({ loaderData: g }) =>
-    g
+  head: ({ loaderData }) => {
+    const g = loaderData?.guide;
+    return g
       ? {
           meta: [
             { title: g.metaTitle.length > 44 ? g.metaTitle : `${g.metaTitle} | Nadeem Traders` },
@@ -43,17 +44,17 @@ export const Route = createFileRoute("/guides/$slug")({
             },
           ],
         }
-      : {},
+      : {};
+  },
   component: GuidePage,
 });
 
 function GuidePage() {
-  const guide = Route.useLoaderData();
+  const { guide, related: others } = Route.useLoaderData();
   const { categories, products, currentUser, storeSettings } = useStoreData();
   const featured = guide.productIds
     .map((id) => products.find((p) => p.id === id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
-  const others = relatedGuides(guide.slug);
   const updated = new Date(`${guide.updated}T12:00:00`).toLocaleDateString("en-PK", {
     day: "numeric",
     month: "long",
@@ -63,7 +64,7 @@ function GuidePage() {
   return (
     <StoreLayout categories={categories} products={products} currentUser={currentUser}>
       <article className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <Link to={"/guides" as any} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <Link to="/guides" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ChevronLeft className="h-4 w-4" /> All guides
         </Link>
         <p lang="ur" className="font-urdu mt-4 text-2xl text-primary">
@@ -80,9 +81,20 @@ function GuidePage() {
         </div>
 
         <div className="mt-8 space-y-4 text-base leading-relaxed text-foreground/90">
-          {guide.intro.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
+          {guide.intro.map((p, idx) =>
+            idx === 0 && p.startsWith("Quick answer:") ? (
+              <div
+                key={p}
+                data-speakable="true"
+                className="rounded-sm border-l-4 border-primary bg-muted/60 px-4 py-3 text-base leading-relaxed text-foreground"
+              >
+                <strong className="font-semibold text-primary">Quick answer:</strong>
+                {p.slice("Quick answer:".length)}
+              </div>
+            ) : (
+              <p key={p}>{p}</p>
+            ),
+          )}
         </div>
 
         {guide.sections.map((s) => (
@@ -99,6 +111,36 @@ function GuidePage() {
                   <li key={b}>{b}</li>
                 ))}
               </ul>
+            )}
+            {s.table && (
+              <div className="mt-4 overflow-x-auto rounded-sm border border-border">
+                <table className="w-full text-left text-sm">
+                  {s.table.caption && <caption className="sr-only">{s.table.caption}</caption>}
+                  <thead className="border-b border-border bg-muted/60 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <tr>
+                      {s.table.headers.map((h) => (
+                        <th key={h} className="px-3.5 py-2.5">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border bg-card">
+                    {s.table.rows.map((row, rIdx) => (
+                      <tr key={rIdx}>
+                        {row.map((cell, cIdx) => (
+                          <td
+                            key={cIdx}
+                            className={`px-3.5 py-2.5 align-top leading-relaxed ${cIdx === 0 ? "font-semibold text-foreground" : "text-foreground/90"}`}
+                          >
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </section>
         ))}
@@ -139,13 +181,13 @@ function GuidePage() {
           <ul className="mt-3 space-y-2">
             {others.map((g) => (
               <li key={g.slug}>
-                <Link to={`/guides/${g.slug}` as any} className="text-sm font-medium text-primary underline-offset-2 hover:underline">
+                <Link to="/guides/$slug" params={{ slug: g.slug }} className="text-sm font-medium text-primary underline-offset-2 hover:underline">
                   {g.title}
                 </Link>
               </li>
             ))}
             <li>
-              <Link to={"/price-list" as any} className="text-sm font-medium text-primary underline-offset-2 hover:underline">
+              <Link to="/price-list" className="text-sm font-medium text-primary underline-offset-2 hover:underline">
                 Dry fruits, seeds and spices price list in Pakistan (updated daily)
               </Link>
             </li>

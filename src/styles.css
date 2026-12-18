@@ -415,3 +415,105 @@
     opacity: 0;
   }
 }
+
+/* GoHighLevel-inspired Team Workspace Portal Theme & Animations */
+.ghl-portal {
+  --ghl-sidebar: #111827;
+  --ghl-sidebar-hover: #1e293b;
+  --ghl-sidebar-border: rgba(255, 255, 255, 0.08);
+  --ghl-blue: #155eef;
+  --ghl-blue-hover: #004eeb;
+  --ghl-blue-soft: #eff4ff;
+  --ghl-canvas: #f4f7fb;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@keyframes ghl-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ghl-drawer-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ghl-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes ghl-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(21, 94, 239, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(21, 94, 239, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(21, 94, 239, 0);
+  }
+}
+
+.ghl-animate-in {
+  animation: ghl-fade-up 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ghl-drawer-in {
+  animation: ghl-drawer-right 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ghl-pop-in {
+  animation: ghl-pop 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ghl-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+}
+
+.ghl-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.ghl-live-dot {
+  animation: ghl-pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.ghl-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.ghl-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ghl-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+}
+.ghl-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.6);
+}

@@ -34,6 +34,18 @@ const SOURCE_LABELS: Record<string, string> = {
   "m.facebook.com": "Facebook",
   "www.google.com": "Google",
   "www.google.com.pk": "Google",
+  "chatgpt.com": "ChatGPT Search",
+  "chat.openai.com": "ChatGPT",
+  chatgpt: "ChatGPT",
+  "perplexity.ai": "Perplexity",
+  "www.perplexity.ai": "Perplexity",
+  perplexity: "Perplexity",
+  "claude.ai": "Claude",
+  claude: "Claude",
+  "gemini.google.com": "Google Gemini",
+  gemini: "Google Gemini",
+  "copilot.microsoft.com": "Microsoft Copilot",
+  copilot: "Microsoft Copilot",
 };
 
 const pct = (n: number, of: number) => (of > 0 ? Math.round((n / of) * 100) : 0);
@@ -60,7 +72,30 @@ function BarList({ rows, empty }: { rows: { name: string; count: number }[]; emp
 
 function VisitorsPage() {
   const [days, setDays] = useState(7);
-  const { data, isLoading, error, refetch } = useAdminQuery(["visitors", days], () => adminGetVisitorAnalytics({ data: { days } }));
+  const [pakistanOnly, setPakistanOnly] = useState(true);
+  const { data, isLoading, error, refetch } = useAdminQuery(["visitors", days, pakistanOnly], () =>
+    adminGetVisitorAnalytics({ data: { days, pakistanOnly } }),
+  );
+
+  const geoPicker = (
+    <div className="flex rounded-lg bg-[#F1F1F1] p-0.5">
+      {[
+        { pk: true, label: "Pakistan only" },
+        { pk: false, label: "All traffic" },
+      ].map((opt) => (
+        <button
+          key={opt.label}
+          type="button"
+          onClick={() => setPakistanOnly(opt.pk)}
+          className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+            pakistanOnly === opt.pk ? "bg-white text-[#1A1A1A] shadow-sm" : "text-[#616161] hover:text-[#1A1A1A]"
+          }`}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  );
 
   const rangePicker = (
     <div className="flex rounded-lg bg-[#F1F1F1] p-0.5">
@@ -84,6 +119,7 @@ function VisitorsPage() {
       title="Visitors & Funnel"
       actions={
         <div className="flex flex-wrap items-center gap-2">
+          {geoPicker}
           {rangePicker}
           <a
             href="https://us.posthog.com/replay/home"
@@ -133,7 +169,7 @@ function VisitorsPage() {
     );
   }
 
-  const { totals, funnel, abandoned, sources, devices, whatsapp, searches, products, daily } = data;
+  const { totals, funnel, abandoned, sources, aiSources, devices, whatsapp, searches, products, daily } = data;
   const top = funnel[0].count;
   const ordered = funnel[funnel.length - 1].count;
   const byDay = new Map(daily.map((d) => [d.day, d]));
@@ -216,6 +252,12 @@ function VisitorsPage() {
         </Card>
         <Card title="Where visitors come from">
           <BarList rows={sources.map((r) => ({ ...r, name: SOURCE_LABELS[r.name] ?? r.name }))} empty="No visits yet." />
+        </Card>
+        <Card title="AI search referrals (GEO)">
+          <BarList
+            rows={aiSources.map((r) => ({ ...r, name: SOURCE_LABELS[r.name] ?? r.name }))}
+            empty="No ChatGPT, Perplexity, Claude, or Gemini referrals in this period yet."
+          />
         </Card>
         <Card title="Devices">
           <BarList rows={devices} empty="No visits yet." />

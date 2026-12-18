@@ -28,9 +28,9 @@ import {
   subscribeCheckoutModal,
   openCartDrawer,
 } from "../lib/cart-store";
-import { CATALOG_CATEGORIES, CATALOG_PRODUCTS, productOptions, optionView, cleanProductTitle, productImageAlt, productPath, categoryPath } from "../lib/catalog";
+import { CATALOG_CATEGORIES, CATALOG_PRODUCTS, productOptions, optionView, cleanProductTitle, matchesProductSearch, pricePerKg, productImageAlt, productPath, categoryPath } from "../lib/catalog";
 import { track, identifyCustomer } from "../lib/analytics";
-export { cleanProductTitle };
+export { cleanProductTitle, pricePerKg };
 
 export const WHATSAPP_NUMBER = DEFAULT_STORE_SETTINGS.whatsapp_number;
 
@@ -366,14 +366,6 @@ export function orderLink(
   )}`;
 }
 
-export function pricePerKg(price: number, weight?: string | null) {
-  const m = weight?.match(/(\d+(?:\.\d+)?)\s*(kg|kilo|g|gm|gms|gram|grams)\b/i);
-  if (!m) return null;
-  const grams = Number(m[1]) * (/^k/i.test(m[2]) ? 1000 : 1);
-  if (!grams || grams === 1000) return null;
-  return Math.round((price * 1000) / grams);
-}
-
 export function CategoryTile({ category }: { category: any }) {
   const meta = getCategoryMeta(category.name);
   const [imgError, setImgError] = useState(false);
@@ -683,16 +675,7 @@ export function StoreLayout({
   }, []);
 
   const searchResults = searchQuery.trim()
-    ? products
-        .filter((item) => {
-          const q = searchQuery.toLowerCase();
-          return (
-            item.name.toLowerCase().includes(q) ||
-            (item.name_ur && item.name_ur.includes(searchQuery.trim())) ||
-            (item.category_name && item.category_name.toLowerCase().includes(q))
-          );
-        })
-        .slice(0, 6)
+    ? products.filter((item) => matchesProductSearch(item, searchQuery)).slice(0, 6)
     : [];
 
   const [checkoutForm, setCheckoutForm] = useState({
@@ -1090,10 +1073,11 @@ export function StoreLayout({
             <div>
               <h4 className="text-sm font-semibold text-white">Help</h4>
               <ul className="mt-3 space-y-2 text-sm text-[#A39E93]">
+                <li><Link to="/about" className="hover:text-white">About Us</Link></li>
                 <li><Link to="/contact" className="hover:text-white">Contact</Link></li>
                 <li><Link to="/delivery-info" className="hover:text-white">Delivery Info</Link></li>
-                <li><Link to={"/price-list" as any} className="hover:text-white">Price List</Link></li>
-                <li><Link to={"/guides" as any} className="hover:text-white">Guides</Link></li>
+                <li><Link to="/price-list" className="hover:text-white">Price List</Link></li>
+                <li><Link to="/guides" className="hover:text-white">Guides</Link></li>
                 <li><Link to="/help" className="hover:text-white">FAQ</Link></li>
                 <li><Link to="/refund-policy" className="hover:text-white">Refunds</Link></li>
               </ul>

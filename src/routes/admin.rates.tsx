@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Fragment, useState, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Coins, Loader2, Save, Search, RefreshCw, MessageSquare } from "lucide-react";
+import { Coins, Copy, ExternalLink, Loader2, MessageSquare, Percent, RefreshCw, Save, Search, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { adminListProducts, adminBatchUpdateRates } from "../lib/admin";
+import { cleanProductTitle } from "../lib/catalog";
 import { useAdminQuery } from "../components/admin-shell";
-import { Badge, Button, EmptyState, PageHeader, Thumb, errorMessage, inputClass } from "../components/admin-ui";
+import { Badge, Button, EmptyState, Modal, PageHeader, Thumb, errorMessage, inputClass } from "../components/admin-ui";
 
 export const Route = createFileRoute("/admin/rates")({
   component: RatesPage,
@@ -24,6 +25,12 @@ function RatesPage() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [saving, setSaving] = useState(false);
+
+  // Bulk adjustment controls
+  const [bulkMode, setBulkMode] = useState<"pct" | "rs">("pct");
+  const [bulkValue, setBulkValue] = useState("");
+  const [roundTen, setRoundTen] = useState(true);
+  const [showWaModal, setShowWaModal] = useState(false);
 
   const original = useMemo(() => {
     const map: Record<string, number | null> = {};
@@ -75,6 +82,84 @@ function RatesPage() {
 
   const toggleRatePoochein = (key: string) => {
     setRates((prev) => ({ ...prev, [key]: rateOf(key) === null ? 0 : null }));
+  };
+
+  const applyBulkAdjust = () => {
+    const delta = Number(bulkValue);
+    if (!bulkValue.trim() || Number.isNaN(delta) || delta === 0) {
+      return toast.error("Enter a non-zero number (e.g. 5 or -5)");
+    }
+    const next: Record<string, number | null> = { ...rates };
+    let affected = 0;
+    const adjust = (key: string) => {
+      const cur = next[key] !== undefined ? next[key] : original[key];
+      if (cur == null || cur <= 0) return;
+      const raw = bulkMode === "pct" ? cur * (1 + delta / 100) : cur + delta;
+      const rounded = roundTen ? Math.round(raw / 10) * 10 : Math.round(raw);
+      next[key] = Math.max(0, rounded);
+      affected++;
+    };
+    for (const p of filtered) {
+      const options = (p.variants ?? []) as Option[];
+      if (options.length === 0) adjust(productKey(p.id));
+      else options.forEach((o) => adjust(optionKey(o.id)));
+    }
+    setRates(next);
+    toast.success(`Adjusted ${affected} priced item(s). Review highlighted rows and click Save.`);
+  };
+
+  const whatsappText = useMemo(() => {
+    const today = new Date().toLocaleDateString("en-PK", {
+      timeZone: "Asia/Karachi",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+    const lines: string[] = [
+      `*Nadeem Traders — Today's Mandi Rates (${today})*`,
+      "Grain Market (Gala Mandi), Faisalabad · Cash on Delivery across Pakistan",
+      "",
+    ];
+    const getRate = (key: string) => (rates[key] !== undefined ? rates[key] : original[key]);
+    const groups = new Map<string, typeof filtered>();
+    for (const p of filtered) {
+      if (p.status === "draft") continue;
+      const cat = p.category_name || "Products";
+      const list = groups.get(cat) ?? [];
+      list.push(p);
+      groups.set(cat, list);
+    }
+    for (const [cat, list] of groups.entries()) {
+      lines.push(`*${cat}*`);
+      for (const p of list) {
+        const title = cleanProductTitle(p.name) || p.name;
+        const label = p.name_ur ? `${title} (${p.name_ur})` : title;
+        const options = (p.variants ?? []) as Option[];
+        if (options.length === 0) {
+          const pr = getRate(productKey(p.id));
+          const wt = p.weight ? ` [${p.weight}]` : "";
+          lines.push(`• ${label}${wt}: ${pr != null ? `Rs. ${pr.toLocaleString("en-PK")}` : "Rate Poochein"}`);
+        } else {
+          for (const o of options) {
+            const pr = getRate(optionKey(o.id));
+            const wt = o.weight || p.weight ? ` (${o.weight || p.weight})` : "";
+            lines.push(`• ${label} — ${o.name}${wt}: ${pr != null ? `Rs. ${pr.toLocaleString("en-PK")}` : "Rate Poochein"}`);
+          }
+        }
+      }
+      lines.push("");
+    }
+    lines.push("Live rates & online order: https://nadeemtraders.com/price-list");
+    return lines.join("\n");
+  }, [filtered, rates, original]);
+
+  const copyRateList = async () => {
+    try {
+      await navigator.clipboard.writeText(whatsappText);
+      toast.success("WhatsApp rate list copied to clipboard");
+    } catch {
+      toast.error("Could not copy automatically — select and copy from the box.");
+    }
   };
 
   const saveAll = async () => {
@@ -149,20 +234,23 @@ function RatesPage() {
       <PageHeader
         title="Daily Rates Sheet"
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button onClick={() => setShowWaModal(true)}>
+              <Share2 className="h-3.5 w-3.5" /> WhatsApp Rate List
+            </Button>
             {changedCount > 0 && (
               <Button variant="secondary" onClick={resetAll} disabled={saving}>
                 <RefreshCw className="h-3.5 w-3.5" /> Revert
               </Button>
             )}
             <Button variant="primary" onClick={saveAll} loading={saving}>
-              <Save className="h-4 w-4" /> Save Today's Rates {changedCount > 0 ? `(${changedCount} changed)` : ""}
+              <Save className="h-4 w-4" /> Save Today&apos;s Rates {changedCount > 0 ? `(${changedCount} changed)` : ""}
             </Button>
           </div>
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-3 shadow-[0_1px_0_0_rgba(26,26,26,0.07)] ring-1 ring-black/[0.06]">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-3 shadow-[0_1px_0_0_rgba(26,26,26,0.07)] ring-1 ring-black/[0.06]">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -199,6 +287,48 @@ function RatesPage() {
         </div>
       </div>
 
+      {/* Bulk category / visible adjustment bar */}
+      <div className="mb-4 flex flex-wrap items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 text-xs shadow-[0_1px_0_0_rgba(26,26,26,0.07)] ring-1 ring-black/[0.06]">
+        <span className="inline-flex items-center gap-1 font-semibold text-[#303030]">
+          <Percent className="h-3.5 w-3.5 text-[#D97706]" />
+          Bulk adjust ({selectedCategory === "all" ? "visible items" : selectedCategory}):
+        </span>
+        <div className="flex rounded-lg bg-[#F1F1F1] p-0.5">
+          <button
+            type="button"
+            onClick={() => setBulkMode("pct")}
+            className={`rounded-md px-2.5 py-1 text-xs font-semibold ${bulkMode === "pct" ? "bg-white text-[#1A1A1A] shadow-sm" : "text-[#616161]"}`}
+          >
+            %
+          </button>
+          <button
+            type="button"
+            onClick={() => setBulkMode("rs")}
+            className={`rounded-md px-2.5 py-1 text-xs font-semibold ${bulkMode === "rs" ? "bg-white text-[#1A1A1A] shadow-sm" : "text-[#616161]"}`}
+          >
+            Rs.
+          </button>
+        </div>
+        <input
+          type="number"
+          step={bulkMode === "pct" ? "1" : "10"}
+          value={bulkValue}
+          onChange={(e) => setBulkValue(e.target.value)}
+          placeholder={bulkMode === "pct" ? "e.g. 5 or -5" : "e.g. 50 or -50"}
+          className="w-32 rounded-lg border border-[#C9C9C9] px-2.5 py-1 text-xs outline-none focus:border-[#303030]"
+        />
+        <label className="inline-flex items-center gap-1.5 text-[#616161]">
+          <input
+            type="checkbox"
+            checked={roundTen}
+            onChange={(e) => setRoundTen(e.target.checked)}
+            className="h-3.5 w-3.5 accent-[#303030]"
+          />
+          Round to Rs. 10
+        </label>
+        <Button onClick={applyBulkAdjust}>Apply</Button>
+      </div>
+
       <div className="overflow-x-auto rounded-xl bg-white shadow-[0_1px_0_0_rgba(26,26,26,0.07)] ring-1 ring-black/[0.06]">
         {isLoading ? (
           <Loader2 className="mx-auto my-16 h-6 w-6 animate-spin text-[#616161]" />
@@ -212,7 +342,7 @@ function RatesPage() {
                 <th className="hidden py-2.5 pr-3 sm:table-cell">Urdu Name</th>
                 <th className="hidden py-2.5 pr-3 md:table-cell">Category</th>
                 <th className="py-2.5 pr-3">Pack / Weight</th>
-                <th className="py-2.5 pr-4 text-right">Today's Rate (PKR)</th>
+                <th className="py-2.5 pr-4 text-right">Today&apos;s Rate (PKR)</th>
                 <th className="py-2.5 pr-4 text-center">Quote Mode</th>
               </tr>
             </thead>
@@ -277,17 +407,54 @@ function RatesPage() {
         )}
       </div>
 
-      <div className="mt-4 rounded-xl bg-white p-4 text-xs text-[#616161] shadow-[0_1px_0_0_rgba(26,26,26,0.07)] ring-1 ring-black/[0.06] flex items-center justify-between">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4 text-xs text-[#616161] shadow-[0_1px_0_0_rgba(26,26,26,0.07)] ring-1 ring-black/[0.06]">
         <div className="flex items-center gap-2">
           <Coins className="h-4 w-4 text-[#D97706]" />
           <span>
-            <strong>Pro-tip:</strong> Clicking <em>Rate Poochein</em> on any commodity switches it to WhatsApp live market inquiry mode without displaying a fixed price.
+            <strong>Pro-tip:</strong> Saving updated rates automatically bumps each product&apos;s freshness timestamp in{" "}
+            <code>sitemap.xml</code>.
           </span>
         </div>
         <Button variant="primary" onClick={saveAll} loading={saving} disabled={changedCount === 0}>
           <Save className="h-3.5 w-3.5" /> Save Changes ({changedCount})
         </Button>
       </div>
+
+      {showWaModal && (
+        <Modal
+          title="WhatsApp Rate List Broadcast"
+          onClose={() => setShowWaModal(false)}
+          footer={
+            <>
+              <Button onClick={() => setShowWaModal(false)}>Close</Button>
+              <Button onClick={copyRateList}>
+                <Copy className="h-3.5 w-3.5" /> Copy Text
+              </Button>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#25D366] px-3.5 py-2 text-xs font-semibold text-[#0B3D1F] hover:opacity-90"
+              >
+                Open in WhatsApp <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </>
+          }
+        >
+          <div className="space-y-2.5">
+            <p className="text-xs text-[#616161]">
+              Includes {selectedCategory === "all" ? "all visible active products" : `active products in ${selectedCategory}`}.
+              {changedCount > 0 && " Remember to click Save Today's Rates so the storefront matches this list!"}
+            </p>
+            <textarea
+              readOnly
+              rows={14}
+              value={whatsappText}
+              className={`${inputClass} font-mono text-xs leading-relaxed`}
+            />
+          </div>
+        </Modal>
+      )}
     </>
   );
 }

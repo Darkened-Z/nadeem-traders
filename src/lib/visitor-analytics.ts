@@ -18,15 +18,19 @@ async function hogql(query: string): Promise<any[][]> {
 }
 
 export const adminGetVisitorAnalytics = createServerFn({ method: "GET" })
-  .validator((data: { days: number }) => ({
+  .validator((data: { days: number; pakistanOnly?: boolean }) => ({
     days: (RANGES as readonly number[]).includes(data.days) ? data.days : 7,
+    pakistanOnly: Boolean(data.pakistanOnly),
   }))
   .handler(async ({ data }) => {
     await assertAdmin("visitors");
     if (!process.env.POSTHOG_PERSONAL_API_KEY || !process.env.POSTHOG_PROJECT_ID) return { configured: false as const };
 
-    const since = `timestamp >= now() - INTERVAL ${data.days} DAY`;
-    const [funnel, abandoned, sources, devices, searches, whatsapp, products, daily] = await Promise.all([
+    const geoClause = data.pakistanOnly ? " AND properties.$geoip_country_code = 'PK'" : "";
+    const since = `timestamp >= now() - INTERVAL ${data.days} DAY${geoClause}`;
+    const aiDomains =
+      "('chatgpt.com','chat.openai.com','perplexity.ai','www.perplexity.ai','claude.ai','gemini.google.com','copilot.microsoft.com','you.com','phind.com')";
+    const [funnel, abandoned, sources, aiSources, devices, searches, whatsapp, products, daily] = await Promise.all([
       hogql(`
         SELECT
           uniqIf(distinct_id, event = '$pageview'),
@@ -46,6 +50,14 @@ export const adminGetVisitorAnalytics = createServerFn({ method: "GET" })
         SELECT if(notEmpty(coalesce(properties.utm_source, '')), properties.utm_source, properties.$referring_domain) AS source,
                uniq(distinct_id)
         FROM events WHERE event = '$pageview' AND ${since}
+        GROUP BY source ORDER BY uniq(distinct_id) DESC LIMIT 8`),
+      hogql(`
+        SELECT lower(if(notEmpty(coalesce(properties.utm_source, '')), properties.utm_source, properties.$referring_domain)) AS source,
+               uniq(distinct_id)
+        FROM events
+        WHERE event = '$pageview' AND ${since}
+          AND (lower(coalesce(properties.$referring_domain, '')) IN ${aiDomains}
+               OR lower(coalesce(properties.utm_source, '')) IN ('chatgpt','perplexity','claude','gemini','copilot'))
         GROUP BY source ORDER BY uniq(distinct_id) DESC LIMIT 8`),
       hogql(`
         SELECT properties.$device_type AS device, uniq(distinct_id)
@@ -85,10 +97,67 @@ export const adminGetVisitorAnalytics = createServerFn({ method: "GET" })
       ],
       abandoned: pairs(abandoned),
       sources: pairs(sources),
+      aiSources: pairs(aiSources),
       devices: pairs(devices),
       whatsapp: pairs(whatsapp),
       searches: searches.map(([q, count, results]) => ({ query: String(q), count: Number(count), results: Number(results) })),
       products: products.map(([name, views, adds]) => ({ name: String(name ?? "Unknown"), views: Number(views), adds: Number(adds) })),
       daily: daily.map(([day, v, o]) => ({ day: String(day), visitors: Number(v), orders: Number(o) })),
+    };
+  });
+
+export const adminGetCheckoutIssues = createServerFn({ method: "GET" })
+  .validator((data: { days?: number }) => ({
+    days: data?.days && (RANGES as readonly number[]).includes(data.days) ? data.days : 30,
+  }))
+  .handler(async ({ data }) => {
+    await assertAdmin(["analytics", "visitors"]);
+    if (!process.env.POSTHOG_PERSONAL_API_KEY || !process.env.POSTHOG_PROJECT_ID) {
+      return { configured: false as const };
+    }
+    const since = `timestamp >= now() - INTERVAL ${data.days} DAY`;
+    const [summary, abandonedFields, recent] = await Promise.all([
+      hogql(`
+        SELECT
+          countIf(event = 'checkout_abandoned'),
+          countIf(event = 'order_failed')
+        FROM events
+        WHERE event IN ('checkout_abandoned', 'order_failed') AND ${since}
+      `),
+      hogql(`
+        SELECT coalesce(nullIf(properties.last_field, ''), 'never typed') AS field, count()
+        FROM events
+        WHERE event = 'checkout_abandoned' AND ${since}
+        GROUP BY field ORDER BY count() DESC LIMIT 8
+      `),
+      hogql(`
+        SELECT
+          formatDateTime(toTimeZone(timestamp, 'Asia/Karachi'), '%Y-%m-%d %H:%i') AS ts,
+          event,
+          coalesce(nullIf(properties.reason, ''), nullIf(properties.error, ''), nullIf(properties.last_field, ''), '—') AS detail,
+          coalesce(nullIf(properties.$pathname, ''), '/') AS path,
+          coalesce(properties.$device_type, 'Unknown') AS device,
+          coalesce(toIntOrNull(toString(properties.total)), toIntOrNull(toString(properties.value)), 0) AS value
+        FROM events
+        WHERE event IN ('checkout_abandoned', 'order_failed') AND ${since}
+        ORDER BY timestamp DESC
+        LIMIT 25
+      `),
+    ]);
+    const [abandonedCount, failedCount] = (summary[0] ?? [0, 0]).map(Number);
+    return {
+      configured: true as const,
+      days: data.days,
+      abandonedCount,
+      failedCount,
+      abandonedFields: abandonedFields.map(([name, count]) => ({ name: String(name ?? "Unknown"), count: Number(count) })),
+      recent: recent.map(([ts, event, detail, path, device, value]) => ({
+        ts: String(ts ?? ""),
+        event: String(event ?? ""),
+        detail: String(detail ?? "—"),
+        path: String(path ?? "/"),
+        device: String(device ?? "Unknown"),
+        value: Number(value ?? 0),
+      })),
     };
   });

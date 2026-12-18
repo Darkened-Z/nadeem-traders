@@ -3,6 +3,8 @@ import { getCookie, setCookie, deleteCookie } from "@tanstack/react-start/server
 import crypto from "crypto";
 import { sql } from "./db";
 import { ensureCareTables, ensureOrderColumns } from "./care-tables";
+import { ensureSeoTables } from "./seo-tables";
+import type { GuideSection } from "./guides";
 import { assertOrderStatus, assertPaymentStatus } from "./order-status";
 import { sendOrderStatusEmail } from "./order-emails";
 import { DEFAULT_STORE_SETTINGS, parseCityRates, type StoreSettings } from "./store-settings";
@@ -246,9 +248,7 @@ function db() {
 
 async function bustStoreCache() {
   const { serverCache } = await import("./server-cache");
-  serverCache.delete("products");
-  serverCache.delete("categories");
-  serverCache.delete("store_settings");
+  serverCache.clearAll();
 }
 
 export const adminSession = createServerFn({ method: "GET" }).handler(async () => {
@@ -390,10 +390,20 @@ export const adminOverview = createServerFn({ method: "GET" }).handler(async () 
 
 export const adminListProducts = createServerFn({ method: "GET" }).handler(async () => {
   await assertAdmin(["rates", "catalog"]);
+  await ensureSeoTables();
   return db()`
     SELECT p.*, c.name AS category_name,
       COALESCE(
-        (SELECT json_agg(json_build_object('id', v.id, 'name', v.name, 'price', v.price, 'weight', v.weight, 'image_url', v.image_url)
+        (SELECT json_agg(json_build_object(
+                  'id', v.id,
+                  'name', v.name,
+                  'short_name', v.short_name,
+                  'name_ur', v.name_ur,
+                  'price', v.price,
+                  'weight', v.weight,
+                  'image_url', v.image_url,
+                  'position', v.position
+                )
                 ORDER BY v.position, v.id)
          FROM product_variants v WHERE v.product_id = p.id),
         '[]'::json
@@ -407,9 +417,29 @@ export const adminGetProduct = createServerFn({ method: "POST" })
   .validator((data: { id: number }) => data)
   .handler(async ({ data }) => {
     await assertAdmin("catalog");
-    const rows = await db()`SELECT * FROM products WHERE id = ${data.id}`;
-    return rows[0] ?? null;
+    await ensureSeoTables();
+    const q = db();
+    const rows = await q`SELECT * FROM products WHERE id = ${data.id}`;
+    const product = rows[0];
+    if (!product) return null;
+    const variants = await q`
+      SELECT id, name, short_name, name_ur, price, weight, image_url, position
+      FROM product_variants
+      WHERE product_id = ${data.id}
+      ORDER BY position, id
+    `;
+    return { ...product, variants };
   });
+
+export type ProductVariantInput = {
+  id?: number;
+  name: string;
+  short_name?: string | null;
+  name_ur?: string | null;
+  price: number | null;
+  weight?: string | null;
+  image_url?: string | null;
+};
 
 export type ProductInput = {
   id?: number;
@@ -423,6 +453,10 @@ export type ProductInput = {
   image_url: string | null;
   stock: boolean;
   status: "active" | "draft";
+  seo_title?: string | null;
+  seo_description?: string | null;
+  image_alt?: string | null;
+  variants?: ProductVariantInput[];
 };
 
 export const adminSaveProduct = createServerFn({ method: "POST" })
@@ -431,10 +465,19 @@ export const adminSaveProduct = createServerFn({ method: "POST" })
     if (!Number.isInteger(data.category_id)) throw new Error("Category is required");
     if (data.price != null && (!Number.isFinite(data.price) || data.price < 0)) throw new Error("Invalid price");
     if (data.status !== "active" && data.status !== "draft") throw new Error("Invalid status");
+    if (data.variants) {
+      for (const opt of data.variants) {
+        if (!opt.name?.trim()) throw new Error("Every variant must have a name");
+        if (opt.price != null && (!Number.isFinite(opt.price) || opt.price < 0)) {
+          throw new Error(`Invalid price for variant "${opt.name}"`);
+        }
+      }
+    }
     return data;
   })
   .handler(async ({ data }) => {
     const actor = await assertAdmin("catalog");
+    await ensureSeoTables();
     const q = db();
     const v = {
       name: data.name.trim(),
@@ -444,25 +487,77 @@ export const adminSaveProduct = createServerFn({ method: "POST" })
       weight: data.weight?.trim() || null,
       price: data.price == null ? null : Math.round(data.price),
       image_url: data.image_url?.trim() || null,
+      seo_title: data.seo_title?.trim() || null,
+      seo_description: data.seo_description?.trim() || null,
+      image_alt: data.image_alt?.trim() || null,
     };
-    let row;
-    if (data.id) {
-      [row] = await q`
-        UPDATE products SET
-          name = ${v.name}, name_ur = ${v.name_ur}, description = ${v.description}, origin = ${v.origin},
-          weight = ${v.weight}, price = ${v.price}, category_id = ${data.category_id},
-          image_url = ${v.image_url}, stock = ${data.stock}, status = ${data.status}
-        WHERE id = ${data.id}
-        RETURNING *
-      `;
-    } else {
-      [row] = await q`
-        INSERT INTO products (name, name_ur, description, origin, weight, price, category_id, image_url, stock, status, brand, emoji)
-        VALUES (${v.name}, ${v.name_ur}, ${v.description}, ${v.origin}, ${v.weight}, ${v.price}, ${data.category_id},
-                ${v.image_url}, ${data.stock}, ${data.status}, 'Nadeem Traders', '')
-        RETURNING *
-      `;
-    }
+    const row = await q.begin(async (tx) => {
+      let saved;
+      if (data.id) {
+        [saved] = await tx`
+          UPDATE products SET
+            name = ${v.name}, name_ur = ${v.name_ur}, description = ${v.description}, origin = ${v.origin},
+            weight = ${v.weight}, price = ${v.price}, category_id = ${data.category_id},
+            image_url = ${v.image_url}, stock = ${data.stock}, status = ${data.status},
+            seo_title = ${v.seo_title}, seo_description = ${v.seo_description}, image_alt = ${v.image_alt},
+            updated_at = NOW()
+          WHERE id = ${data.id}
+          RETURNING *
+        `;
+      } else {
+        [saved] = await tx`
+          INSERT INTO products (
+            name, name_ur, description, origin, weight, price, category_id, image_url, stock, status,
+            seo_title, seo_description, image_alt, brand, emoji, updated_at
+          )
+          VALUES (
+            ${v.name}, ${v.name_ur}, ${v.description}, ${v.origin}, ${v.weight}, ${v.price}, ${data.category_id},
+            ${v.image_url}, ${data.stock}, ${data.status},
+            ${v.seo_title}, ${v.seo_description}, ${v.image_alt}, 'Nadeem Traders', '', NOW()
+          )
+          RETURNING *
+        `;
+      }
+
+      if (saved && Array.isArray(data.variants)) {
+        const productId = Number(saved.id);
+        const keepIds: number[] = [];
+        for (const [pos, opt] of data.variants.entries()) {
+          const optName = opt.name.trim();
+          const shortName = opt.short_name?.trim() || null;
+          const optNameUr = opt.name_ur?.trim() || null;
+          const optPrice = opt.price == null ? null : Math.round(opt.price);
+          const optWeight = opt.weight?.trim() || null;
+          const optImg = opt.image_url?.trim() || null;
+
+          if (opt.id && Number.isInteger(opt.id) && opt.id > 0) {
+            const [updatedOpt] = await tx`
+              UPDATE product_variants
+              SET name = ${optName}, short_name = ${shortName}, name_ur = ${optNameUr},
+                  price = ${optPrice}, weight = ${optWeight}, image_url = ${optImg}, position = ${pos}
+              WHERE id = ${opt.id} AND product_id = ${productId}
+              RETURNING id
+            `;
+            if (updatedOpt) {
+              keepIds.push(Number(updatedOpt.id));
+              continue;
+            }
+          }
+          const [insertedOpt] = await tx`
+            INSERT INTO product_variants (product_id, name, short_name, name_ur, price, weight, image_url, position)
+            VALUES (${productId}, ${optName}, ${shortName}, ${optNameUr}, ${optPrice}, ${optWeight}, ${optImg}, ${pos})
+            RETURNING id
+          `;
+          if (insertedOpt) keepIds.push(Number(insertedOpt.id));
+        }
+        if (keepIds.length > 0) {
+          await tx`DELETE FROM product_variants WHERE product_id = ${productId} AND NOT (id = ANY(${keepIds}))`;
+        } else {
+          await tx`DELETE FROM product_variants WHERE product_id = ${productId}`;
+        }
+      }
+      return saved;
+    });
     await bustStoreCache();
     await logAdminAction(actor, data.id ? "product.updated" : "product.created", v.name);
     return row;
@@ -491,33 +586,164 @@ export const adminDeleteProducts = createServerFn({ method: "POST" })
 
 export const adminListCategories = createServerFn({ method: "GET" }).handler(async () => {
   await assertAdmin("catalog");
+  await ensureSeoTables();
   return db()`
     SELECT c.*, (SELECT count(*) FROM products p WHERE p.category_id = c.id)::int AS product_count
     FROM categories c ORDER BY c.position, c.id
   `;
 });
 
+export type CategoryInput = {
+  id?: number;
+  name: string;
+  name_ur: string | null;
+  image_url: string | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  image_alt?: string | null;
+  seo_intro?: string | null;
+  seo_faq?: { q: string; a: string }[] | null;
+};
+
 export const adminSaveCategory = createServerFn({ method: "POST" })
-  .validator((data: { id?: number; name: string; name_ur: string | null; image_url: string | null }) => {
+  .validator((data: CategoryInput) => {
     if (!data.name?.trim()) throw new Error("Name is required");
     return data;
   })
   .handler(async ({ data }) => {
     const actor = await assertAdmin("catalog");
+    await ensureSeoTables();
     const q = db();
     const name = data.name.trim();
     const nameUr = data.name_ur?.trim() || null;
     const image = data.image_url?.trim() || null;
+    const seoTitle = data.seo_title?.trim() || null;
+    const seoDescription = data.seo_description?.trim() || null;
+    const imageAlt = data.image_alt?.trim() || null;
+    const seoIntro = data.seo_intro?.trim() || null;
+    const cleanedFaq = Array.isArray(data.seo_faq)
+      ? data.seo_faq
+          .map((f) => ({ q: String(f.q ?? "").trim(), a: String(f.a ?? "").trim() }))
+          .filter((f) => f.q && f.a)
+      : null;
+    const seoFaqJson = cleanedFaq && cleanedFaq.length > 0 ? JSON.stringify(cleanedFaq) : null;
     const [row] = data.id
-      ? await q`UPDATE categories SET name = ${name}, name_ur = ${nameUr}, image_url = ${image} WHERE id = ${data.id} RETURNING *`
+      ? await q`
+          UPDATE categories
+          SET name = ${name}, name_ur = ${nameUr}, image_url = ${image},
+              seo_title = ${seoTitle}, seo_description = ${seoDescription},
+              image_alt = ${imageAlt}, seo_intro = ${seoIntro},
+              seo_faq = ${seoFaqJson}::jsonb
+          WHERE id = ${data.id}
+          RETURNING *
+        `
       : await q`
-          INSERT INTO categories (name, name_ur, image_url, icon, position)
-          VALUES (${name}, ${nameUr}, ${image}, '', (SELECT coalesce(max(position), 0) + 1 FROM categories))
+          INSERT INTO categories (name, name_ur, image_url, seo_title, seo_description, image_alt, seo_intro, seo_faq, icon, position)
+          VALUES (${name}, ${nameUr}, ${image}, ${seoTitle}, ${seoDescription}, ${imageAlt}, ${seoIntro}, ${seoFaqJson}::jsonb, '', (SELECT coalesce(max(position), 0) + 1 FROM categories))
           RETURNING *
         `;
     await bustStoreCache();
     await logAdminAction(actor, data.id ? "category.updated" : "category.created", name);
     return row;
+  });
+
+export type GuideInput = {
+  slug: string;
+  title: string;
+  metaTitle: string;
+  description: string;
+  urduTitle: string;
+  published: string;
+  updated?: string;
+  image: string;
+  imageAlt: string;
+  intro: string[];
+  sections: GuideSection[];
+  faq: { q: string; a: string }[];
+  productIds: number[];
+  status: "active" | "draft";
+};
+
+export const adminListGuides = createServerFn({ method: "GET" }).handler(async () => {
+  await assertAdmin("catalog");
+  const { loadManagedGuides } = await import("./guides-server");
+  return loadManagedGuides({ includeDrafts: true });
+});
+
+export const adminSaveGuide = createServerFn({ method: "POST" })
+  .validator((data: GuideInput) => {
+    const slug = data.slug?.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "");
+    if (!slug) throw new Error("Valid URL slug is required");
+    if (!data.title?.trim()) throw new Error("Title is required");
+    if (!data.metaTitle?.trim()) throw new Error("SEO meta title is required");
+    if (!data.description?.trim()) throw new Error("SEO meta description is required");
+    return { ...data, slug };
+  })
+  .handler(async ({ data }) => {
+    const actor = await assertAdmin("catalog");
+    await ensureSeoTables();
+    const todayPkt = new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10);
+    const published = data.published?.trim() || todayPkt;
+    const updated = todayPkt;
+    const intro = data.intro.map((p) => p.trim()).filter(Boolean);
+    const sections = data.sections
+      .map((s) => ({
+        heading: s.heading.trim(),
+        ...(s.paragraphs?.length ? { paragraphs: s.paragraphs.map((p) => p.trim()).filter(Boolean) } : {}),
+        ...(s.bullets?.length ? { bullets: s.bullets.map((b) => b.trim()).filter(Boolean) } : {}),
+        ...(s.table && s.table.headers.length >= 2 && s.table.rows.length > 0 ? { table: s.table } : {}),
+      }))
+      .filter((s) => s.heading);
+    const faq = data.faq
+      .map((f) => ({ q: f.q.trim(), a: f.a.trim() }))
+      .filter((f) => f.q && f.a);
+    const productIds = data.productIds.map(Number).filter((n) => Number.isInteger(n) && n > 0);
+    const status = data.status === "draft" ? "draft" : "active";
+
+    const [row] = await db()`
+      INSERT INTO guides (
+        slug, title, meta_title, description, urdu_title, published, updated,
+        image, image_alt, intro, sections, faq, product_ids, status, updated_at
+      )
+      VALUES (
+        ${data.slug}, ${data.title.trim()}, ${data.metaTitle.trim()}, ${data.description.trim()},
+        ${data.urduTitle?.trim() || ""}, ${published}, ${updated},
+        ${data.image?.trim() || "/og-default.jpg"}, ${data.imageAlt?.trim() || data.title.trim()},
+        ${JSON.stringify(intro)}::jsonb, ${JSON.stringify(sections)}::jsonb,
+        ${JSON.stringify(faq)}::jsonb, ${JSON.stringify(productIds)}::jsonb,
+        ${status}, NOW()
+      )
+      ON CONFLICT (slug) DO UPDATE SET
+        title = EXCLUDED.title,
+        meta_title = EXCLUDED.meta_title,
+        description = EXCLUDED.description,
+        urdu_title = EXCLUDED.urdu_title,
+        published = EXCLUDED.published,
+        updated = EXCLUDED.updated,
+        image = EXCLUDED.image,
+        image_alt = EXCLUDED.image_alt,
+        intro = EXCLUDED.intro,
+        sections = EXCLUDED.sections,
+        faq = EXCLUDED.faq,
+        product_ids = EXCLUDED.product_ids,
+        status = EXCLUDED.status,
+        updated_at = NOW()
+      RETURNING *
+    `;
+    await bustStoreCache();
+    await logAdminAction(actor, "guide.saved", data.slug);
+    return row;
+  });
+
+export const adminDeleteGuide = createServerFn({ method: "POST" })
+  .validator((data: { slug: string }) => data)
+  .handler(async ({ data }) => {
+    const actor = await assertAdmin("catalog");
+    await ensureSeoTables();
+    await db()`DELETE FROM guides WHERE slug = ${data.slug}`;
+    await bustStoreCache();
+    await logAdminAction(actor, "guide.deleted", data.slug);
+    return { ok: true };
   });
 
 export const adminMoveCategory = createServerFn({ method: "POST" })
@@ -709,16 +935,22 @@ export const adminBatchUpdateRates = createServerFn({ method: "POST" })
   .validator((data: { rates: { id: number; price: number | null }[]; optionRates?: { id: number; price: number | null }[] }) => data)
   .handler(async ({ data }) => {
     const actor = await assertAdmin("rates");
+    await ensureSeoTables();
     const q = db();
     const optionRates = data.optionRates ?? [];
     await q.begin(async (tx) => {
       for (const r of data.rates) {
         const p = r.price == null ? null : Math.round(r.price);
-        await tx`UPDATE products SET price = ${p} WHERE id = ${r.id}`;
+        await tx`UPDATE products SET price = ${p}, updated_at = NOW() WHERE id = ${r.id}`;
       }
       for (const r of optionRates) {
         const p = r.price == null ? null : Math.round(r.price);
-        await tx`UPDATE product_variants SET price = ${p} WHERE id = ${r.id}`;
+        const [updatedOpt] = await tx`
+          UPDATE product_variants SET price = ${p} WHERE id = ${r.id} RETURNING product_id
+        `;
+        if (updatedOpt?.product_id != null) {
+          await tx`UPDATE products SET updated_at = NOW() WHERE id = ${Number(updatedOpt.product_id)}`;
+        }
       }
     });
     await bustStoreCache();

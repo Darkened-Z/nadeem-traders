@@ -1,19 +1,54 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, Plus, Search } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { adminDeleteProducts, adminListProducts, adminSetProductStatus } from "../lib/admin";
 import { useAdminQuery } from "../components/admin-shell";
 import { Badge, Button, EmptyState, PageHeader, Thumb, errorMessage } from "../components/admin-ui";
 
-type View = "all" | "active" | "draft" | "unpriced";
+type View = "all" | "active" | "draft" | "unpriced" | "out_of_stock" | "seo_issues" | "feed_skipped";
 const VIEWS: { id: View; label: string }[] = [
   { id: "all", label: "All" },
   { id: "active", label: "Active" },
   { id: "draft", label: "Draft" },
-  { id: "unpriced", label: "Needs price" },
+  { id: "unpriced", label: "Rate Poochein" },
+  { id: "out_of_stock", label: "Out of stock" },
+  { id: "seo_issues", label: "SEO issues" },
+  { id: "feed_skipped", label: "Feed skipped" },
 ];
+
+type AdminProductRow = {
+  id: number;
+  name: string;
+  name_ur?: string | null;
+  description?: string | null;
+  origin?: string | null;
+  price?: number | null;
+  image_url?: string | null;
+  stock?: boolean | null;
+  status: string;
+  category_name?: string | null;
+  variants?: Array<{ price?: number | null; image_url?: string | null }>;
+};
+
+function auditProduct(p: AdminProductRow) {
+  const variants = Array.isArray(p.variants) ? p.variants : [];
+  const hasPrice = p.price != null || variants.some((v) => v.price != null);
+  const hasImage = Boolean(
+    (p.image_url && !String(p.image_url).startsWith("data:")) ||
+      variants.some((v) => v.image_url && !String(v.image_url).startsWith("data:")),
+  );
+  const missing: string[] = [];
+  if (!p.description?.trim()) missing.push("No desc");
+  if (!p.name_ur?.trim()) missing.push("No Urdu");
+  if (!p.origin?.trim()) missing.push("No origin");
+  if (!hasImage) missing.push("No image");
+  const outOfStock = p.stock === false;
+  const feedSkipped = p.status === "active" && (!hasPrice || !hasImage);
+  const hasSeoIssues = p.status === "active" && (missing.length > 0 || !hasPrice);
+  return { hasPrice, hasImage, missing, outOfStock, feedSkipped, hasSeoIssues, variantCount: variants.length };
+}
 
 export const Route = createFileRoute("/admin/products/")({
   validateSearch: (s: Record<string, unknown>): { view: View } => ({
@@ -31,12 +66,35 @@ function ProductsPage() {
   const [selected, setSelected] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
 
+  const audited = useMemo(
+    () => (products as unknown as AdminProductRow[]).map((p) => ({ product: p, audit: auditProduct(p) })),
+    [products],
+  );
+
+  const summary = useMemo(() => {
+    let seoIssues = 0;
+    let unpriced = 0;
+    let outOfStock = 0;
+    let feedSkipped = 0;
+    for (const { product: p, audit } of audited) {
+      if (audit.hasSeoIssues) seoIssues++;
+      if (!audit.hasPrice) unpriced++;
+      if (audit.outOfStock) outOfStock++;
+      if (audit.feedSkipped) feedSkipped++;
+      void p;
+    }
+    return { seoIssues, unpriced, outOfStock, feedSkipped };
+  }, [audited]);
+
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (products as any[]).filter((p) => {
+    return audited.filter(({ product: p, audit }) => {
       if (view === "active" && p.status !== "active") return false;
       if (view === "draft" && p.status !== "draft") return false;
-      if (view === "unpriced" && p.price != null) return false;
+      if (view === "unpriced" && audit.hasPrice) return false;
+      if (view === "out_of_stock" && !audit.outOfStock) return false;
+      if (view === "seo_issues" && !audit.hasSeoIssues) return false;
+      if (view === "feed_skipped" && !audit.feedSkipped) return false;
       if (!q) return true;
       return (
         p.name.toLowerCase().includes(q) ||
@@ -45,10 +103,10 @@ function ProductsPage() {
         (p.origin ?? "").toLowerCase().includes(q)
       );
     });
-  }, [products, view, query]);
+  }, [audited, view, query]);
 
-  const allChecked = rows.length > 0 && rows.every((r) => selected.includes(r.id));
-  const toggleAll = () => setSelected(allChecked ? [] : rows.map((r) => r.id));
+  const allChecked = rows.length > 0 && rows.every((r) => selected.includes(r.product.id));
+  const toggleAll = () => setSelected(allChecked ? [] : rows.map((r) => r.product.id));
   const toggle = (id: number) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
   const bulk = async (action: "active" | "draft" | "delete") => {
@@ -72,11 +130,44 @@ function ProductsPage() {
       <PageHeader
         title="Products"
         actions={
-          <Button variant="primary" onClick={() => navigate({ to: "/admin/products/$productId" as any, params: { productId: "new" } as any })}>
+          <Button
+            variant="primary"
+            onClick={() => navigate({ to: "/admin/products/$productId" as any, params: { productId: "new" } as any })}
+          >
             <Plus className="h-4 w-4" /> Add product
           </Button>
         }
       />
+
+      {!isLoading && (
+        <div className="mb-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+          {[
+            { label: "SEO checklist issues", count: summary.seoIssues, target: "seo_issues" as View },
+            { label: "Rate Poochein (no offer)", count: summary.unpriced, target: "unpriced" as View },
+            { label: "Out of stock", count: summary.outOfStock, target: "out_of_stock" as View },
+            { label: "Skipped in Merchant Feed", count: summary.feedSkipped, target: "feed_skipped" as View },
+          ].map((item) => (
+            <Link
+              key={item.target}
+              to="/admin/products"
+              search={{ view: item.target }}
+              className={`rounded-xl bg-white p-3.5 shadow-[0_1px_0_0_rgba(26,26,26,0.07)] ring-1 transition hover:bg-[#FAFAFA] ${
+                view === item.target ? "ring-[#1A1A1A]" : "ring-black/[0.06]"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 text-xs text-[#616161]">
+                <span className="truncate font-medium">{item.label}</span>
+                {item.count > 0 ? (
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#D97706]" />
+                ) : (
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#16A34A]" />
+                )}
+              </div>
+              <p className="mt-1.5 text-xl font-bold tabular-nums text-[#1A1A1A]">{item.count}</p>
+            </Link>
+          ))}
+        </div>
+      )}
 
       <div className="overflow-hidden rounded-xl bg-white shadow-[0_1px_0_0_rgba(26,26,26,0.07)] ring-1 ring-black/[0.06]">
         <div className="flex flex-wrap items-center gap-2 border-b border-[#EBEBEB] px-2 py-2">
@@ -122,8 +213,8 @@ function ProductsPage() {
           <Loader2 className="mx-auto my-16 h-6 w-6 animate-spin text-[#616161]" />
         ) : rows.length === 0 ? (
           <EmptyState
-            title={query ? "No products match your search" : "No products here"}
-            body={query ? "Try a different name, category or origin." : "Add a product to get started."}
+            title={query ? "No products match your search" : "No products in this filter"}
+            body={query ? "Try a different name, category or origin." : "Everything looks clean for this check."}
           />
         ) : (
           <table className="w-full text-left text-[13px]">
@@ -133,14 +224,14 @@ function ProductsPage() {
                   <input type="checkbox" checked={allChecked} onChange={toggleAll} aria-label="Select all" className="h-4 w-4 accent-[#303030]" />
                 </th>
                 <th className="py-2 pr-3">Product</th>
-                <th className="py-2 pr-3">Status</th>
+                <th className="py-2 pr-3">Status &amp; SEO Health</th>
                 <th className="py-2 pr-3">Category</th>
                 <th className="py-2 pr-3">Origin</th>
                 <th className="py-2 pr-4 text-right">Price</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EBEBEB]">
-              {rows.map((p) => (
+              {rows.map(({ product: p, audit }) => (
                 <tr
                   key={p.id}
                   onClick={() => navigate({ to: "/admin/products/$productId" as any, params: { productId: String(p.id) } as any })}
@@ -159,26 +250,46 @@ function ProductsPage() {
                     <div className="flex items-center gap-3">
                       <Thumb src={p.image_url} alt={p.name} />
                       <div className="min-w-0">
-                        <p className="truncate font-semibold text-[#303030]">{p.name}</p>
+                        <p className="truncate font-semibold text-[#303030]">
+                          {p.name}
+                          {audit.variantCount > 0 && (
+                            <span className="ml-1.5 text-[11px] font-normal text-[#616161]">
+                              ({audit.variantCount} variants)
+                            </span>
+                          )}
+                        </p>
                         {p.name_ur && (
                           <p lang="ur" className="font-urdu truncate text-xs text-[#616161]">{p.name_ur}</p>
                         )}
                         <p className="mt-0.5 text-xs text-[#616161] md:hidden">
-                          {p.category_name} · {p.price != null ? `Rs. ${Number(p.price).toLocaleString()}` : "No price"}
+                          {p.category_name} · {audit.hasPrice && p.price != null ? `Rs. ${Number(p.price).toLocaleString()}` : audit.hasPrice ? "Variant rates" : "Rate Poochein"}
                         </p>
                       </div>
                     </div>
                   </td>
                   <td className="py-2.5 pr-3">
-                    <Badge tone={p.status}>{p.status === "active" ? "Active" : "Draft"}</Badge>
+                    <div className="flex flex-wrap items-center gap-1">
+                      <Badge tone={p.status}>{p.status === "active" ? "Active" : "Draft"}</Badge>
+                      {audit.outOfStock && <Badge tone="critical">Out of stock</Badge>}
+                      {audit.feedSkipped && <Badge tone="warning">Feed skipped</Badge>}
+                      {audit.missing.map((flag) => (
+                        <Badge key={flag} tone="neutral">
+                          {flag}
+                        </Badge>
+                      ))}
+                    </div>
                   </td>
                   <td className="hidden py-2.5 pr-3 text-[#616161] md:table-cell">{p.category_name}</td>
                   <td className="hidden py-2.5 pr-3 text-[#616161] md:table-cell">{p.origin ?? "—"}</td>
                   <td className="hidden py-2.5 pr-4 text-right md:table-cell">
-                    {p.price != null ? (
-                      <span className="font-medium">Rs. {Number(p.price).toLocaleString()}</span>
+                    {audit.hasPrice ? (
+                      p.price != null ? (
+                        <span className="font-medium">Rs. {Number(p.price).toLocaleString()}</span>
+                      ) : (
+                        <span className="text-xs text-[#616161]">Variant rates</span>
+                      )
                     ) : (
-                      <Badge tone="warning">No price</Badge>
+                      <Badge tone="warning">Rate Poochein</Badge>
                     )}
                   </td>
                 </tr>

@@ -21,10 +21,13 @@ export const Route = createFileRoute("/track-order")({
     return Number.isInteger(id) && id > 0 ? { id } : {};
   },
   head: () => ({
-    meta: pageMeta(
-      "Track Your Order | Nadeem Traders",
-      "Check live delivery status and PostEx courier tracking for your Nadeem Traders Cash on Delivery order using Order # and phone or email.",
-    ),
+    meta: [
+      ...pageMeta(
+        "Track Your Order | Nadeem Traders",
+        "Check live delivery status and PostEx courier tracking for your Nadeem Traders Cash on Delivery order using Order # and phone or email.",
+      ),
+      { name: "robots", content: "noindex, follow" },
+    ],
   }),
   component: TrackOrderPage,
 });

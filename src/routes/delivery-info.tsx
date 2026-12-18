@@ -1,16 +1,45 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Truck, ShieldCheck, MapPin, Clock } from "lucide-react";
-import { pageMeta } from "../lib/structured-data";
+import { breadcrumbJsonLd, commerceFromMatches, faqJsonLd, pageMeta, type StoreCommerce } from "../lib/structured-data";
 import { cityDeliveryList, cityDeliveryPath, feeLabel } from "../lib/city-delivery";
 import { StoreLayout, useStoreData } from "../components/store-layout";
 
+function deliveryFaqs(commerce: StoreCommerce) {
+  const fee = Math.max(0, commerce.deliveryFee);
+  const threshold = Math.max(0, commerce.freeDeliveryThreshold);
+  return [
+    {
+      q: "How long does Nadeem Traders take to deliver in Pakistan?",
+      a: "Orders confirmed before 2:00 PM PKT ship the same day from Faisalabad. Punjab cities typically receive parcels within 24 to 48 hours via PostEx Courier, while Karachi, Islamabad, KPK, and other cities take 2 to 4 business days. Local Faisalabad orders go out via InDrive or Yango.",
+    },
+    {
+      q: "What are the delivery charges and free-delivery limit?",
+      a:
+        fee === 0
+          ? "Standard retail delivery is currently free across Pakistan."
+          : `Standard shipping across Pakistan is Rs. ${fee.toLocaleString()}${threshold > 0 ? `, and orders of Rs. ${threshold.toLocaleString()} or more qualify for free Cash on Delivery` : ""}.`,
+    },
+    {
+      q: "Is advance payment required?",
+      a: "No advance payment is required for retail orders. You inspect the sealed parcel and pay in cash (PKR) at your doorstep.",
+    },
+  ];
+}
+
 export const Route = createFileRoute("/delivery-info")({
-  head: () => ({
-    meta: pageMeta(
-      "Delivery Information — Nadeem Traders",
-      "Details about shipping rates, timelines, and delivery areas in Pakistan.",
-    ),
-  }),
+  head: ({ matches }) => {
+    const commerce = commerceFromMatches(matches);
+    return {
+      meta: pageMeta(
+        "Delivery Information & Charges across Pakistan — Nadeem Traders",
+        "PostEx Cash on Delivery rates, dispatch cutoffs, free-delivery limits, and InDrive/Yango Faisalabad doorstep delivery timelines.",
+        [
+          breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Delivery Info", path: "/delivery-info" }]),
+          faqJsonLd(deliveryFaqs(commerce)),
+        ],
+      ),
+    };
+  },
   component: DeliveryInfoPage,
 });
 
@@ -131,6 +160,18 @@ function DeliveryInfoPage() {
             </div>
           </div>
         )}
+
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-soft space-y-4">
+          <h2 className="font-display text-xl font-bold text-foreground">Delivery FAQs</h2>
+          <div className="space-y-4">
+            {deliveryFaqs({ deliveryFee: fee, freeDeliveryThreshold: threshold }).map((f) => (
+              <div key={f.q} className="border-t border-border/70 pt-3 first:border-t-0 first:pt-0">
+                <h3 className="text-sm font-semibold text-foreground">{f.q}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </StoreLayout>
   );

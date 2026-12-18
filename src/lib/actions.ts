@@ -882,6 +882,21 @@ export interface ProductSeoOption {
   image_url: string | null;
 }
 
+export interface ProductSeoReview {
+  id: number;
+  user_name: string | null;
+  rating: number;
+  comment: string | null;
+  admin_reply: string | null;
+}
+
+export interface ProductSeoQuestion {
+  id: number;
+  author_name: string;
+  question: string;
+  answer: string | null;
+}
+
 export interface ProductSeoData {
   id: number;
   name: string;
@@ -893,15 +908,25 @@ export interface ProductSeoData {
   image_url: string | null;
   origin: string | null;
   description: string | null;
+  seo_title: string | null;
+  seo_description: string | null;
+  image_alt: string | null;
   stock: boolean;
   options: ProductSeoOption[];
   rating: { average: number; count: number } | null;
+  reviews: ProductSeoReview[];
+  questions: ProductSeoQuestion[];
 }
 
 export interface CategorySeoData {
   id: number;
   name: string;
   image_url: string | null;
+  seo_title: string | null;
+  seo_description: string | null;
+  image_alt: string | null;
+  seo_intro: string | null;
+  seo_faq: { q: string; a: string }[] | null;
   productCount: number;
   productNames: string[];
 }
@@ -931,6 +956,9 @@ export const getProductSeo = createServerFn({ method: "GET" })
         image_url: p.image_url ?? null,
         origin: p.origin ?? null,
         description: null,
+        seo_title: null,
+        seo_description: null,
+        image_alt: null,
         stock: p.stock !== false,
         options: (p.variants ?? []).map((v) => ({
           name: v.name,
@@ -939,14 +967,18 @@ export const getProductSeo = createServerFn({ method: "GET" })
           image_url: v.image_url ?? null,
         })),
         rating: null,
+        reviews: [],
+        questions: [],
       };
     }
     const { serverCache } = await import("./server-cache");
     const cacheKey = `seo:product:${data.id}`;
     const cached = serverCache.get(cacheKey);
     if (cached) return cached as ProductSeoData;
+    const { ensureSeoTables } = await import("./seo-tables");
+    await ensureSeoTables();
     const rows = await sql`
-      SELECT p.id, p.name, p.name_ur, p.category_id, c.name AS category_name, p.price, p.weight, p.image_url, p.origin, p.description, p.stock
+      SELECT p.id, p.name, p.name_ur, p.category_id, c.name AS category_name, p.price, p.weight, p.image_url, p.origin, p.description, p.seo_title, p.seo_description, p.image_alt, p.stock
       FROM products p
       LEFT JOIN categories c ON p.category_id = c.id
       WHERE p.id = ${data.id} AND p.status = 'active'
@@ -954,18 +986,36 @@ export const getProductSeo = createServerFn({ method: "GET" })
     `;
     if (rows.length === 0) return null;
     const p = rows[0];
-    const optRows = await sql`
-      SELECT name, price, weight, image_url
-      FROM product_variants
-      WHERE product_id = ${p.id}
-      ORDER BY position, id
-    `;
     await ensureCareTables();
-    const [ratingRow] = await sql`
-      SELECT count(*)::int AS n, avg(rating)::float AS avg
-      FROM reviews
-      WHERE product_id = ${p.id} AND approved = TRUE
-    `;
+    const [optRows, ratingRows, reviewRows, qaRows] = await Promise.all([
+      sql`
+        SELECT name, price, weight, image_url
+        FROM product_variants
+        WHERE product_id = ${p.id}
+        ORDER BY position, id
+      `,
+      sql`
+        SELECT count(*)::int AS n, avg(rating)::float AS avg
+        FROM reviews
+        WHERE product_id = ${p.id} AND approved = TRUE
+      `,
+      sql`
+        SELECT r.id, u.name AS user_name, r.rating, r.comment, r.admin_reply
+        FROM reviews r
+        LEFT JOIN users u ON r.user_id = u.id
+        WHERE r.product_id = ${p.id} AND COALESCE(r.approved, TRUE) = TRUE
+        ORDER BY r.created_at DESC
+        LIMIT 10
+      `,
+      sql`
+        SELECT id, author_name, question, answer
+        FROM product_questions
+        WHERE product_id = ${p.id} AND COALESCE(published, TRUE) = TRUE
+        ORDER BY created_at DESC
+        LIMIT 20
+      `,
+    ]);
+    const ratingRow = ratingRows[0];
     const reviewCount = Number(ratingRow?.n ?? 0);
     const titleName = cleanProductTitle(p.name);
     let img = (p.image_url as string | null) ?? null;
@@ -983,6 +1033,9 @@ export const getProductSeo = createServerFn({ method: "GET" })
       image_url: img,
       origin: (p.origin as string | null) ?? null,
       description: (p.description as string | null) ?? null,
+      seo_title: (p.seo_title as string | null) ?? null,
+      seo_description: (p.seo_description as string | null) ?? null,
+      image_alt: (p.image_alt as string | null) ?? null,
       stock: p.stock !== false,
       options: optRows.map((o) => ({
         name: String(o.name),
@@ -991,6 +1044,19 @@ export const getProductSeo = createServerFn({ method: "GET" })
         image_url: (o.image_url as string | null) ?? null,
       })),
       rating: reviewCount > 0 ? { average: Math.round(Number(ratingRow.avg) * 10) / 10, count: reviewCount } : null,
+      reviews: reviewRows.map((r) => ({
+        id: Number(r.id),
+        user_name: (r.user_name as string | null) ?? null,
+        rating: Number(r.rating),
+        comment: (r.comment as string | null) ?? null,
+        admin_reply: (r.admin_reply as string | null) ?? null,
+      })),
+      questions: qaRows.map((q) => ({
+        id: Number(q.id),
+        author_name: String(q.author_name || "Customer"),
+        question: String(q.question),
+        answer: (q.answer as string | null) ?? null,
+      })),
     };
     serverCache.set(cacheKey, result, 30_000);
     return result;
@@ -1013,6 +1079,11 @@ export const getCategorySeo = createServerFn({ method: "GET" })
         id: cat.id,
         name: cat.name,
         image_url: resolveCategoryImageUrl(cat.name, cat.image_url),
+        seo_title: null,
+        seo_description: null,
+        image_alt: null,
+        seo_intro: null,
+        seo_faq: null,
         productCount: items.length,
         productNames: items.slice(0, 4).map((p) => cleanProductTitle(p.name)),
       };
@@ -1021,9 +1092,11 @@ export const getCategorySeo = createServerFn({ method: "GET" })
     const cacheKey = `seo:category:${raw}`;
     const cached = serverCache.get(cacheKey);
     if (cached) return cached as CategorySeoData;
+    const { ensureSeoTables } = await import("./seo-tables");
+    await ensureSeoTables();
     const cat = isNumeric
-      ? (await sql`SELECT id, name, image_url FROM categories WHERE id = ${Number(raw)} LIMIT 1`)[0]
-      : (await sql`SELECT id, name, image_url FROM categories ORDER BY position, id`).find(
+      ? (await sql`SELECT id, name, image_url, seo_title, seo_description, image_alt, seo_intro, seo_faq FROM categories WHERE id = ${Number(raw)} LIMIT 1`)[0]
+      : (await sql`SELECT id, name, image_url, seo_title, seo_description, image_alt, seo_intro, seo_faq FROM categories ORDER BY position, id`).find(
           (c) => String(c.name).toLowerCase() === raw || getCategoryMeta(String(c.name)).slug === raw,
         );
     if (!cat) return null;
@@ -1033,15 +1106,63 @@ export const getCategorySeo = createServerFn({ method: "GET" })
       ORDER BY id
     `;
     const catName = String(cat.name);
+    let parsedFaq: { q: string; a: string }[] | null = null;
+    if (Array.isArray(cat.seo_faq)) {
+      parsedFaq = (cat.seo_faq as { q: string; a: string }[]).filter((f) => f?.q && f?.a);
+    } else if (typeof cat.seo_faq === "string") {
+      try {
+        const arr: unknown = JSON.parse(cat.seo_faq);
+        if (Array.isArray(arr)) {
+          parsedFaq = arr
+            .filter((f): f is { q: string; a: string } => Boolean(f && typeof f === "object" && "q" in f && "a" in f))
+            .filter((f) => Boolean(f.q && f.a));
+        }
+      } catch {
+        parsedFaq = null;
+      }
+    }
     const result: CategorySeoData = {
       id: Number(cat.id),
       name: catName,
       image_url: resolveCategoryImageUrl(catName, (cat.image_url as string | null) ?? null),
+      seo_title: (cat.seo_title as string | null) ?? null,
+      seo_description: (cat.seo_description as string | null) ?? null,
+      image_alt: (cat.image_alt as string | null) ?? null,
+      seo_intro: (cat.seo_intro as string | null) ?? null,
+      seo_faq: parsedFaq && parsedFaq.length > 0 ? parsedFaq : null,
       productCount: prodRows.length,
       productNames: prodRows.slice(0, 4).map((p) => cleanProductTitle(String(p.name))),
     };
     serverCache.set(cacheKey, result, 30_000);
     return result;
+  });
+
+export const getPublicGuides = createServerFn({ method: "GET" }).handler(async () => {
+  const { loadManagedGuides } = await import("./guides-server");
+  return loadManagedGuides({ includeDrafts: false });
+});
+
+export const getPublicGuideBySlug = createServerFn({ method: "GET" })
+  .validator((data: { slug: string }) => ({ slug: String(data.slug ?? "").trim() }))
+  .handler(async ({ data }) => {
+    const { loadManagedGuides } = await import("./guides-server");
+    const all = await loadManagedGuides({ includeDrafts: false });
+    const guide = all.find((g) => g.slug === data.slug) ?? null;
+    if (!guide) return null;
+    const idx = all.findIndex((g) => g.slug === guide.slug);
+    const others = [...all.slice(idx + 1), ...all.slice(0, idx)];
+    const overlap = (g: typeof guide) => g.productIds.filter((id) => guide.productIds.includes(id)).length;
+    const [next, ...rest] = others;
+    const related = next
+      ? [
+          next,
+          ...rest
+            .map((g, order) => ({ g, order, score: overlap(g) }))
+            .sort((a, b) => b.score - a.score || a.order - b.order)
+            .map((x) => x.g),
+        ].slice(0, 3)
+      : [];
+    return { guide, related };
   });
 
 export const getBrands = createServerFn({ method: "GET" }).handler(async () => {

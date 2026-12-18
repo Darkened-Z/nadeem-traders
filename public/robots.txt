@@ -1,6 +1,101 @@
-User-agent: *
+# Nadeem Traders — Search & AI Retrieval Crawlers
+# Note: /login is intentionally not disallowed so Google can crawl its 301 redirect to /shop and drop it from the index.
+
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /admin
+Disallow: /portal
 Disallow: /dashboard
 Disallow: /profile
+Disallow: /track-order?*
 Disallow: /*?q=
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /portal
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /track-order?*
+Disallow: /*?q=
+
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /portal
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /track-order?*
+Disallow: /*?q=
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /portal
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /track-order?*
+Disallow: /*?q=
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /portal
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /track-order?*
+Disallow: /*?q=
+
+User-agent: Claude-SearchBot
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /portal
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /track-order?*
+Disallow: /*?q=
+
+User-agent: Google-Extended
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /portal
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /track-order?*
+Disallow: /*?q=
+
+User-agent: Applebot-Extended
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /portal
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /track-order?*
+Disallow: /*?q=
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /portal
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /track-order?*
+Disallow: /*?q=
+
 Sitemap: https://nadeemtraders.com/sitemap.xml

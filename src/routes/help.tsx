@@ -1,13 +1,37 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { HelpCircle, ArrowRight } from "lucide-react";
-import { pageMeta } from "../lib/structured-data";
+import { breadcrumbJsonLd, faqJsonLd, pageMeta } from "../lib/structured-data";
 import { StoreLayout, useStoreData } from "../components/store-layout";
+
+const HELP_FAQS = [
+  {
+    q: "How does delivery via PostEx Courier work?",
+    a: "All orders placed on Nadeem Traders are dispatched via PostEx Courier. You receive tracking updates via SMS, and pay in cash only when your order arrives safely at your doorstep (Cash on Delivery).",
+  },
+  {
+    q: "Do I need to create an account or log in to place an order?",
+    a: "No! You can shop and checkout directly as a guest in just 30 seconds. Just enter your name, phone number, and address.",
+  },
+  {
+    q: "Do you deliver to all cities in Pakistan?",
+    a: "Yes. Parcels are dispatched daily from our Punjab hub via PostEx Courier across Punjab, Sindh, KPK, Islamabad, and Balochistan.",
+  },
+  {
+    q: "Can I place or track orders on WhatsApp?",
+    a: "Absolutely! Tap our WhatsApp widget at the bottom-right corner to speak directly with our team, verify stock, or get personalized assistance.",
+  },
+  {
+    q: "How do you ensure 100% pure kiryana without adulteration?",
+    a: "We source every item from verified growers and importers, and list its origin on the product page. Every batch of dry fruits, seeds, and spices is cleaned and sealed in food-grade packaging before dispatch.",
+  },
+];
 
 export const Route = createFileRoute("/help")({
   head: () => ({
     meta: pageMeta(
       "Help Center & FAQs — Nadeem Traders",
-      "Frequently asked questions about ordering, delivery, and payments.",
+      "Frequently asked questions about ordering, PostEx Cash on Delivery, Faisalabad same-day delivery, and purity guarantee.",
+      [breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Help", path: "/help" }]), faqJsonLd(HELP_FAQS)],
     ),
   }),
   component: HelpPage,
@@ -15,28 +39,7 @@ export const Route = createFileRoute("/help")({
 
 function HelpPage() {
   const { categories, products, currentUser } = useStoreData();
-  const faqs = [
-    {
-      q: "How does delivery via PostEx Courier work?",
-      a: "All orders placed on Nadeem Traders are dispatched via PostEx Courier. You receive tracking updates via SMS, and pay in cash only when your order arrives safely at your doorstep (Cash on Delivery).",
-    },
-    {
-      q: "Do I need to create an account or log in to place an order?",
-      a: "No! You can shop and checkout directly as a guest in just 30 seconds. Just enter your name, phone number, and address.",
-    },
-    {
-      q: "Do you deliver to all cities in Pakistan?",
-      a: "Yes. Parcels are dispatched daily from our Punjab hub via PostEx Courier across Punjab, Sindh, KPK, Islamabad, and Balochistan.",
-    },
-    {
-      q: "Can I place or track orders on WhatsApp?",
-      a: "Absolutely! Tap our WhatsApp widget at the bottom-right corner to speak directly with our team, verify stock, or get personalized assistance.",
-    },
-    {
-      q: "How do you ensure 100% pure kiryana without adulteration?",
-      a: "We source every item from verified growers and importers, and list its origin on the product page. Every batch of dry fruits, seeds, and spices is cleaned and sealed in food-grade packaging before dispatch.",
-    },
-  ];
+  const faqs = HELP_FAQS;
 
   return (
     <StoreLayout categories={categories} products={products} currentUser={currentUser}>

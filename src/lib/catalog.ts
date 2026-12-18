@@ -168,6 +168,14 @@ export function categoryPath(category: { name: string }): string {
   return `/category/${slugify(category.name)}`;
 }
 
+export function pricePerKg(price: number, weight?: string | null): number | null {
+  const m = weight?.match(/(\d+(?:\.\d+)?)\s*(kg|kilo|g|gm|gms|gram|grams)\b/i);
+  if (!m) return null;
+  const grams = Number(m[1]) * (/^k/i.test(m[2]) ? 1000 : 1);
+  if (!grams || grams === 1000) return null;
+  return Math.round((price * 1000) / grams);
+}
+
 export function cleanProductTitle(name?: string | null): string {
   if (!name) return "";
   let n = name.trim();
@@ -189,6 +197,58 @@ export function cleanProductTitle(name?: string | null): string {
   if (/^turmeric/i.test(n) || /^haldi/i.test(n)) return "Turmeric";
   // Strip any bracketed Roman Urdu like (Akhrot), (Kaali Mirch), etc.
   return n.replace(/\s*\([^)]*\)/g, "").trim();
+}
+
+const SEARCH_SYNONYMS: Record<string, string[]> = {
+  Almonds: ["badam", "badaam", "badam giri", "giri", "kaghzi badam", "mamra"],
+  Cashews: ["kaju", "kaaju", "cashew nuts", "roasted kaju"],
+  "Cashew Nuts": ["kaju", "kaaju"],
+  "Roasted Cashews": ["kaju", "kaaju", "roasted kaju"],
+  Pistachios: ["pista", "pistay", "irani pista", "salted pista"],
+  Walnuts: ["akhrot", "akhroat", "walnut", "giri", "kaghzi akhrot", "without cap", "with cap"],
+  Kishmish: ["raisin", "raisins", "sultana", "munaqqa", "mewa", "kishmish"],
+  "Sunflower Seeds": ["surajmukhi", "suraj mukhi", "surajmukhi ke beej"],
+  "Pumpkin Seeds": ["kaddu", "kadu", "kaddu ke beej", "maghaz", "char maghaz"],
+  "Chia Seeds": ["chia", "tukh malanga", "tukhm malanga", "sabja", "jiya", "jia"],
+  Sonf: ["saunf", "sauf", "fennel", "fennel seeds", "bari sonf"],
+  "Flax Seeds": ["alsi", "alasi", "alsi ke beej", "linseed"],
+  Kalonji: ["black seed", "black seeds", "nigella", "nigella seeds", "kala dana", "shuniz"],
+  "Red Chilli": ["lal mirch", "laal mirch", "surkh mirch", "mirchi", "red chili", "chilli powder", "pisi mirch"],
+  Turmeric: ["haldi", "haldee", "haldi powder", "sabut haldi", "pisi haldi", "turmeric powder"],
+  "Chilli Flakes": ["dara mirch", "dadra mirch", "kuti mirch", "kutti mirch", "crushed chilli"],
+  "Round Red Chilli": ["gol mirch", "dandi cut", "button chilli", "sabut lal mirch", "sabut mirch"],
+  "Black Pepper": ["kali mirch", "kaali mirch", "gol kali mirch", "peppercorn", "black peppercorn"],
+  "Garam Masala": ["sabut garam masala", "whole masala", "masala", "masalay"],
+  "Cumin Seeds": ["zeera", "jeera", "safaid zeera", "kala zeera", "shahi zeera"],
+  "Green Cardamom": ["sabz elaichi", "choti elaichi", "elaichi", "ilachi", "hari elaichi"],
+  "Black Cardamom": ["bari elaichi", "badi elaichi", "kali elaichi", "moti elaichi"],
+  Cloves: ["laung", "long", "lavang", "loung"],
+  Oats: ["jai", "jau", "daliya", "dalia", "rolled oats", "porridge"],
+  "Ispaghol Chilka": ["isabgol", "ispagol", "ispaghol", "psyllium", "psyllium husk", "bhusi", "chilka"],
+};
+
+export function matchesProductSearch(
+  product: {
+    name?: string | null;
+    name_ur?: string | null;
+    category_name?: string | null;
+    origin?: string | null;
+    variants?: Array<{ name?: string | null; name_ur?: string | null }> | null;
+  },
+  rawQuery: string,
+): boolean {
+  const trimmed = rawQuery.trim();
+  if (!trimmed) return true;
+  const q = trimmed.toLowerCase();
+  const title = cleanProductTitle(product.name);
+  const aliases = SEARCH_SYNONYMS[title] ?? [];
+  if (product.name?.toLowerCase().includes(q)) return true;
+  if (product.name_ur?.includes(trimmed)) return true;
+  if (product.category_name?.toLowerCase().includes(q)) return true;
+  if (product.origin?.toLowerCase().includes(q)) return true;
+  if (aliases.some((a) => a.includes(q) || q.includes(a))) return true;
+  if (product.variants?.some((v) => v.name?.toLowerCase().includes(q) || v.name_ur?.includes(trimmed))) return true;
+  return false;
 }
 
 export const CATALOG_PRODUCTS = ITEMS.flatMap((row, i) => {

@@ -117,7 +117,7 @@ export function canRevokeAllAdminSessions(actorRole: AdminRole | undefined | nul
 export function requiredPermissionForAdminPath(pathname: string): AdminPermission {
   if (pathname.startsWith("/admin/orders")) return "orders";
   if (pathname.startsWith("/admin/rates")) return "rates";
-  if (pathname.startsWith("/admin/products") || pathname.startsWith("/admin/categories")) return "catalog";
+  if (pathname.startsWith("/admin/products") || pathname.startsWith("/admin/categories") || pathname.startsWith("/admin/guides")) return "catalog";
   if (pathname.startsWith("/admin/coupons")) return "coupons";
   if (pathname.startsWith("/admin/customers")) return "customers";
   if (pathname.startsWith("/admin/reviews")) return "reviews";

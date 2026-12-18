@@ -11,7 +11,14 @@ import {
   recordRecentlyViewedDb,
   type ProductSeoData,
 } from "../lib/actions";
-import { breadcrumbJsonLd, commerceFromMatches, productJsonLd, toAbsoluteUrl, type StoreCommerce } from "../lib/structured-data";
+import {
+  breadcrumbJsonLd,
+  commerceFromMatches,
+  faqJsonLd,
+  productJsonLd,
+  toAbsoluteUrl,
+  type StoreCommerce,
+} from "../lib/structured-data";
 import { cartStore, openCheckoutModal } from "../lib/cart-store";
 import { getProductDetailInfo } from "../lib/product-descriptions";
 import { guideForProduct } from "../lib/guides";
@@ -46,7 +53,7 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
       : null;
   const lowestPrice = cheapest ? cheapest.price : product.price;
   const weight = cheapest?.weight ?? product.weight;
-  const title =
+  const autoTitle =
     [
       product.name_ur ? `${name} (${product.name_ur})` : name,
       weight || null,
@@ -54,6 +61,7 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
     ]
       .filter(Boolean)
       .join(" ") + " | Nadeem Traders";
+  const title = product.seo_title?.trim() || autoTitle;
 
   const suffix = "Cash on delivery across Pakistan.";
   const kg = lowestPrice != null ? pricePerKg(lowestPrice, weight) : null;
@@ -71,7 +79,8 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
     [tagline, tagline.split(/\s[—–-]\s|;\s|,\s/)[0], ...info.healthHighlights, ...info.culinaryUses]
       .map((c) => clean(c.replace(/^✓\s*/, "")))
       .find((c) => c.length >= 25 && c.length <= room) ?? "";
-  const description = [priceLead, clippedCopy ? `${clippedCopy}.` : "", suffix].filter(Boolean).join(" ");
+  const autoDescription = [priceLead, clippedCopy ? `${clippedCopy}.` : "", suffix].filter(Boolean).join(" ");
+  const description = product.seo_description?.trim() || autoDescription;
 
   const breadcrumbs = [{ name: "Home", path: "/" }];
   if (product.category_id != null && product.category_name) {
@@ -81,6 +90,10 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
 
   const ogImage =
     toAbsoluteUrl(product.options[0]?.image_url) ?? toAbsoluteUrl(product.image_url);
+
+  const answeredQuestions = product.questions
+    .filter((q) => Boolean(q.answer && q.answer.trim()))
+    .map((q) => ({ q: q.question, a: String(q.answer).trim() }));
 
   return {
     meta: [
@@ -98,6 +111,7 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
         : []),
       { "script:ld+json": productJsonLd(product, name, description, commerce) },
       { "script:ld+json": breadcrumbJsonLd(breadcrumbs) },
+      ...(answeredQuestions.length > 0 ? [{ "script:ld+json": faqJsonLd(answeredQuestions) }] : []),
     ],
   };
 }
@@ -118,6 +132,7 @@ export const Route = createFileRoute("/product/$productId")({
 
 function ProductDetailsPage() {
   const { productId } = Route.useParams() as any;
+  const seoProduct = Route.useLoaderData();
   const { categories, products, currentUser, isLoading, storeSettings } = useStoreData();
   const [qty, setQty] = useState(1);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -211,7 +226,7 @@ function ProductDetailsPage() {
               imageSrc.startsWith("data:") ? (
                 <img
                   src={imageSrc}
-                  alt={productImageAlt(product, selectedVariant)}
+                  alt={seoProduct?.image_alt?.trim() || productImageAlt(product, selectedVariant)}
                   ref={(el) => {
                     if (el?.complete && el.naturalWidth === 0) setFailedSrc(imageSrc);
                   }}
@@ -226,7 +241,7 @@ function ProductDetailsPage() {
                   />
                   <img
                     src={imageSrc}
-                    alt={productImageAlt(product, selectedVariant)}
+                    alt={seoProduct?.image_alt?.trim() || productImageAlt(product, selectedVariant)}
                     ref={(el) => {
                       if (el?.complete && el.naturalWidth === 0) setFailedSrc(imageSrc);
                     }}
@@ -268,6 +283,10 @@ function ProductDetailsPage() {
                   <dd className="font-semibold">{view.weight}</dd>
                 </div>
               )}
+              <div className="flex gap-1.5">
+                <dt className="text-muted-foreground">Payment</dt>
+                <dd className="font-semibold">Cash on Delivery (Pakistan)</dd>
+              </div>
             </dl>
 
             {classifications.length > 0 && (
@@ -501,7 +520,12 @@ function ProductDetailsPage() {
           </div>
         </div>
 
-        <ProductFeedbackSection productId={product.id} currentUser={currentUser} />
+        <ProductFeedbackSection
+          productId={product.id}
+          currentUser={currentUser}
+          initialReviews={seoProduct?.reviews}
+          initialQuestions={seoProduct?.questions}
+        />
 
         {relatedProducts.length > 0 && (
           <div className="mt-14 border-t border-border pt-8">
@@ -534,20 +558,23 @@ interface PublicProductQuestion {
 function ProductFeedbackSection({
   productId,
   currentUser,
+  initialReviews,
+  initialQuestions,
 }: {
   productId: number;
   currentUser: { name?: string | null } | null;
+  initialReviews?: PublicProductReview[];
+  initialQuestions?: PublicProductQuestion[];
 }) {
-  const [reviews, setReviews] = useState<PublicProductReview[]>([]);
-  const [questions, setQuestions] = useState<PublicProductQuestion[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [reviews, setReviews] = useState<PublicProductReview[]>(initialReviews ?? []);
+  const [questions, setQuestions] = useState<PublicProductQuestion[]>(initialQuestions ?? []);
+  const [loading, setLoading] = useState(!initialReviews && !initialQuestions);
   const [qForm, setQForm] = useState({ authorName: currentUser?.name || "", question: "" });
   const [askingQ, setAskingQ] = useState(false);
   const [rForm, setRForm] = useState({ rating: 5, comment: "" });
   const [submittingR, setSubmittingR] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       const [rev, qa] = await Promise.all([
         getProductReviews({ data: { productId } }).catch(() => []),
@@ -561,8 +588,10 @@ function ProductFeedbackSection({
   }, [productId]);
 
   useEffect(() => {
+    setReviews(initialReviews ?? []);
+    setQuestions(initialQuestions ?? []);
     void load();
-  }, [load]);
+  }, [load, initialReviews, initialQuestions]);
 
   useEffect(() => {
     const name = currentUser?.name;

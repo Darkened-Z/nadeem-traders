@@ -1,9 +1,9 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
-import { categoryPath, productPath } from "../lib/catalog";
+import { categoryPath, matchesProductSearch, productPath } from "../lib/catalog";
 import { useState, useMemo, useEffect } from "react";
 import { ChevronLeft, Search, X } from "lucide-react";
 import { getCategorySeo, truncateWords, type CategorySeoData } from "../lib/actions";
-import { breadcrumbJsonLd, itemListJsonLd, toAbsoluteUrl } from "../lib/structured-data";
+import { breadcrumbJsonLd, faqJsonLd, itemListJsonLd, toAbsoluteUrl } from "../lib/structured-data";
 import { CATEGORY_COPY } from "../lib/category-copy";
 import { guidesForProducts } from "../lib/guides";
 import { JsonLd } from "../components/json-ld";
@@ -28,17 +28,21 @@ function buildCategoryHead(category: CategorySeoData | null | undefined) {
     if (category === null) meta.push({ name: "robots", content: "noindex" });
     return { meta };
   }
-  const title = `${category.name} Price in Pakistan Today – Buy Online | Nadeem Traders`;
+  const autoTitle = `${category.name} Price in Pakistan Today – Buy Online | Nadeem Traders`;
+  const title = category.seo_title?.trim() || autoTitle;
   const names = category.productNames.slice(0, 4);
   const full =
     names.length > 0
       ? `Shop ${category.name} online in Pakistan including ${names.join(", ")}. ${category.productCount} products · Cash on delivery.`
       : `Shop fresh ${category.name} online in Pakistan at Nadeem Traders. Cash on delivery across Pakistan.`;
-  const description =
+  const autoDescription =
     full.length <= 155
       ? full
       : `${truncateWords(`Shop ${category.name} online in Pakistan: ${names.slice(0, 3).join(", ")}. Cash on delivery at Nadeem Traders`, 154)}.`;
+  const description = category.seo_description?.trim() || autoDescription;
   const ogImage = toAbsoluteUrl(category.image_url);
+  const slug = getCategoryMeta(category.name).slug;
+  const effectiveFaq = category.seo_faq?.length ? category.seo_faq : CATEGORY_COPY[slug]?.faq ?? [];
   return {
     meta: [
       { title },
@@ -52,6 +56,7 @@ function buildCategoryHead(category: CategorySeoData | null | undefined) {
           { name: category.name, path: categoryPath(category) },
         ]),
       },
+      ...(effectiveFaq.length > 0 ? [{ "script:ld+json": faqJsonLd(effectiveFaq) }] : []),
     ],
   };
 }
@@ -72,6 +77,7 @@ export const Route = createFileRoute("/category/$categoryId")({
 
 function CategoryPage() {
   const { categoryId } = Route.useParams() as any;
+  const seoCategory = Route.useLoaderData();
   const { categories, products, currentUser, isLoading } = useStoreData();
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
@@ -94,12 +100,11 @@ function CategoryPage() {
 
   const sortedProducts = useMemo(() => {
     if (!category) return [];
-    const q = searchQuery.trim().toLowerCase();
     const list = products.filter(
       (p) =>
         (p.category_id === category.id ||
           (p.category_name && p.category_name.toLowerCase() === category.name.toLowerCase())) &&
-        (!q || p.name.toLowerCase().includes(q)),
+        matchesProductSearch(p, searchQuery),
     );
     if (sortBy === "price-low") list.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
     if (sortBy === "price-high") list.sort((a, b) => (b.price ?? -Infinity) - (a.price ?? -Infinity));
@@ -212,20 +217,27 @@ function CategoryPage() {
           </div>
         )}
 
-        {CATEGORY_COPY[meta.slug] && (
-          <div className="mt-14 max-w-3xl border-t border-border pt-8">
-            <h2 className="font-display text-2xl font-semibold">About our {activeCategory.name}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{CATEGORY_COPY[meta.slug].intro}</p>
-            <div className="mt-6 space-y-4">
-              {CATEGORY_COPY[meta.slug].faq.map((f) => (
-                <div key={f.q}>
-                  <h3 className="text-sm font-semibold">{f.q}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+        {(() => {
+          const introText = seoCategory?.seo_intro?.trim() || CATEGORY_COPY[meta.slug]?.intro;
+          const faqList = seoCategory?.seo_faq?.length ? seoCategory.seo_faq : CATEGORY_COPY[meta.slug]?.faq ?? [];
+          if (!introText && faqList.length === 0) return null;
+          return (
+            <div className="mt-14 max-w-3xl border-t border-border pt-8">
+              <h2 className="font-display text-2xl font-semibold">About our {activeCategory.name}</h2>
+              {introText && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{introText}</p>}
+              {faqList.length > 0 && (
+                <div className="mt-6 space-y-4">
+                  {faqList.map((f) => (
+                    <div key={f.q}>
+                      <h3 className="text-sm font-semibold">{f.q}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
-          </div>
-        )}
+          );
+        })()}
         {categoryGuides.length > 0 && (
           <div className="mt-10 max-w-3xl">
             <h2 className="font-display text-xl font-semibold">{activeCategory.name} guides</h2>

@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
         property: "og:title",
         content: "Nadeem Traders – Dry Fruits, Spices & Seeds in Pakistan",
       },
-      { "script:ld+json": organizationJsonLd() },
+      { "script:ld+json": organizationJsonLd(settingsFromMatches(matches)) },
       { "script:ld+json": websiteJsonLd() },
       { "script:ld+json": storeJsonLd(settingsFromMatches(matches)) },
     ],

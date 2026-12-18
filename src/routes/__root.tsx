@@ -104,7 +104,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Server-render storefront pages from the live catalog so crawlers see real prices, not the bundled starter catalog.
   loader: async ({ location }): Promise<RootLoaderData> => {
-    if (location.pathname.startsWith("/admin")) return { catalog: null };
+    if (location.pathname.startsWith("/admin") || location.pathname.startsWith("/portal")) return { catalog: null };
     try {
       const [categories, products, settings] = await Promise.all([getCategories(), getProducts(), getStoreSettings().catch(() => null)]);
       return { catalog: { categories: categories as any[], products: products as any[], settings: settings as StoreSettings | null } };

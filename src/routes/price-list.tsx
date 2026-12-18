@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { breadcrumbJsonLd, faqJsonLd } from "../lib/structured-data";
+import { breadcrumbJsonLd, faqJsonLd, priceListDatasetJsonLd } from "../lib/structured-data";
+import { JsonLd } from "../components/json-ld";
 import { productOptions, productPath } from "../lib/catalog";
 import { StoreLayout, useStoreData, cleanProductTitle, pricePerKg } from "../components/store-layout";
 
@@ -47,9 +48,16 @@ function PriceListPage() {
           Dry Fruits, Seeds & Spices Price per kg in Pakistan
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Today's rates ({today}) for every product we sell, straight from Faisalabad's grain market. Prices change with the
-          market; the price on each product page is always current. Cash on delivery across Pakistan.
+          Today&apos;s rates ({today}, PKT) for every dry fruit, edible seed, and spice we sell, sourced from
+          Faisalabad&apos;s Grain Market (Gala Mandi). Prices update with daily market movements; cash on delivery is
+          available across Pakistan. Need grade &amp; dosage advice?{" "}
+          <Link to="/guides" className="font-semibold text-primary underline-offset-2 hover:underline">
+            Read our bilingual guides
+          </Link>
+          .
         </p>
+
+        <JsonLd data={priceListDatasetJsonLd(date, products.length)} />
 
         {categories.map((cat) => {
           const items = products.filter((p) => p.category_id === cat.id);

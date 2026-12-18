@@ -61,6 +61,10 @@ const badgeTones: Record<string, string> = {
   Resolved: "bg-[#CDFEE1] text-[#0C5132]",
   Closed: "bg-[#EBEBEB] text-[#4A4A4A]",
   warning: "bg-[#FFEB78] text-[#4F4700]",
+  success: "bg-[#CDFEE1] text-[#0C5132]",
+  info: "bg-[#E0F0FF] text-[#00527C]",
+  critical: "bg-[#FEE8EB] text-[#8E0B21]",
+  neutral: "bg-[#EBEBEB] text-[#4A4A4A]",
 };
 
 export function Badge({ tone, children }: { tone: string; children: ReactNode }) {

@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ExternalLink, Eye, Loader2, MousePointerClick, Percent, TrendingUp } from "lucide-react";
+import { ExternalLink, Eye, Loader2, MousePointerClick, Percent, SearchX, TrendingUp, Wrench } from "lucide-react";
 import { adminGetSearchConsole } from "../lib/search-console";
+import { productIdFromParam } from "../lib/catalog";
 import { useAdminQuery } from "../components/admin-shell";
 import { Card, EmptyState, PageHeader } from "../components/admin-ui";
 
@@ -49,13 +50,28 @@ function MetricTable({ rows, label, empty }: { rows: MetricRow[]; label: string;
   );
 }
 
+type FixAction =
+  | { kind: "product"; productId: string; label: string }
+  | { kind: "route"; to: "/admin/categories" | "/admin/guides" | "/admin/rates"; label: string };
+
+function fixLinkForPage(path: string): FixAction | null {
+  if (path.startsWith("/product/")) {
+    const id = productIdFromParam(path.slice("/product/".length));
+    if (id > 0) return { kind: "product", productId: String(id), label: "Edit product" };
+  }
+  if (path.startsWith("/category/")) return { kind: "route", label: "Edit category", to: "/admin/categories" };
+  if (path.startsWith("/guides")) return { kind: "route", label: "Edit guide", to: "/admin/guides" };
+  if (path === "/price-list") return { kind: "route", label: "Daily rates", to: "/admin/rates" };
+  return null;
+}
+
 function SearchPage() {
   const [days, setDays] = useState(28);
   const { data, isLoading, error, refetch } = useAdminQuery(["search-console", days], () => adminGetSearchConsole({ data: { days } }));
 
   const header = (
     <PageHeader
-      title="Google Search"
+      title="Google Search & SEO Opportunities"
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex rounded-lg bg-[#F1F1F1] p-0.5">
@@ -120,8 +136,7 @@ function SearchPage() {
     );
   }
 
-  const { totals, queries, pages, daily, devices } = data;
-  const opportunities = queries.filter((q) => q.position > 5 && q.position <= 20 && q.impressions >= 10);
+  const { totals, queries, pages, opportunities, zeroSearches, daily, devices } = data;
   const maxDaily = Math.max(...daily.map((d) => d.impressions), 1);
   const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-PK", { day: "numeric", month: "short" });
 
@@ -183,14 +198,129 @@ function SearchPage() {
         )}
       </Card>
 
-      {opportunities.length > 0 && (
-        <Card title="Almost on page 1: worth improving" className="mt-6">
-          <MetricTable rows={opportunities} label="Search" empty="" />
+      <Card title="Almost on page 1 (position 6–20) — Quick Fix Links" className="mt-6">
+        {opportunities.length === 0 ? (
+          <p className="py-6 text-center text-xs text-[#8A8A8A]">No position 6–20 opportunities in this period.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[#EBEBEB] font-semibold text-[#616161]">
+                <tr>
+                  <th className="py-2 pr-3">Google Query</th>
+                  <th className="py-2 pr-3">Landing Page</th>
+                  <th className="py-2 pr-3 text-right">Shown</th>
+                  <th className="py-2 pr-3 text-right">Clicks</th>
+                  <th className="py-2 pr-3 text-right">Pos</th>
+                  <th className="py-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EBEBEB]">
+                {opportunities.map((row) => {
+                  const fix = fixLinkForPage(row.page);
+                  return (
+                    <tr key={`${row.query}-${row.page}`}>
+                      <td className="max-w-[14rem] truncate py-2 pr-3 font-semibold text-[#303030]" title={row.query}>
+                        {row.query}
+                      </td>
+                      <td className="max-w-[14rem] truncate py-2 pr-3 text-[#616161]" title={row.page}>
+                        {row.page}
+                      </td>
+                      <td className="py-2 pr-3 text-right tabular-nums">{row.impressions.toLocaleString()}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums">{row.clicks}</td>
+                      <td className={`py-2 pr-3 text-right tabular-nums ${row.position <= 10 ? "font-semibold text-[#16A34A]" : ""}`}>
+                        {row.position}
+                      </td>
+                      <td className="py-2 text-right">
+                        {fix?.kind === "product" ? (
+                          <Link
+                            to="/admin/products/$productId"
+                            params={{ productId: fix.productId }}
+                            className="inline-flex items-center gap-1 rounded-md bg-[#F1F1F1] px-2.5 py-1 text-[11px] font-semibold text-[#1A1A1A] hover:bg-[#E5E5E5]"
+                          >
+                            <Wrench className="h-3 w-3" /> {fix.label}
+                          </Link>
+                        ) : fix?.kind === "route" ? (
+                          <Link
+                            to={fix.to}
+                            className="inline-flex items-center gap-1 rounded-md bg-[#F1F1F1] px-2.5 py-1 text-[11px] font-semibold text-[#1A1A1A] hover:bg-[#E5E5E5]"
+                          >
+                            <Wrench className="h-3 w-3" /> {fix.label}
+                          </Link>
+                        ) : (
+                          <a
+                            href={`https://nadeemtraders.com${row.page}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#616161] hover:underline"
+                          >
+                            View <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="mt-3 text-[11px] text-[#8A8A8A]">
+          Update the landing page&apos;s SEO title, meta description, or Urdu synonyms to push these queries onto page 1.
+        </p>
+      </Card>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <Card title="Zero-result store searches (/shop?q=…)">
+          {zeroSearches.length === 0 ? (
+            <p className="py-6 text-center text-xs text-[#8A8A8A]">
+              No zero-result searches logged in this period (or PostHog not configured).
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-[#EBEBEB] font-semibold text-[#616161]">
+                  <tr>
+                    <th className="py-2">Missed Search Term</th>
+                    <th className="py-2 text-right">Searches</th>
+                    <th className="py-2 text-right">Fix</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EBEBEB]">
+                  {zeroSearches.map((z) => (
+                    <tr key={z.query}>
+                      <td className="py-2 font-medium text-[#303030]">
+                        <SearchX className="mr-1.5 inline h-3.5 w-3.5 text-[#B42318]" />
+                        {z.query}
+                      </td>
+                      <td className="py-2 text-right font-semibold tabular-nums text-[#B42318]">{z.count}</td>
+                      <td className="py-2 text-right">
+                        <Link
+                          to="/admin/products/$productId"
+                          params={{ productId: "new" }}
+                          className="text-[11px] font-semibold text-[#1A1A1A] underline"
+                        >
+                          Add product
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <p className="mt-3 text-[11px] text-[#8A8A8A]">
-            People search these and you show up at position 6–20. Better product copy or photos for them can move you up.
+            Add missing Roman Urdu spellings to product descriptions/titles or stock requested items.
           </p>
         </Card>
-      )}
+
+        <Card title="Devices">
+          <MetricTable
+            rows={devices.map((d) => ({ ...d, name: d.name.charAt(0) + d.name.slice(1).toLowerCase() }))}
+            label="Device"
+            empty="No data yet."
+          />
+        </Card>
+      </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card title="What people searched on Google">
@@ -200,10 +330,6 @@ function SearchPage() {
           <MetricTable rows={pages} label="Page" empty="No pages yet." />
         </Card>
       </div>
-
-      <Card title="Devices" className="mt-6">
-        <MetricTable rows={devices.map((d) => ({ ...d, name: d.name.charAt(0) + d.name.slice(1).toLowerCase() }))} label="Device" empty="No data yet." />
-      </Card>
     </>
   );
 }

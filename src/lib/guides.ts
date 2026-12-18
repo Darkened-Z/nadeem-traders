@@ -1,4 +1,6 @@
-export type GuideSection = { heading: string; paragraphs?: string[]; bullets?: string[] };
+export type GuideTable = { caption?: string; headers: string[]; rows: string[][] };
+
+export type GuideSection = { heading: string; paragraphs?: string[]; bullets?: string[]; table?: GuideTable };
 
 export type Guide = {
   slug: string;
@@ -20,12 +22,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "kalonji-ke-fayde",
     title: "Kalonji ke Fayde: Benefits, Uses and How to Eat Black Seed",
-    metaTitle: "Kalonji (کلونجی) Benefits in Urdu: Fayde, Shehad & Miqdar",
+    metaTitle: "Kalonji (Black Seed) Benefits in Urdu: کلونجی کے فائدے & Uses",
     description:
-      "Nigella seeds ko Urdu mein کلونجی (kalonji) kehte hain. Jaanein kalonji ke fayde, shehad ke sath kaise khayein, rozana miqdar aur asli kalonji ki pehchan.",
+      "Nigella seeds / black seed ko Urdu mein کلونجی (kalonji) kehte hain. Kalonji ke fayde, benefits, shehad ke sath uses, daily miqdar & asli pehchan.",
     urduTitle: "کلونجی کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-03",
+    updated: "2026-12-16",
     image: "/products/kalonji.jpg",
     imageAlt: "Kalonji (کلونجی) black seeds, Nigella sativa",
     intro: [
@@ -69,6 +71,16 @@ export const GUIDES: Guide[] = [
         paragraphs: [
           "For most adults, around half to one teaspoon of seeds a day as part of food is a common amount. More is not better: very large amounts can upset the stomach. If you are pregnant, take regular medication or have a medical condition, check with your doctor before using it as a supplement.",
         ],
+        table: {
+          caption: "Common daily uses and amounts of kalonji",
+          headers: ["Goal / Use", "How to Prepare", "Common Amount"],
+          rows: [
+            ["Morning routine", "Lightly crushed seeds mixed into 1 tsp honey", "1/4 to 1/2 teaspoon"],
+            ["Cooking & tarka", "Whole seeds tempered in hot oil for daal, sabzi or aloo", "1/2 teaspoon per dish"],
+            ["Naan & baking", "Sprinkled whole over dough before baking", "1/2 to 1 teaspoon"],
+            ["Achar (pickling)", "Mixed whole with saunf, methi dana and oil", "1 to 2 tablespoons per batch"],
+          ],
+        },
       },
       {
         heading: "How to check if kalonji is pure",
@@ -105,15 +117,16 @@ export const GUIDES: Guide[] = [
   {
     slug: "sonf-ke-fayde",
     title: "Sonf ke Fayde: Fennel Seeds Benefits, Sonf Water and Uses",
-    metaTitle: "Sonf (سونف) ke Fayde in Urdu: Sonf ka Pani & Asli Pehchan",
+    metaTitle: "Sonf (Fennel Seeds) Benefits in Urdu: سونف کے فائدے & Pani",
     description:
-      "Sonf (fennel seeds) ke fayde: hazma, gas aur saans ki taazgi. Sonf ka pani banane ka tareeqa, khane mein istemal, aur achi hari sonf ki pehchan.",
+      "Fennel seeds ko Urdu mein سونف (sonf) kehte hain. Jaanein sonf ke fayde & benefits: digestion, gas, sonf ka pani, uses & hari sonf ki pehchan.",
     urduTitle: "سونف کے فائدے",
     published: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-12-16",
     image: "/products/sonf.jpg",
     imageAlt: "Sonf (سونف) green fennel seeds",
     intro: [
+      "Quick answer: fennel seeds ko Urdu mein سونف (sonf) kaha jata hai. Khanay ke baad hazmay aur fresh breath ke liye sab se zyada istemal hone wale beej hain.",
       "Sonf is the little green seed served after meals at almost every Pakistani restaurant and dastarkhwan. Behind that habit is a long tradition of using fennel seeds for digestion and fresh breath.",
       "Here is what sonf is good for, how to make sonf water at home, and how to choose sonf that is fresh, green and fragrant.",
     ],
@@ -181,12 +194,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "chia-seeds-in-urdu",
     title: "Chia Seeds in Urdu: Benefits, How to Use and Chia Seeds for Weight Loss",
-    metaTitle: "Chia Seeds in Urdu (چیا سیڈز): Fayde, Use & Weight Loss",
+    metaTitle: "Chia Seeds in Urdu (چیا سیڈز) Meaning, Benefits & Weight Loss",
     description:
-      "Chia seeds ko Urdu mein چیا سیڈز hi kehte hain, yeh tukh malanga nahi. Jaanein fayde, bhigone ka tareeqa, weight loss ke liye chia water aur rozana miqdar.",
+      "Chia seeds ko Urdu mein چیا سیڈز hi kehte hain (tukh malanga se alag). Benefits, bhigone ka tareeqa, weight loss chia water & daily uses.",
     urduTitle: "چیا سیڈز کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-03",
+    updated: "2026-12-16",
     image: "/products/chia-seeds.jpg",
     imageAlt: "Chia seeds (چیا سیڈز) in a bowl",
     intro: [
@@ -200,6 +213,17 @@ export const GUIDES: Guide[] = [
         paragraphs: [
           "In Urdu, chia seeds are usually just called چیا سیڈز (chia seeds). They are often confused with tukh malanga (تخم ملنگا, basil seeds), which look similar but are a different plant. Chia seeds are oval and grey with speckles; tukh malanga is smaller, round and jet black.",
         ],
+        table: {
+          caption: "Chia seeds vs Tukh Malanga at a glance",
+          headers: ["Feature", "Chia Seeds (چیا سیڈز)", "Tukh Malanga (تخم ملنگا)"],
+          rows: [
+            ["Plant", "Salvia hispanica", "Sweet basil (Ocimum basilicum)"],
+            ["Appearance", "Oval, grey-white-black speckles", "Smaller, elliptical, jet black"],
+            ["Soaking time", "15–20 minutes (or overnight)", "3–5 minutes in cold water"],
+            ["Traditional taseer", "Neutral", "Cooling (popular in summer falooda & Rooh Afza)"],
+            ["Best nutrition strength", "Omega-3 (ALA), fibre & plant protein", "Digestive soluble fibre & quick hydration"],
+          ],
+        },
       },
       {
         heading: "Benefits of chia seeds",
@@ -257,15 +281,16 @@ export const GUIDES: Guide[] = [
   {
     slug: "badam-ke-fayde",
     title: "Badam ke Fayde: Almond Benefits, Soaked Badam and How Many to Eat",
-    metaTitle: "Badam (بادام) ke Fayde: Bheege Badam & Rozana Kitne Khayein",
+    metaTitle: "Badam (Almonds) Benefits in Urdu: بادام کے فائدے & Soaked Uses",
     description:
-      "Badam (almonds) ke fayde, bheege badam kyun behtar hain, rozana kitne khayein, doodh aur halwa mein istemal, aur meethe taaza badam ki pehchan.",
+      "Badam (almonds) benefits & fayde: bheege badam (soaked almonds) kyun behtar hain, rozana kitne khayein, milk & halwa uses, aur fresh badam pehchan.",
     urduTitle: "بادام کے فائدے",
     published: "2026-12-01",
-    updated: "2026-12-01",
+    updated: "2026-12-16",
     image: "/products/almonds.jpg",
     imageAlt: "Badam (بادام), whole almonds",
     intro: [
+      "Quick answer: almonds ko Urdu mein بادام (badam) kehte hain. Rozana 5 se 8 bheege aur chhilkay utaray hue badam khana sehatmand fats, vitamin E aur dimagh o jismani tawanai ke liye behtareen maana jata hai.",
       "Badam is the dry fruit most Pakistani families reach for first: a handful for children before school, soaked almonds for elders in the morning, and crushed badam in milk, halwa and sheer khurma.",
       "This guide explains what almonds are good for, how many to eat, why so many people soak them overnight, and how to tell fresh, sweet badam from old or bitter stock.",
     ],
@@ -338,15 +363,16 @@ export const GUIDES: Guide[] = [
   {
     slug: "akhrot-ke-fayde",
     title: "Akhrot ke Fayde: Walnut Benefits, How to Eat and Choose Akhrot",
-    metaTitle: "Akhrot (اخروٹ) ke Fayde: Rozana Kitne, Cap vs Giri & Pehchan",
+    metaTitle: "Akhrot (Walnuts) ke Fayde: Walnut Benefits, Cap vs Giri & Uses",
     description:
-      "Akhrot (walnuts) ke fayde, rozana kitne khayein, cap aur bina cap akhrot ka farq, sardiyon mein istemal, aur taaza aur baasi giri ki pehchan.",
+      "Akhrot (walnuts, اخروٹ) benefits & fayde: rozana kitne khayein, cap vs bina cap giri ka farq, winter uses, nutrition & fresh walnut pehchan.",
     urduTitle: "اخروٹ کے فائدے",
     published: "2026-12-01",
-    updated: "2026-12-01",
+    updated: "2026-12-16",
     image: "/products/walnuts.jpg",
     imageAlt: "Akhrot (اخروٹ), walnuts in shell",
     intro: [
+      "Quick answer: walnuts ko Urdu mein اخروٹ (akhrot) kehte hain. Rozana 2 se 4 sabit akhrot (20–30g giri) khana plant omega-3, antioxidants aur sardiyon mein garmaish aur tawanai ke liye mufeed hai.",
       "Akhrot is the winter dry fruit in most Pakistani homes. Cracked by the fire, mixed into panjiri, or eaten with honey, walnuts are what many families buy first when the cold sets in.",
       "This guide covers what walnuts are good for, how many to eat, the difference between cap and without-cap akhrot, and how to avoid stale kernels.",
     ],
@@ -372,6 +398,16 @@ export const GUIDES: Guide[] = [
         paragraphs: [
           "Akhrot with cap is the whole walnut in its shell. It keeps longer, is cheaper per kilo, and many people enjoy cracking it fresh. Without-cap akhrot (giri or kernels) is already shelled: more convenient and ready for cooking, but it should be eaten sooner because the oils go stale faster once exposed to air.",
         ],
+        table: {
+          caption: "Comparing in-shell (cap) walnuts and shelled giri",
+          headers: ["Factor", "With Cap (In-Shell)", "Without Cap (Giri / Kernels)"],
+          rows: [
+            ["Shelf life at home", "4–6 months in cool dry place", "4–6 weeks pantry (3–6 months refrigerated)"],
+            ["Convenience", "Needs cracking", "Ready to eat or chop into halwa & panjiri"],
+            ["Price per kg edible yield", "Cheaper upfront; shell adds weight", "Higher per kg; 100% edible kernel"],
+            ["Best for", "Winter snacking & gifting", "Cooking, baking, panjiri & busy mornings"],
+          ],
+        },
       },
       {
         heading: "Ways to use akhrot",
@@ -418,15 +454,16 @@ export const GUIDES: Guide[] = [
   {
     slug: "alsi-ke-fayde",
     title: "Alsi ke Fayde: Flax Seed Benefits and How to Eat Alsi",
-    metaTitle: "Alsi (السی) ke Fayde in Urdu: Flax Seeds, Miqdar & Istemal",
+    metaTitle: "Alsi (Flax Seeds) Benefits in Urdu: السی کے فائدے & Uses",
     description:
-      "Alsi (flax seeds) ke fayde, peesi hui alsi kyun behtar hai, rozana kitni khayein, aur roti, raita ya panjiri mein dalne ke aasan desi tareeqe.",
+      "Flax seeds ko Urdu mein السی (alsi) kehte hain. Alsi ke fayde & benefits: ground vs whole, daily miqdar, roti, raita & pinni mein uses.",
     urduTitle: "السی کے فائدے",
     published: "2026-12-01",
-    updated: "2026-12-01",
+    updated: "2026-12-16",
     image: "/products/flax-seeds.jpg",
     imageAlt: "Alsi (السی), flax seeds",
     intro: [
+      "Quick answer: flax seeds ko Urdu mein السی (alsi) kaha jata hai. Omega-3 aur fibre ke liye sardiyon mein alsi pinni, roti aur dahi mein istemal hoti hai.",
       "Alsi, or flax seed, is a small brown seed that has been part of Punjabi winter food for generations, especially in alsi pinni and panjiri. Today it is also popular with people looking for an easy fibre and omega-3 boost.",
       "This guide explains what alsi is good for, why you should grind it, how much to eat, and simple ways to use it every day.",
     ],
@@ -492,15 +529,16 @@ export const GUIDES: Guide[] = [
   {
     slug: "haldi-ke-fayde",
     title: "Haldi ke Fayde: Turmeric Benefits, Haldi Doodh and Pure Haldi",
-    metaTitle: "Haldi (ہلدی) ke Fayde in Urdu: Haldi Doodh & Asli Pehchan",
+    metaTitle: "Haldi (Turmeric) Benefits in Urdu: ہلدی کے فائدے & Doodh",
     description:
-      "Haldi (turmeric) ke fayde, haldi doodh banane ka tareeqa, kali mirch kyun zaroori hai, aur milawati haldi powder ki pehchan. Pakistani gharon ke liye guide.",
+      "Haldi (turmeric, ہلدی) benefits & fayde: haldi doodh recipe, kali mirch kyun zaroori hai, whole vs powder, aur pure haldi pehchan test.",
     urduTitle: "ہلدی کے فائدے",
     published: "2026-12-01",
-    updated: "2026-12-01",
+    updated: "2026-12-16",
     image: "/products/haldi-powder.jpg",
     imageAlt: "Haldi (ہلدی), turmeric powder",
     intro: [
+      "Quick answer: turmeric ko Urdu mein ہلدی (haldi) kaha jata hai. Curcumin ke fayde hasil karne ke liye haldi doodh mein ek chutki kali mirch zaroor dalein.",
       "Haldi is in almost every Pakistani salan, and haldi doodh is the first thing many mothers make when someone catches a cold. It gives food its golden colour and has a long place in traditional home remedies.",
       "This guide covers what haldi is known for, how to make haldi doodh, whole vs powder, and how to avoid the adulterated haldi that is common in loose markets.",
     ],
@@ -570,15 +608,16 @@ export const GUIDES: Guide[] = [
   {
     slug: "winter-dry-fruits-ke-fayde",
     title: "Winter Dry Fruits Guide: Badam, Akhrot, Pista, Kaju and Kishmish ke Fayde",
-    metaTitle: "Kaju, Badam, Pista, Akhrot Khane ke Fayde: Sardi Guide",
+    metaTitle: "Dry Fruits Benefits & Fayde: Badam, Akhrot, Pista, Kaju Guide",
     description:
-      "Badam, akhrot, pista, kaju aur kishmish khane ke fayde, rozana kitne khayein, bheege badam, aur sardiyon mein ache dry fruits kaise khareedein.",
+      "Winter dry fruits (خشک میوہ جات) benefits & fayde: badam, akhrot, pista, kaju aur kishmish rozana kitne khayein aur fresh kaise chunein.",
     urduTitle: "خشک میوہ جات کے فائدے",
     published: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-12-16",
     image: "/categories/dry-fruits.jpg",
     imageAlt: "Dry fruits: almonds, walnuts, pistachios, cashews and raisins",
     intro: [
+      "Quick answer: sardiyon ke mashhoor خشک میوہ جات (dry fruits) mein badam, akhrot, pista, kaju aur kishmish shamil hain. Rozana ek chhoti mutthi (lagbhag 30g) sada aur bina namak meva khana sehatmand aur balanced miqdar hai.",
       "When winter arrives in Pakistan, dry fruits come out in every home: badam for the children, akhrot by the heater, and a plate of mixed meva for guests. They are warming, filling and packed with nutrition.",
       "Here is what each dry fruit is good for, how much to eat in a day, and how to tell good quality from old or adulterated stock.",
     ],
@@ -618,6 +657,17 @@ export const GUIDES: Guide[] = [
         paragraphs: [
           "Dry fruits are nutritious but calorie-dense. For most adults, one small handful of mixed nuts (about 30 grams) a day is a healthy amount. Children need less. Choose plain, unsalted and unfried dry fruits for daily eating.",
         ],
+        table: {
+          caption: "Daily dry fruit portions and key nutrition",
+          headers: ["Dry Fruit", "Urdu Name", "Key Highlight", "Daily Portion (Adult)"],
+          rows: [
+            ["Almonds", "بادام (Badam)", "Vitamin E, magnesium, protein", "6–10 almonds (often soaked)"],
+            ["Walnuts", "اخروٹ (Akhrot)", "Plant Omega-3 (ALA), antioxidants", "2–4 walnut halves"],
+            ["Pistachios", "پستہ (Pista)", "Fibre, protein, lutein", "15–25 roasted/unsalted pistachios"],
+            ["Cashews", "کاجو (Kaju)", "Magnesium, zinc, creamy energy", "8–12 whole kernels"],
+            ["Raisins", "کشمش (Kishmish)", "Iron, natural quick energy", "1 tablespoon (15–20g)"],
+          ],
+        },
       },
       {
         heading: "How to buy good quality dry fruits",
@@ -649,15 +699,16 @@ export const GUIDES: Guide[] = [
   {
     slug: "ispaghol-chilka-ke-fayde",
     title: "Ispaghol Chilka ke Fayde: Psyllium Husk Benefits and How to Take It",
-    metaTitle: "Ispaghol Chilka (اسپغول) ke Fayde: Kaise Lein & Miqdar",
+    metaTitle: "Ispaghol Chilka Benefits (اسپغول کے فائدے) – Psyllium Uses",
     description:
-      "Ispaghol chilka (isabgol, psyllium husk) ke fayde, pani ya dahi ke sath kaise lein, sahi waqt aur miqdar, aur zaroori ehtiyaat. Aasan Urdu guide.",
+      "Ispaghol chilka (isabgol, psyllium husk) benefits & fayde: pani, milk ya dahi ke sath kaise lein, sahi waqt, dose aur ehtiyaat.",
     urduTitle: "اسپغول کے فائدے",
     published: "2026-11-29",
-    updated: "2026-11-29",
+    updated: "2026-12-16",
     image: "/products/ispaghol.jpg",
     imageAlt: "Ispaghol chilka (اسپغول چھلکا) psyllium husk",
     intro: [
+      "Quick answer: psyllium husk ko Urdu mein اسپغول چھلکا (ispaghol chilka) kehte hain. Qabz (constipation) ke liye 1 se 2 chamach pani ya neem-garam doodh mein foran pee lein, aur pait kharab ho to dahi (yogurt) ke sath lein.",
       "Ispaghol chilka, or psyllium husk, is a natural fibre found in almost every Pakistani home medicine cabinet. It is best known for keeping digestion regular.",
       "Here is how ispaghol works, the right way to take it, and the precautions to follow.",
     ],
@@ -685,6 +736,15 @@ export const GUIDES: Guide[] = [
           "Many people take it at night before bed, or 30 minutes before a meal.",
           "For an upset stomach, mix with a bowl of yogurt (dahi).",
         ],
+        table: {
+          caption: "Traditional ways to take ispaghol chilka",
+          headers: ["Goal", "Mix With", "Dose & Timing"],
+          rows: [
+            ["Relieving constipation (qabz)", "Full glass of lukewarm water or warm milk", "1–2 tsp before bed, drink immediately + 1 glass water"],
+            ["Settling loose stomach", "Fresh plain yogurt (dahi)", "1 tsp stirred well, eaten without extra water"],
+            ["Appetite & fibre support", "Full glass of room-temperature water", "1 tsp 30 minutes before meals"],
+          ],
+        },
       },
       {
         heading: "Precautions",
@@ -711,6 +771,180 @@ export const GUIDES: Guide[] = [
       },
     ],
     productIds: [24, 23, 9],
+  },
+  {
+    slug: "tukh-malanga-vs-chia-seeds",
+    title: "Chia Seeds vs Tukh Malanga in Urdu: Differences, Benefits and Uses",
+    metaTitle: "Chia Seeds vs Tukh Malanga Benefits & Uses in Urdu (Pakistan)",
+    description:
+      "Chia seeds vs tukh malanga (sabja) ka farq in Urdu: kaun sa weight loss aur garmi ke liye behtar hai, soak timing, taseer, aur nutrition.",
+    urduTitle: "چیا سیڈز بمقابلہ تخم ملنگا",
+    published: "2026-12-16",
+    updated: "2026-12-16",
+    image: "/products/chia-seeds.jpg",
+    imageAlt: "Chia seeds (چیا سیڈز) and black edible seeds comparison",
+    intro: [
+      "Quick answer: chia seeds (چیا سیڈز) aur tukh malanga (تخم ملنگا / basil seeds) ek hi cheez nahi hain. Chia oval aur grey-speckled beej hain jo omega-3 aur protein se bharpoor hain, jabke tukh malanga chhote kale beej hain jo 5 minute mein phool kar thandak dete hain.",
+      "Many shoppers in Pakistan buy tukh malanga thinking it is chia, or ask which seed works better for weight loss, digestion and summer heat.",
+      "This guide gives a side-by-side comparison so you can pick the right seed for your kitchen and routine.",
+    ],
+    sections: [
+      {
+        heading: "Side-by-side comparison: Chia Seeds vs Tukh Malanga",
+        table: {
+          caption: "Key differences between chia seeds and tukh malanga",
+          headers: ["Point", "Chia Seeds (چیا سیڈز)", "Tukh Malanga (تخم ملنگا)"],
+          rows: [
+            ["Botanical family", "Salvia hispanica (mint family)", "Ocimum basilicum (sweet basil)"],
+            ["Dry appearance", "Oval, grey, brown & white speckles", "Tiny, teardrop-shaped, solid jet black"],
+            ["Soak time in water", "15 to 20 minutes", "3 to 5 minutes"],
+            ["Swollen texture", "Dense gel throughout", "Translucent white halo around black core"],
+            ["Omega-3 & protein", "High plant Omega-3 (ALA) & protein", "Lower fat/protein; very high soluble fibre"],
+            ["Popular uses in Pakistan", "Oats, smoothies, breakfast water, pudding", "Lemon water, Rooh Afza, falooda, sharbat"],
+          ],
+        },
+      },
+      {
+        heading: "Which one should you choose?",
+        bullets: [
+          "Choose chia seeds for omega-3 fatty acids, plant protein, overnight oats, smoothies and longer fullness.",
+          "Choose tukh malanga for quick summer cooling drinks, shikanjabeen, falooda and fast hydration in 3–5 minutes.",
+          "Both provide helpful soluble fibre for digestion when soaked properly before drinking.",
+        ],
+      },
+      {
+        heading: "Safe soaking rule for both seeds",
+        paragraphs: [
+          "Never swallow a dry spoonful of either seed and chase it with water. Both expand rapidly when wet, so always soak 1 tablespoon in a full glass of water, milk or yogurt until fully gelled.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Are chia seeds called tukh malanga in Urdu?",
+        a: "No. Tukh malanga is basil seed (sabja). Chia seeds are called chia seeds (چیا سیڈز) in Urdu and come from a different plant.",
+      },
+      {
+        q: "Which is better for weight loss: chia or tukh malanga?",
+        a: "Both keep you full with soluble fibre, though chia adds more omega-3 and protein for breakfast bowls while tukh malanga makes a low-calorie summer drink.",
+      },
+      {
+        q: "Where can I buy pure imported chia seeds in Pakistan?",
+        a: "Nadeem Traders stocks cleaned, sealed chia seeds with daily market rates on our Chia Seeds page and nationwide Cash on Delivery.",
+      },
+    ],
+    productIds: [9, 11, 24],
+  },
+  {
+    slug: "asli-haldi-kalonji-dry-fruits-pehchan",
+    title: "Asli vs Nakli Spices & Dry Fruits: How to Check Purity at Home",
+    metaTitle: "Pure Haldi, Kalonji & Dry Fruits Purity Test: Benefits & Guide",
+    description:
+      "Asli haldi, kalonji, badam aur akhrot ki pehchan ghar par kaise karein: water test for turmeric, onion-seed vs kalonji, and fresh walnut checks.",
+    urduTitle: "اصلی مصالحے اور خشک میوہ جات کی پہچان",
+    published: "2026-12-16",
+    updated: "2026-12-16",
+    image: "/products/haldi-powder.jpg",
+    imageAlt: "Pure turmeric powder (ہلدی) and spices purity test",
+    intro: [
+      "Quick answer: asli haldi garam pani mein neeche baith kar halka peela rang deti hai (chamkeela rang ya tezi se ghulna milawat ki nishani hai). Asli kalonji beej matte black aur tikona hota hai jisay masalne par teekhi khushbu aati hai.",
+      "Loose open-sack spices and dry fruits are often mixed with artificial colour, starch, onion seed, or last season's rancid stock. Simple 30-second checks at home catch most common adulteration.",
+    ],
+    sections: [
+      {
+        heading: "Home purity tests for kitchen staples",
+        table: {
+          caption: "30-second kitchen checks for purity and freshness",
+          headers: ["Ingredient", "How Pure Stock Behaves", "Warning Sign of Adulteration / Old Stock"],
+          rows: [
+            ["Haldi (Turmeric)", "Settles in warm water with pale yellow tint; warm earthy smell", "Bright neon streaks in water or flat dusty odour"],
+            ["Kalonji (Black Seed)", "Matte triangular black seed; strong oregano-pepper aroma when crushed", "Shiny, smooth, odourless or mixed with brown/chaff dust"],
+            ["Badam (Almonds)", "Even light-brown kernel; sweet, crisp snap", "Shrivelled dark surface, powdery bottom dust, bitter taste"],
+            ["Akhrot (Walnuts)", "Light golden kernel; clean nut snap; mild aroma", "Dark oily giri, rubbery bend, or sharp paint-like smell"],
+            ["Zeera (Cumin)", "Whole seeds sink and keep shape when rubbed in wet palm", "Turns muddy, releases dark grey tint, or smells grassy"],
+          ],
+        },
+      },
+      {
+        heading: "Why sealed origin-labelled packs matter",
+        bullets: [
+          "Open sacks in damp weather absorb humidity and develop musty off-flavours quickly.",
+          "Look for clear origin details (for example Changa Manga turmeric, Syrian kalonji, Iranian pistachio) and food-grade sealed pouches.",
+          "Buy whole spices (sabut haldi, sabut kali mirch, sabut zeera) when you want maximum aroma and easy visual verification.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "How do I test if turmeric (haldi) has artificial colour?",
+        a: "Drop half a teaspoon into a glass of warm water without stirring fast. Pure haldi settles cleanly at the bottom leaving a pale yellow tint; bright streaks usually mean added dye.",
+      },
+      {
+        q: "How can I tell kalonji apart from onion seed?",
+        a: "Rub 4–5 seeds between your fingers. True Nigella sativa (kalonji) has a crisp peppery-oregano aroma and matte triangular grains.",
+      },
+      {
+        q: "How does Nadeem Traders prevent adulteration?",
+        a: "We source batch-graded stock through Faisalabad's Grain Market, state the origin on product pages, and seal packs in moisture-barrier pouches before PostEx or local dispatch.",
+      },
+    ],
+    productIds: [14, 12, 19],
+  },
+  {
+    slug: "dry-fruits-taseer-guide",
+    title: "Dry Fruits & Seeds Taseer Guide: Garm vs Thandi Taseer in Pakistan",
+    metaTitle: "Dry Fruits Taseer (Garm vs Thandi) Benefits & Uses in Pakistan",
+    description:
+      "Kaun se dry fruits aur beej garm ya thandi taseer rakhte hain: badam, akhrot, kaju, kishmish, ispaghol aur chia seeds ke uses aur garmi mein khane ka tarika.",
+    urduTitle: "خشک میوہ جات اور بیجوں کی تاثیر",
+    published: "2026-12-16",
+    updated: "2026-12-16",
+    image: "/categories/dry-fruits.jpg",
+    imageAlt: "Assorted dry fruits and edible seeds from Pakistan",
+    intro: [
+      "Quick answer: akhrot, pista, kaju aur alsi garm taseer mein shumar hote hain aur sardiyon mein pasand kiye jate hain, jabke ispaghol chilka aur bheege hue badam (chhilkay utar kar) halka aur muatadil ya thandak dene wala asar rakhte hain.",
+      "Understanding traditional taseer (warming vs cooling nature) helps Pakistani households adjust portions between winter chills and 40°C summers.",
+    ],
+    sections: [
+      {
+        heading: "Warming vs neutral/cooling staples at a glance",
+        table: {
+          caption: "Traditional taseer & seasonal way to eat common dry fruits and seeds",
+          headers: ["Item", "Urdu Name", "Traditional Taseer", "Best Seasonal Preparation"],
+          rows: [
+            ["Almonds", "بادام", "Mildly warm dry; lighter when soaked", "Soak overnight and peel in summer; eat dry or with milk in winter"],
+            ["Walnuts", "اخروٹ", "Warm", "2–4 halves in winter mornings or in panjiri"],
+            ["Pistachios & Cashews", "پستہ / کاجو", "Warm", "Keep portions small (15–20g) in warm months"],
+            ["Flax Seeds", "السی", "Warm", "Roasted ground alsi in pinni, roti, or winter yogurt"],
+            ["Sonf (Fennel)", "سونف", "Cooling / soothing", "Chew after meals year-round or brew cooling summer kahwa"],
+            ["Ispaghol Chilka", "اسپغول چھلکا", "Cooling", "Water, lassi, or dahi year-round for gentle digestion"],
+          ],
+        },
+      },
+      {
+        heading: "How to eat dry fruits safely in summer",
+        bullets: [
+          "Soak almonds (5–8 kernels) or raisins (1 tbsp) overnight in clean water before eating in the morning.",
+          "Cut warm nuts (walnuts, cashews) down to small garnish portions rather than large winter bowls.",
+          "Pair meals with cooling herbs and fibres like sonf or ispaghol in yogurt when weather heats up.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Can we eat badam (almonds) in hot summer weather?",
+        a: "Yes. Soak 5 to 8 almonds overnight, peel off the thin brown skin in the morning, and eat them with breakfast — this is the traditional Pakistani summer method.",
+      },
+      {
+        q: "Which seeds have a cooling taseer?",
+        a: "Sonf (fennel seeds), tukh malanga (basil seeds), and ispaghol chilka are traditionally considered cooling and gentle in summer.",
+      },
+      {
+        q: "Do soaked dry fruits still provide full nutrition?",
+        a: "Yes. Soaking softens the texture and makes almonds or raisins easier to chew and digest without losing their core minerals and healthy fats.",
+      },
+    ],
+    productIds: [1, 4, 10],
   },
 ];
 

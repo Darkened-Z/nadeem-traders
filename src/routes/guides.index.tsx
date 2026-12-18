@@ -1,16 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { GUIDES } from "../lib/guides";
+import { getPublicGuides } from "../lib/actions";
 import { breadcrumbJsonLd } from "../lib/structured-data";
 import { StoreLayout, useStoreData } from "../components/store-layout";
 
 export const Route = createFileRoute("/guides/")({
+  loader: () => getPublicGuides(),
   head: () => ({
     meta: [
-      { title: "Guides: Dry Fruits, Seeds & Spices Benefits | Nadeem Traders" },
-      { name: "description", content: "Kalonji ke fayde, sonf ke fayde, chia seeds in Urdu, winter dry fruits and ispaghol: practical guides to using dry fruits, seeds and spices at home." },
-      { property: "og:title", content: "Guides: Dry Fruits, Seeds & Spices Benefits | Nadeem Traders" },
-      { property: "og:description", content: "Kalonji ke fayde, sonf ke fayde, chia seeds in Urdu, winter dry fruits and ispaghol: practical guides to using dry fruits, seeds and spices at home." },
+      { title: "Dry Fruits, Seeds & Spices Guides – Benefits & Uses | Nadeem Traders" },
+      { name: "description", content: "Kalonji ke fayde, sonf ke fayde, chia seeds in Urdu, alsi, haldi, badam, akhrot, winter dry fruits and ispaghol: practical guides in English & Urdu." },
+      { property: "og:title", content: "Dry Fruits, Seeds & Spices Guides – Benefits & Uses | Nadeem Traders" },
+      { property: "og:description", content: "Kalonji ke fayde, sonf ke fayde, chia seeds in Urdu, alsi, haldi, badam, akhrot, winter dry fruits and ispaghol: practical guides in English & Urdu." },
       { "script:ld+json": breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Guides", path: "/guides" }]) },
     ],
   }),
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/guides/")({
 });
 
 function GuidesIndexPage() {
+  const guides = Route.useLoaderData();
   const { categories, products, currentUser } = useStoreData();
   return (
     <StoreLayout categories={categories} products={products} currentUser={currentUser}>
@@ -27,16 +29,17 @@ function GuidesIndexPage() {
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Practical guides on dry fruits, seeds and spices: what they are good for, how to use them at home, and how to buy
           good quality. Want today's rates? See the{" "}
-          <Link to={"/price-list" as any} className="font-semibold text-primary underline-offset-2 hover:underline">
+          <Link to="/price-list" className="font-semibold text-primary underline-offset-2 hover:underline">
             live price list
           </Link>
           .
         </p>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {GUIDES.map((g) => (
+          {guides.map((g) => (
             <Link
               key={g.slug}
-              to={`/guides/${g.slug}` as any}
+              to="/guides/$slug"
+              params={{ slug: g.slug }}
               className="group flex flex-col overflow-hidden rounded-sm border border-border bg-card transition-shadow hover:shadow-md"
             >
               <div className="aspect-[4/3] overflow-hidden bg-muted">

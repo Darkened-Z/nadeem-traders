@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Loader2, TrendingUp, ShoppingCart, DollarSign, CheckCircle2, Package, Clock } from "lucide-react";
+import { AlertCircle, Loader2, TrendingUp, ShoppingCart, DollarSign, CheckCircle2 } from "lucide-react";
 import { adminGetAnalytics } from "../lib/admin";
+import { adminGetCheckoutIssues } from "../lib/visitor-analytics";
 import { useAdminQuery } from "../components/admin-shell";
 import { Badge, Card, EmptyState, PageHeader } from "../components/admin-ui";
 
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/admin/analytics")({
 
 function AnalyticsPage() {
   const { data, isLoading } = useAdminQuery(["analytics"], () => adminGetAnalytics());
+  const checkoutIssues = useAdminQuery(["checkout-issues", 30], () => adminGetCheckoutIssues({ data: { days: 30 } }));
 
   if (isLoading || !data) {
     return <Loader2 className="mx-auto mt-20 h-6 w-6 animate-spin text-[#616161]" />;
@@ -154,6 +156,80 @@ function AnalyticsPage() {
               ))}
             </tbody>
           </table>
+        )}
+      </Card>
+
+      {/* Abandoned Checkout & Failed Orders Feed */}
+      <Card title="Abandoned Checkouts &amp; Failed Orders (Last 30 Days)" className="mt-6">
+        {checkoutIssues.isLoading ? (
+          <Loader2 className="mx-auto my-8 h-5 w-5 animate-spin text-[#616161]" />
+        ) : !checkoutIssues.data || !checkoutIssues.data.configured ? (
+          <p className="py-6 text-center text-xs text-[#8A8A8A]">
+            Connect PostHog (`POSTHOG_PERSONAL_API_KEY` + `POSTHOG_PROJECT_ID`) to monitor abandoned checkouts and failed order attempts here.
+          </p>
+        ) : (
+          <div className="space-y-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="rounded-lg border border-[#EBEBEB] p-3">
+                <p className="text-[11px] font-medium text-[#616161]">Abandoned Checkouts</p>
+                <p className="mt-1 text-xl font-bold tabular-nums text-[#303030]">
+                  {checkoutIssues.data.abandonedCount.toLocaleString()}
+                </p>
+              </div>
+              <div className="rounded-lg border border-[#EBEBEB] p-3">
+                <p className="text-[11px] font-medium text-[#616161]">Failed Order Submits</p>
+                <p className="mt-1 text-xl font-bold tabular-nums text-[#C70A24]">
+                  {checkoutIssues.data.failedCount.toLocaleString()}
+                </p>
+              </div>
+              <div className="col-span-2 rounded-lg border border-[#EBEBEB] p-3 sm:col-span-1">
+                <p className="text-[11px] font-medium text-[#616161]">Top Drop-off Field</p>
+                <p className="mt-1 truncate text-sm font-bold text-[#303030]">
+                  {checkoutIssues.data.abandonedFields[0]?.name ?? "None"}
+                </p>
+              </div>
+            </div>
+
+            {checkoutIssues.data.recent.length === 0 ? (
+              <p className="py-4 text-center text-xs text-[#8A8A8A]">
+                No abandoned checkouts or failed orders recorded in the last 30 days.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-[#EBEBEB] font-semibold text-[#616161]">
+                    <tr>
+                      <th className="py-2 pr-3">Time (PKT)</th>
+                      <th className="py-2 pr-3">Event</th>
+                      <th className="py-2 pr-3">Field / Reason</th>
+                      <th className="py-2 pr-3">Page</th>
+                      <th className="py-2 pr-3">Device</th>
+                      <th className="py-2 text-right">Cart Value</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EBEBEB]">
+                    {checkoutIssues.data.recent.map((ev, idx) => (
+                      <tr key={`${ev.ts}-${idx}`} className="hover:bg-[#FAFAFA]">
+                        <td className="py-2 pr-3 whitespace-nowrap tabular-nums text-[#616161]">{ev.ts}</td>
+                        <td className="py-2 pr-3">
+                          <Badge tone={ev.event === "order_failed" ? "critical" : "warning"}>
+                            <AlertCircle className="mr-1 inline h-3 w-3" />
+                            {ev.event === "order_failed" ? "Failed Order" : "Abandoned"}
+                          </Badge>
+                        </td>
+                        <td className="py-2 pr-3 font-medium text-[#303030]">{ev.detail}</td>
+                        <td className="max-w-[10rem] truncate py-2 pr-3 text-[#616161]">{ev.path}</td>
+                        <td className="py-2 pr-3 text-[#616161]">{ev.device}</td>
+                        <td className="py-2 text-right tabular-nums font-medium">
+                          {ev.value > 0 ? `Rs. ${ev.value.toLocaleString("en-PK")}` : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         )}
       </Card>
     </>

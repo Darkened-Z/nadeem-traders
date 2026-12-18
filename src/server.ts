@@ -59,12 +59,51 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+const PORTAL_SHORT_PATHS = new Set(["/channels", "/tasks", "/reports", "/team"]);
+
+function isPortalHost(request: Request): boolean {
+  const host = (request.headers.get("x-forwarded-host") || request.headers.get("host") || "")
+    .split(":")[0]
+    .toLowerCase();
+  return host.startsWith("portal.");
+}
+
+function handlePortalHost(request: Request): Response | null {
+  if (!isPortalHost(request)) return null;
+
+  const url = new URL(request.url);
+  if (url.pathname === "/robots.txt") {
+    return new Response("User-agent: *\nDisallow: /\n", {
+      headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" },
+    });
+  }
+  if (url.pathname === "/" || url.pathname === "") {
+    return Response.redirect(new URL(`/portal${url.search}`, url.origin), 302);
+  }
+  if (PORTAL_SHORT_PATHS.has(url.pathname)) {
+    return Response.redirect(new URL(`/portal${url.pathname}${url.search}`, url.origin), 302);
+  }
+  return null;
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const portalRedirect = handlePortalHost(request);
+      if (portalRedirect) return portalRedirect;
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      if (isPortalHost(request)) {
+        const headers = new Headers(normalized.headers);
+        headers.set("X-Robots-Tag", "noindex, nofollow");
+        return new Response(normalized.body, {
+          status: normalized.status,
+          statusText: normalized.statusText,
+          headers,
+        });
+      }
+      return normalized;
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
