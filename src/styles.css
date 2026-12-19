@@ -416,16 +416,18 @@
   }
 }
 
-/* GoHighLevel-inspired Team Workspace Portal Theme & Animations */
+/* Unified Team Workspace & Admin Portal Theme & Animations */
 .ghl-portal {
-  --ghl-sidebar: #111827;
-  --ghl-sidebar-hover: #1e293b;
-  --ghl-sidebar-border: rgba(255, 255, 255, 0.08);
-  --ghl-blue: #155eef;
-  --ghl-blue-hover: #004eeb;
-  --ghl-blue-soft: #eff4ff;
-  --ghl-canvas: #f4f7fb;
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ghl-sidebar: #ebebeb;
+  --ghl-sidebar-hover: rgba(255, 255, 255, 0.6);
+  --ghl-sidebar-border: rgba(0, 0, 0, 0.06);
+  --ghl-primary: #303030;
+  --ghl-primary-hover: #1a1a1a;
+  --ghl-emerald: #0b4a36;
+  --ghl-emerald-soft: #edf5f1;
+  --ghl-gold: #c9a24a;
+  --ghl-canvas: #f1f1f1;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 @keyframes ghl-fade-up {
@@ -463,13 +465,13 @@
 
 @keyframes ghl-pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(21, 94, 239, 0.45);
+    box-shadow: 0 0 0 0 rgba(11, 74, 54, 0.45);
   }
   70% {
-    box-shadow: 0 0 0 8px rgba(21, 94, 239, 0);
+    box-shadow: 0 0 0 8px rgba(11, 74, 54, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(21, 94, 239, 0);
+    box-shadow: 0 0 0 0 rgba(11, 74, 54, 0);
   }
 }
 
@@ -487,16 +489,16 @@
 
 .ghl-card {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 12px;
+  box-shadow: 0 1px 0 0 rgba(26, 26, 26, 0.07);
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
 }
 
 .ghl-card-interactive:hover {
   transform: translateY(-2px);
-  border-color: #cbd5e1;
-  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+  border-color: rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 20px -6px rgba(26, 26, 26, 0.09), 0 1px 2px rgba(26, 26, 26, 0.05);
 }
 
 .ghl-live-dot {

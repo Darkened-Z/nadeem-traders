@@ -35,17 +35,17 @@ export const Route = createFileRoute("/portal/tasks")({
 });
 
 const COLUMNS: Array<{ status: PortalTaskStatus; label: string; accent: string }> = [
-  { status: "todo", label: "To Do", accent: "border-t-slate-400" },
-  { status: "in_progress", label: "In Progress", accent: "border-t-[#155EEF]" },
-  { status: "blocked", label: "Blocked", accent: "border-t-rose-500" },
-  { status: "done", label: "Completed", accent: "border-t-emerald-500" },
+  { status: "todo", label: "To Do", accent: "border-t-[#616161]" },
+  { status: "in_progress", label: "In Progress", accent: "border-t-[#C9A24A]" },
+  { status: "blocked", label: "Blocked", accent: "border-t-[#C70A24]" },
+  { status: "done", label: "Completed", accent: "border-t-[#0B4A36]" },
 ];
 
 const PRIORITY_BADGE: Record<PortalPriority, string> = {
-  urgent: "bg-rose-50 text-rose-700 ring-rose-200",
-  high: "bg-amber-50 text-amber-700 ring-amber-200",
-  medium: "bg-blue-50 text-blue-700 ring-blue-200",
-  low: "bg-slate-100 text-slate-600 ring-slate-200",
+  urgent: "bg-[#FEE8EB] text-[#8E0B21] ring-[#8E0B21]/15",
+  high: "bg-[#FFEB78] text-[#4F4700] ring-[#4F4700]/15",
+  medium: "bg-[#FDF8EC] text-[#7A5D18] ring-[#C9A24A]/35",
+  low: "bg-[#EBEBEB] text-[#4A4A4A] ring-black/10",
 };
 
 function PortalTasksPage() {
@@ -57,7 +57,11 @@ function PortalTasksPage() {
   const [assigneeFilter, setAssigneeFilter] = useState<string>("all");
   const [deptFilter, setDeptFilter] = useState<string>("all");
 
-  const query = usePortalQuery(["tasks", date], () => portalListTasks({ data: { date, scope: "day" } }), 20_000);
+  const query = usePortalQuery(
+    ["tasks", date],
+    () => portalListTasks({ data: { date, scope: "day" } }),
+    20_000,
+  );
   const team = useMemo(() => query.data?.team ?? [], [query.data]);
   const tasks = useMemo(() => query.data?.tasks ?? [], [query.data]);
   const templates = useMemo(() => query.data?.templates ?? [], [query.data]);
@@ -94,7 +98,12 @@ function PortalTasksPage() {
   const filteredTasks = useMemo(() => {
     return tasks.filter((t) => {
       if (assigneeFilter === "mine" && t.assignee_id !== actorUid) return false;
-      if (assigneeFilter !== "all" && assigneeFilter !== "mine" && String(t.assignee_id) !== assigneeFilter) return false;
+      if (
+        assigneeFilter !== "all" &&
+        assigneeFilter !== "mine" &&
+        String(t.assignee_id) !== assigneeFilter
+      )
+        return false;
       if (deptFilter !== "all" && t.department !== deptFilter) return false;
       return true;
     });
@@ -119,7 +128,11 @@ function PortalTasksPage() {
     if (!blockerTarget) return;
     try {
       await portalUpdateTaskStatus({
-        data: { id: blockerTarget.id, status: "blocked", blockerNote: blockerNote.trim() || "Needs attention" },
+        data: {
+          id: blockerTarget.id,
+          status: "blocked",
+          blockerNote: blockerNote.trim() || "Needs attention",
+        },
       });
       toast.info("Blocker flagged for team leads");
       setBlockerTarget(null);
@@ -244,7 +257,7 @@ function PortalTasksPage() {
   if (query.isLoading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-7 w-7 animate-spin text-[#155EEF]" />
+        <Loader2 className="h-7 w-7 animate-spin text-[#0B4A36]" />
       </div>
     );
   }
@@ -258,14 +271,20 @@ function PortalTasksPage() {
             {[
               { id: "board" as const, label: "Kanban Board", icon: Kanban },
               { id: "list" as const, label: "List View", icon: ListChecks },
-              { id: "templates" as const, label: `Daily Auto-Tasks (${templates.length})`, icon: Repeat },
+              {
+                id: "templates" as const,
+                label: `Daily Auto-Tasks (${templates.length})`,
+                icon: Repeat,
+              },
             ].map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                  tab === t.id ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+                  tab === t.id
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <t.icon className="h-3.5 w-3.5" /> {t.label}
@@ -288,7 +307,7 @@ function PortalTasksPage() {
               <select
                 value={assigneeFilter}
                 onChange={(e) => setAssigneeFilter(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-[#155EEF]"
+                className="rounded-lg border border-[#D4D4D4] bg-white px-2.5 py-1.5 text-xs font-medium text-[#303030] outline-none focus:border-[#303030]"
               >
                 <option value="all">All team members</option>
                 <option value="mine">Assigned to me</option>
@@ -302,7 +321,7 @@ function PortalTasksPage() {
               <select
                 value={deptFilter}
                 onChange={(e) => setDeptFilter(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-[#155EEF]"
+                className="rounded-lg border border-[#D4D4D4] bg-white px-2.5 py-1.5 text-xs font-medium text-[#303030] outline-none focus:border-[#303030]"
               >
                 <option value="all">All departments</option>
                 {PORTAL_DEPARTMENTS.map((d) => (
@@ -320,7 +339,7 @@ function PortalTasksPage() {
             <button
               type="button"
               onClick={() => setShowTemplate(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#155EEF] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#004EEB]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#303030] px-3.5 py-2 text-xs font-semibold text-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] transition hover:bg-[#1A1A1A]"
             >
               <Plus className="h-3.5 w-3.5" /> Add Daily Schedule
             </button>
@@ -328,7 +347,7 @@ function PortalTasksPage() {
             <button
               type="button"
               onClick={() => setShowAssign(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#155EEF] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#004EEB]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#303030] px-3.5 py-2 text-xs font-semibold text-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] transition hover:bg-[#1A1A1A]"
             >
               <Plus className="h-3.5 w-3.5" /> {isLead ? "Assign Work" : "Add Task"}
             </button>
@@ -348,7 +367,9 @@ function PortalTasksPage() {
                 style={{ animationDelay: `${colIdx * 45}ms` }}
               >
                 <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">{col.label}</h3>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    {col.label}
+                  </h3>
                   <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold tabular-nums text-slate-600">
                     {items.length}
                   </span>
@@ -365,7 +386,7 @@ function PortalTasksPage() {
                       return (
                         <div
                           key={t.id}
-                          className="rounded-xl border border-slate-200/90 bg-white p-3 shadow-xs transition-all hover:border-[#155EEF]/40 hover:shadow-md"
+                          className="rounded-xl border border-black/[0.08] bg-white p-3 shadow-xs transition-all hover:border-[#0B4A36]/40 hover:shadow-md"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <span
@@ -384,8 +405,14 @@ function PortalTasksPage() {
                               </button>
                             )}
                           </div>
-                          <p className="mt-2 text-[13px] font-semibold leading-snug text-slate-900">{t.title}</p>
-                          {t.description && <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{t.description}</p>}
+                          <p className="mt-2 text-[13px] font-semibold leading-snug text-slate-900">
+                            {t.title}
+                          </p>
+                          {t.description && (
+                            <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+                              {t.description}
+                            </p>
+                          )}
                           {t.blocker_note && t.status === "blocked" && (
                             <div className="mt-2 flex items-start gap-1 rounded-lg bg-rose-50 px-2 py-1.5 text-[11px] font-medium text-rose-700">
                               <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" /> {t.blocker_note}
@@ -406,7 +433,7 @@ function PortalTasksPage() {
                                   key={nextCol.status}
                                   type="button"
                                   onClick={() => setStatus(t, nextCol.status)}
-                                  className="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600 transition hover:bg-[#155EEF] hover:text-white"
+                                  className="rounded-md bg-[#EBEBEB] px-2 py-1 text-[10px] font-semibold text-[#4A4A4A] transition hover:bg-[#303030] hover:text-white"
                                 >
                                   → {nextCol.label}
                                 </button>
@@ -444,14 +471,18 @@ function PortalTasksPage() {
                   <td className="px-4 py-3">
                     <p className="font-semibold text-slate-900">{t.title}</p>
                     {t.blocker_note && t.status === "blocked" && (
-                      <p className="mt-0.5 text-[11px] font-medium text-rose-600">Blocker: {t.blocker_note}</p>
+                      <p className="mt-0.5 text-[11px] font-medium text-rose-600">
+                        Blocker: {t.blocker_note}
+                      </p>
                     )}
                   </td>
                   <td className="px-3 py-3 font-medium text-slate-700">{t.assignee_name}</td>
                   <td className="px-3 py-3 text-slate-500">{t.department}</td>
                   <td className="px-3 py-3 tabular-nums text-slate-500">{t.due_time || "—"}</td>
                   <td className="px-3 py-3">
-                    <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ring-1 ${PRIORITY_BADGE[t.priority]}`}>
+                    <span
+                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ring-1 ${PRIORITY_BADGE[t.priority]}`}
+                    >
                       {t.priority}
                     </span>
                   </td>
@@ -460,7 +491,7 @@ function PortalTasksPage() {
                       disabled={!isLead && t.assignee_id !== actorUid}
                       value={t.status}
                       onChange={(e) => setStatus(t, e.target.value as PortalTaskStatus)}
-                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 outline-none focus:border-[#155EEF]"
+                      className="rounded-lg border border-[#D4D4D4] bg-white px-2.5 py-1 text-xs font-semibold text-[#303030] outline-none focus:border-[#303030]"
                     >
                       <option value="todo">To Do</option>
                       <option value="in_progress">In Progress</option>
@@ -481,30 +512,44 @@ function PortalTasksPage() {
           <div className="mb-4">
             <h3 className="text-base font-bold text-slate-900">Recurring Daily Role Schedules</h3>
             <p className="text-xs text-slate-500">
-              Active schedules automatically spawn fresh tasks every morning (PKT) for matching roles or specific teammates.
+              Active schedules automatically spawn fresh tasks every morning (PKT) for matching
+              roles or specific teammates.
             </p>
           </div>
           <div className="space-y-2.5">
             {templates.map((tpl) => {
-              const targetMember = tpl.assigned_user_id != null ? team.find((m) => m.id === tpl.assigned_user_id) : null;
+              const targetMember =
+                tpl.assigned_user_id != null
+                  ? team.find((m) => m.id === tpl.assigned_user_id)
+                  : null;
               return (
                 <div
                   key={tpl.id}
                   className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 ${
-                    tpl.active ? "border-slate-200 bg-white" : "border-slate-100 bg-slate-50 opacity-65"
+                    tpl.active
+                      ? "border-slate-200 bg-white"
+                      : "border-slate-100 bg-slate-50 opacity-65"
                   }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-[13px] font-bold text-slate-900">{tpl.title}</p>
-                      <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase ring-1 ${PRIORITY_BADGE[tpl.priority]}`}>
+                      <span
+                        className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase ring-1 ${PRIORITY_BADGE[tpl.priority]}`}
+                      >
                         {tpl.priority}
                       </span>
-                      <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#155EEF]">
-                        {targetMember ? targetMember.name : tpl.assigned_role ? `All ${tpl.assigned_role}s` : "Whole Team"}
+                      <span className="rounded-md bg-[#EDF5F1] px-2 py-0.5 text-[10px] font-semibold text-[#0B4A36]">
+                        {targetMember
+                          ? targetMember.name
+                          : tpl.assigned_role
+                            ? `All ${tpl.assigned_role}s`
+                            : "Whole Team"}
                       </span>
                     </div>
-                    {tpl.description && <p className="mt-1 text-xs text-slate-500">{tpl.description}</p>}
+                    {tpl.description && (
+                      <p className="mt-1 text-xs text-slate-500">{tpl.description}</p>
+                    )}
                     <p className="mt-1 text-[11px] text-slate-400">
                       {tpl.department} {tpl.due_time ? `· Target time ${tpl.due_time} PKT` : ""}
                     </p>
@@ -515,7 +560,9 @@ function PortalTasksPage() {
                         type="button"
                         onClick={() => toggleTemplateActive(tpl)}
                         className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
-                          tpl.active ? "bg-emerald-50 text-emerald-700" : "bg-slate-200 text-slate-600"
+                          tpl.active
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-slate-200 text-slate-600"
                         }`}
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" /> {tpl.active ? "Active" : "Paused"}
@@ -539,40 +586,53 @@ function PortalTasksPage() {
       {/* Assign Task Modal */}
       {showAssign && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4 backdrop-blur-[2px]">
-          <form onSubmit={handleAssign} className="ghl-pop-in w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+          <form
+            onSubmit={handleAssign}
+            className="ghl-pop-in w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4"
+          >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">Assign Daily Task ({date})</h3>
-              <button type="button" onClick={() => setShowAssign(false)} className="text-slate-400 hover:text-slate-700">
+              <button
+                type="button"
+                onClick={() => setShowAssign(false)}
+                className="text-slate-400 hover:text-slate-700"
+              >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Task Title *</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Task Title *
+              </label>
               <input
                 required
                 value={assignForm.title}
                 onChange={(e) => setAssignForm({ ...assignForm, title: e.target.value })}
                 placeholder="e.g. Call PostEx hub about pending Karachi parcels"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF]"
+                className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Details / Checklist</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Details / Checklist
+              </label>
               <textarea
                 rows={2}
                 value={assignForm.description}
                 onChange={(e) => setAssignForm({ ...assignForm, description: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF]"
+                className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030]"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               {isLead && (
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Assign To</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Assign To
+                  </label>
                   <select
                     value={assignForm.assigneeId}
                     onChange={(e) => setAssignForm({ ...assignForm, assigneeId: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF]"
+                    className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030]"
                   >
                     <option value="">Myself</option>
                     {team.map((m) => (
@@ -584,11 +644,13 @@ function PortalTasksPage() {
                 </div>
               )}
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Department</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Department
+                </label>
                 <select
                   value={assignForm.department}
                   onChange={(e) => setAssignForm({ ...assignForm, department: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF]"
+                  className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030]"
                 >
                   {PORTAL_DEPARTMENTS.map((d) => (
                     <option key={d} value={d}>
@@ -601,8 +663,10 @@ function PortalTasksPage() {
                 <label className="mb-1 block text-xs font-semibold text-slate-700">Priority</label>
                 <select
                   value={assignForm.priority}
-                  onChange={(e) => setAssignForm({ ...assignForm, priority: e.target.value as PortalPriority })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF]"
+                  onChange={(e) =>
+                    setAssignForm({ ...assignForm, priority: e.target.value as PortalPriority })
+                  }
+                  className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030]"
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -611,12 +675,14 @@ function PortalTasksPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Due Time (PKT)</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Due Time (PKT)
+                </label>
                 <input
                   type="time"
                   value={assignForm.dueTime}
                   onChange={(e) => setAssignForm({ ...assignForm, dueTime: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF]"
+                  className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030]"
                 />
               </div>
             </div>
@@ -631,7 +697,7 @@ function PortalTasksPage() {
               <button
                 type="submit"
                 disabled={savingTask}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#155EEF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004EEB]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#303030] px-4 py-2 text-xs font-semibold text-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-[#1A1A1A]"
               >
                 {savingTask && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Save Task
               </button>
@@ -643,40 +709,53 @@ function PortalTasksPage() {
       {/* Recurring Template Modal */}
       {showTemplate && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4 backdrop-blur-[2px]">
-          <form onSubmit={handleSaveTemplate} className="ghl-pop-in w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+          <form
+            onSubmit={handleSaveTemplate}
+            className="ghl-pop-in w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4"
+          >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">New Daily Recurring Schedule</h3>
-              <button type="button" onClick={() => setShowTemplate(false)} className="text-slate-400 hover:text-slate-700">
+              <button
+                type="button"
+                onClick={() => setShowTemplate(false)}
+                className="text-slate-400 hover:text-slate-700"
+              >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Daily Task Title *</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Daily Task Title *
+              </label>
               <input
                 required
                 value={tplForm.title}
                 onChange={(e) => setTplForm({ ...tplForm, title: e.target.value })}
                 placeholder="e.g. Verify all PostEx tracking numbers sent by 5 PM"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF]"
+                className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Instructions</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Instructions
+              </label>
               <textarea
                 rows={2}
                 value={tplForm.description}
                 onChange={(e) => setTplForm({ ...tplForm, description: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF]"
+                className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030]"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Assign By Role</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Assign By Role
+                </label>
                 <select
                   value={tplForm.assignedRole}
                   disabled={Boolean(tplForm.assignedUserId)}
                   onChange={(e) => setTplForm({ ...tplForm, assignedRole: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF] disabled:opacity-50"
+                  className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030] disabled:opacity-50"
                 >
                   <option value="staff">Staff</option>
                   <option value="manager">Manager</option>
@@ -685,11 +764,13 @@ function PortalTasksPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Or Specific Member</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Or Specific Member
+                </label>
                 <select
                   value={tplForm.assignedUserId}
                   onChange={(e) => setTplForm({ ...tplForm, assignedUserId: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF]"
+                  className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030]"
                 >
                   <option value="">Use role above</option>
                   {team.map((m) => (
@@ -700,11 +781,13 @@ function PortalTasksPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Department</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Department
+                </label>
                 <select
                   value={tplForm.department}
                   onChange={(e) => setTplForm({ ...tplForm, department: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF]"
+                  className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030]"
                 >
                   {PORTAL_DEPARTMENTS.map((d) => (
                     <option key={d} value={d}>
@@ -714,12 +797,14 @@ function PortalTasksPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Daily Due Time</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Daily Due Time
+                </label>
                 <input
                   type="time"
                   value={tplForm.dueTime}
                   onChange={(e) => setTplForm({ ...tplForm, dueTime: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF]"
+                  className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030]"
                 />
               </div>
             </div>
@@ -734,7 +819,7 @@ function PortalTasksPage() {
               <button
                 type="submit"
                 disabled={savingTpl}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#155EEF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004EEB]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#303030] px-4 py-2 text-xs font-semibold text-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-[#1A1A1A]"
               >
                 {savingTpl && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Save Daily Schedule
               </button>
@@ -746,8 +831,13 @@ function PortalTasksPage() {
       {/* Blocker Note Modal */}
       {blockerTarget && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4 backdrop-blur-[2px]">
-          <form onSubmit={confirmBlocker} className="ghl-pop-in w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
-            <h3 className="text-base font-bold text-rose-700">Flag Blocker: {blockerTarget.title}</h3>
+          <form
+            onSubmit={confirmBlocker}
+            className="ghl-pop-in w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4"
+          >
+            <h3 className="text-base font-bold text-rose-700">
+              Flag Blocker: {blockerTarget.title}
+            </h3>
             <textarea
               required
               rows={3}

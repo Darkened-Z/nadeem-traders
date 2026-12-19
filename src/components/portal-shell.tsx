@@ -1,5 +1,12 @@
 import { Link, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
-import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
@@ -21,13 +28,10 @@ import {
   Menu,
   MessageSquareQuote,
   Package,
-  PanelLeftClose,
-  PanelLeftOpen,
   SearchCheck,
   Settings,
   ShieldCheck,
   ShoppingCart,
-  Sparkles,
   Tags,
   Ticket,
   Users,
@@ -126,7 +130,14 @@ type UnifiedNavItem = {
   icon: NavIcon;
   exact?: boolean;
   permission: AdminPermission;
-  badgeKey?: "unread" | "tasks" | "report" | "pendingOrders" | "totalProducts" | "openMessages" | "pendingReviews";
+  badgeKey?:
+    | "unread"
+    | "tasks"
+    | "report"
+    | "pendingOrders"
+    | "totalProducts"
+    | "openMessages"
+    | "pendingReviews";
   badgeTone?: "blue" | "alert" | "neutral";
 };
 
@@ -134,10 +145,36 @@ const NAV_GROUPS: Array<{ title: string; items: UnifiedNavItem[] }> = [
   {
     title: "Team Workspace",
     items: [
-      { to: "/portal", label: "Command Center", icon: LayoutDashboard, exact: true, permission: "overview" },
-      { to: "/portal/channels", label: "Channels & Chat", icon: Hash, permission: "overview", badgeKey: "unread", badgeTone: "blue" },
-      { to: "/portal/tasks", label: "Daily Work & Tasks", icon: CheckSquare, permission: "overview", badgeKey: "tasks", badgeTone: "neutral" },
-      { to: "/portal/reports", label: "Daily Reports", icon: ClipboardCheck, permission: "overview", badgeKey: "report" },
+      {
+        to: "/portal",
+        label: "Command Center",
+        icon: LayoutDashboard,
+        exact: true,
+        permission: "overview",
+      },
+      {
+        to: "/portal/channels",
+        label: "Channels & Chat",
+        icon: Hash,
+        permission: "overview",
+        badgeKey: "unread",
+        badgeTone: "blue",
+      },
+      {
+        to: "/portal/tasks",
+        label: "Daily Work & Tasks",
+        icon: CheckSquare,
+        permission: "overview",
+        badgeKey: "tasks",
+        badgeTone: "neutral",
+      },
+      {
+        to: "/portal/reports",
+        label: "Daily Reports",
+        icon: ClipboardCheck,
+        permission: "overview",
+        badgeKey: "report",
+      },
       { to: "/portal/team", label: "Team & Roles", icon: Users, permission: "overview" },
     ],
   },
@@ -145,7 +182,14 @@ const NAV_GROUPS: Array<{ title: string; items: UnifiedNavItem[] }> = [
     title: "Sales",
     items: [
       { to: "/admin", label: "Store Overview", icon: Home, exact: true, permission: "overview" },
-      { to: "/admin/orders", label: "Orders", icon: ShoppingCart, permission: "orders", badgeKey: "pendingOrders", badgeTone: "alert" },
+      {
+        to: "/admin/orders",
+        label: "Orders",
+        icon: ShoppingCart,
+        permission: "orders",
+        badgeKey: "pendingOrders",
+        badgeTone: "alert",
+      },
       { to: "/admin/rates", label: "Daily Rates", icon: Coins, permission: "rates" },
       { to: "/admin/coupons", label: "Coupons", icon: Ticket, permission: "coupons" },
       { to: "/admin/customers", label: "Customers", icon: Users, permission: "customers" },
@@ -154,7 +198,14 @@ const NAV_GROUPS: Array<{ title: string; items: UnifiedNavItem[] }> = [
   {
     title: "Catalog",
     items: [
-      { to: "/admin/products", label: "Products", icon: Package, permission: "catalog", badgeKey: "totalProducts", badgeTone: "neutral" },
+      {
+        to: "/admin/products",
+        label: "Products",
+        icon: Package,
+        permission: "catalog",
+        badgeKey: "totalProducts",
+        badgeTone: "neutral",
+      },
       { to: "/admin/categories", label: "Categories", icon: Tags, permission: "catalog" },
       { to: "/admin/guides", label: "Guides & SEO CMS", icon: BookOpen, permission: "catalog" },
     ],
@@ -162,15 +213,34 @@ const NAV_GROUPS: Array<{ title: string; items: UnifiedNavItem[] }> = [
   {
     title: "Customer Care",
     items: [
-      { to: "/admin/reviews", label: "Q&A & Reviews", icon: MessageSquareQuote, permission: "reviews", badgeKey: "pendingReviews", badgeTone: "alert" },
-      { to: "/admin/messages", label: "Messages", icon: Inbox, permission: "messages", badgeKey: "openMessages", badgeTone: "alert" },
+      {
+        to: "/admin/reviews",
+        label: "Q&A & Reviews",
+        icon: MessageSquareQuote,
+        permission: "reviews",
+        badgeKey: "pendingReviews",
+        badgeTone: "alert",
+      },
+      {
+        to: "/admin/messages",
+        label: "Messages",
+        icon: Inbox,
+        permission: "messages",
+        badgeKey: "openMessages",
+        badgeTone: "alert",
+      },
     ],
   },
   {
     title: "Insights",
     items: [
       { to: "/admin/analytics", label: "Analytics", icon: BarChart3, permission: "analytics" },
-      { to: "/admin/google-analytics", label: "Google Analytics", icon: LineChart, permission: "google_analytics" },
+      {
+        to: "/admin/google-analytics",
+        label: "Google Analytics",
+        icon: LineChart,
+        permission: "google_analytics",
+      },
       { to: "/admin/visitors", label: "Visitors & Funnel", icon: Activity, permission: "visitors" },
       { to: "/admin/search", label: "Google Search", icon: SearchCheck, permission: "search" },
     ],
@@ -193,8 +263,7 @@ export function PortalShell({
   children?: ReactNode;
 }) {
   const [session, setSession] = useState<UnifiedSessionInfo | null>(initialSession ?? null);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
   const qc = useQueryClient();
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -217,7 +286,7 @@ export function PortalShell({
       );
   }, [initialSession]);
 
-  useEffect(() => setMobileOpen(false), [pathname]);
+  useEffect(() => setNavOpen(false), [pathname]);
 
   const authed = Boolean(session?.authed && session?.user);
 
@@ -278,8 +347,8 @@ export function PortalShell({
 
   if (!session) {
     return (
-      <div className="ghl-portal grid min-h-screen place-items-center bg-[#0F172A]">
-        <Loader2 className="h-7 w-7 animate-spin text-[#3B82F6]" />
+      <div className="grid min-h-screen place-items-center bg-[#F1F1F1]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#616161]" />
       </div>
     );
   }
@@ -313,7 +382,10 @@ export function PortalShell({
     pendingReviews: 0,
   };
   const unreadTotal = pulse.data?.stats.unreadTotal ?? 0;
-  const myPendingTasks = Math.max(0, (pulse.data?.stats.myTotal ?? 0) - (pulse.data?.stats.myDone ?? 0));
+  const myPendingTasks = Math.max(
+    0,
+    (pulse.data?.stats.myTotal ?? 0) - (pulse.data?.stats.myDone ?? 0),
+  );
   const reportPending = pulse.data ? !pulse.data.myReportSubmitted : false;
 
   const visibleGroups = NAV_GROUPS.map((g) => ({
@@ -323,9 +395,6 @@ export function PortalShell({
 
   const isActive = (to: string, exact?: boolean) =>
     exact ? pathname === to || pathname === `${to}/` : pathname.startsWith(to);
-
-  const allItems = visibleGroups.flatMap((g) => g.items);
-  const activeNav = allItems.find((n) => isActive(n.to, n.exact));
 
   const logout = async () => {
     await adminLogout();
@@ -347,237 +416,184 @@ export function PortalShell({
     return adminCounts[key] ?? 0;
   };
 
-  const sidebarContent = (isMobile = false) => {
-    const compact = !isMobile && collapsed;
-    return (
-      <div className="flex h-full flex-col bg-[#111827] text-slate-200">
-        {/* Workspace Header */}
-        <div className="flex h-16 items-center gap-3 border-b border-white/[0.08] px-3.5">
-          <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#155EEF] to-[#3B82F6] text-white shadow-[0_6px_18px_-4px_rgba(21,94,239,0.75)]">
-            <Sparkles className="h-4.5 w-4.5" />
-            <span className="ghl-live-dot absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#111827] bg-emerald-400" />
-          </div>
-          {!compact && (
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[14px] font-bold tracking-tight text-white">Nadeem Traders</p>
-              <p className="truncate text-[11px] font-medium text-slate-400">portal.nadeemtraders.com</p>
-            </div>
-          )}
-          {!isMobile && (
-            <button
-              type="button"
-              onClick={() => setCollapsed((c) => !c)}
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
-              title={compact ? "Expand sidebar" : "Collapse sidebar"}
-              aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
-            >
-              {compact ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
-            </button>
-          )}
-          {isMobile && (
-            <button
-              type="button"
-              onClick={() => setMobileOpen(false)}
-              className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
-              aria-label="Close navigation"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
+  const itemBase =
+    "group relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold transition-all duration-200";
 
-        {/* Unified Navigation */}
-        <nav className="ghl-scroll flex-1 space-y-5 overflow-y-auto px-2.5 py-4">
-          {visibleGroups.map((group) => (
-            <div key={group.title}>
-              {!compact && (
-                <p className="mb-1.5 px-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-                  {group.title}
-                </p>
-              )}
-              <ul className="space-y-0.5">
-                {group.items.map((item) => {
-                  const active = isActive(item.to, item.exact);
-                  const Icon = item.icon;
-                  const count = badgeCountFor(item.badgeKey);
-                  const dot = item.badgeKey === "report" && reportPending;
+  const nav = (
+    <nav className="ghl-scroll h-full overflow-y-auto p-3">
+      {visibleGroups.map((group, gi) => (
+        <div
+          key={group.title}
+          className={`motion-safe:animate-[admin-nav-in_320ms_ease-out_both] ${gi > 0 ? "mt-4" : ""}`}
+          style={{ animationDelay: `${gi * 45}ms` }}
+        >
+          <p className="mb-1 px-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A8A8A]">
+            {group.title}
+          </p>
+          <div className="space-y-0.5">
+            {group.items.map((item) => {
+              const active = isActive(item.to, item.exact);
+              const Icon = item.icon;
+              const count = badgeCountFor(item.badgeKey);
+              const dot = item.badgeKey === "report" && reportPending;
 
-                  return (
-                    <li key={item.to}>
-                      <Link
-                        to={item.to as "/portal"}
-                        title={compact ? item.label : undefined}
-                        className={`group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold transition-all duration-200 ${
-                          active
-                            ? "bg-[#155EEF] text-white shadow-[0_6px_16px_-4px_rgba(21,94,239,0.65)]"
-                            : "text-slate-300 hover:bg-white/[0.07] hover:text-white"
-                        }`}
-                      >
-                        <Icon
-                          className={`h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-105 ${
-                            active ? "text-white" : "text-slate-400 group-hover:text-white"
-                          }`}
-                        />
-                        {!compact && <span className="truncate flex-1">{item.label}</span>}
-                        {!compact && count > 0 && (
-                          <span
-                            className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
-                              active
-                                ? "bg-white/20 text-white"
-                                : item.badgeTone === "alert"
-                                  ? "bg-rose-500 text-white"
-                                  : item.badgeTone === "blue"
-                                    ? "bg-[#155EEF] text-white"
-                                    : "bg-white/10 text-slate-200"
-                            }`}
-                          >
-                            {count > 99 ? "99+" : count}
-                          </span>
-                        )}
-                        {!compact && dot && (
-                          <span
-                            className={`h-2 w-2 rounded-full ${active ? "bg-amber-300" : "bg-amber-400"}`}
-                            title="Daily report not submitted yet"
-                          />
-                        )}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-
-          <div className="border-t border-white/[0.08] pt-3">
-            <a
-              href="https://nadeemtraders.com"
-              target="_blank"
-              rel="noreferrer"
-              title={compact ? "Live Storefront" : undefined}
-              className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-white"
-            >
-              <ExternalLink className="h-4 w-4 shrink-0" />
-              {!compact && <span className="truncate">View Live Store</span>}
-            </a>
-          </div>
-        </nav>
-
-        {/* User Profile Footer */}
-        <div className="border-t border-white/[0.08] p-3">
-          <div className="flex items-center gap-2.5">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-xs font-bold text-white">
-              {memberInitials(user.name)}
-            </div>
-            {!compact && (
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-semibold text-white">{user.name}</p>
-                <p className="truncate text-[11px] text-slate-400">{roleLabel(user.role)}</p>
-              </div>
-            )}
-            {!compact && (
-              <button
-                type="button"
-                onClick={logout}
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300"
-                title="Sign out"
-                aria-label="Sign out"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
-            )}
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to as "/portal"}
+                  className={`${itemBase} ${
+                    active
+                      ? "bg-white text-[#1A1A1A] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                      : "text-[#4A4A4A] hover:bg-white/60 hover:text-[#1A1A1A]"
+                  }`}
+                >
+                  <span
+                    className={`absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-[#C9A24A] transition-transform duration-200 ${
+                      active ? "scale-y-100" : "scale-y-0"
+                    }`}
+                  />
+                  <Icon
+                    className={`h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${
+                      active ? "text-[#0B4A36]" : ""
+                    }`}
+                  />
+                  <span className="truncate">{item.label}</span>
+                  {count > 0 ? (
+                    <span
+                      className={`ml-auto inline-flex min-w-[1.25rem] shrink-0 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none ${
+                        item.badgeTone === "alert"
+                          ? "bg-[#EA580C] text-white"
+                          : item.badgeTone === "blue"
+                            ? "bg-[#0B4A36] text-white"
+                            : "bg-black/[0.07] text-[#4A4A4A]"
+                      }`}
+                    >
+                      {count > 99 ? "99+" : count}
+                    </span>
+                  ) : null}
+                  {dot ? (
+                    <span
+                      className="ml-auto h-2 w-2 shrink-0 rounded-full bg-[#EA580C]"
+                      title="Daily report not submitted yet"
+                    />
+                  ) : null}
+                </Link>
+              );
+            })}
           </div>
         </div>
-      </div>
-    );
-  };
+      ))}
+
+      <a
+        href="https://nadeemtraders.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${itemBase} mt-5 border-t border-black/5 pt-3 text-[#4A4A4A] hover:text-[#1A1A1A]`}
+      >
+        <ExternalLink className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        View store
+      </a>
+    </nav>
+  );
 
   return (
     <PortalContext.Provider value={{ user, isLead, can, lockOut }}>
-      <div className="ghl-portal flex min-h-screen bg-[#F4F7FB] text-slate-900">
-        {/* Desktop Sidebar */}
-        <aside
-          className={`sticky top-0 hidden h-screen shrink-0 transition-[width] duration-250 ease-out md:block ${
-            collapsed ? "w-[70px]" : "w-[258px]"
-          }`}
-        >
-          {sidebarContent(false)}
-        </aside>
+      <div className="ghl-portal min-h-screen bg-[#F1F1F1] font-[system-ui,-apple-system,'Segoe_UI',sans-serif] text-[#303030]">
+        <header className="sticky top-0 z-40 flex h-14 items-center gap-3 bg-[#1A1A1A] px-3 text-white sm:px-4">
+          <button
+            type="button"
+            className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/10 lg:hidden"
+            onClick={() => setNavOpen((o) => !o)}
+            aria-label="Toggle navigation"
+          >
+            {navOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+          <Link to="/portal" className="flex items-center gap-2">
+            <img src="/LOGO.png" alt="" className="h-7 w-7 rounded-md bg-white object-contain" />
+            <span className="text-sm font-semibold">Nadeem Traders</span>
+          </Link>
+          <span className="hidden rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white/75 md:inline-flex">
+            {todayLabel} · PKT
+          </span>
 
-        {/* Mobile Drawer */}
-        {mobileOpen && (
-          <div className="fixed inset-0 z-50 flex md:hidden">
-            <div
-              className="fixed inset-0 bg-slate-950/60 backdrop-blur-[2px]"
-              onClick={() => setMobileOpen(false)}
-            />
-            <div className="relative z-10 w-[268px] max-w-[82vw] animate-[admin-drawer-in_0.22s_ease-out]">
-              {sidebarContent(true)}
-            </div>
-          </div>
-        )}
-
-        {/* Main Workspace Canvas */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md sm:px-6">
-            <div className="flex min-w-0 items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setMobileOpen(true)}
-                className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 md:hidden"
-                aria-label="Open menu"
+          <div className="ml-auto flex items-center gap-2.5 sm:gap-3">
+            {reportPending && pathname !== "/portal/reports" && (
+              <Link
+                to="/portal/reports"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A24A] px-2.5 py-1.5 text-xs font-semibold text-[#1A1A1A] transition-colors hover:bg-[#d8b563]"
               >
-                <Menu className="h-4 w-4" />
-              </button>
-              <div className="min-w-0">
-                <h1 className="truncate text-[16px] font-bold tracking-tight text-slate-900 sm:text-[18px]">
-                  {activeNav?.label ?? (isAdminPath ? "Store Operations" : "Team Portal")}
-                </h1>
-              </div>
-              <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 sm:inline-flex">
-                {todayLabel} · PKT
+                <ClipboardCheck className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Submit Daily Report</span>
+                <span className="sm:hidden">Report</span>
+              </Link>
+            )}
+            {!reportPending && pulse.data && (
+              <span className="hidden items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-400/25 md:inline-flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Report submitted
+              </span>
+            )}
+            <div className="hidden items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs sm:flex">
+              <span className="font-medium text-white">{user.name}</span>
+              <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#E8D29B]">
+                {roleLabel(user.role)}
               </span>
             </div>
+            <button
+              type="button"
+              onClick={logout}
+              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-white/80 hover:bg-white/10"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">Log out</span>
+            </button>
+          </div>
+        </header>
 
-            <div className="flex items-center gap-2">
-              {reportPending && pathname !== "/portal/reports" && (
-                <Link
-                  to="/portal/reports"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#155EEF] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_4px_12px_-2px_rgba(21,94,239,0.5)] transition-all hover:-translate-y-0.5 hover:bg-[#004EEB]"
-                >
-                  <ClipboardCheck className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Submit Daily Report</span>
-                  <span className="sm:hidden">Report</span>
-                </Link>
+        <div className="flex">
+          <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-[17rem] shrink-0 bg-[#EBEBEB] lg:block">
+            {nav}
+          </aside>
+          {navOpen && (
+            <div className="fixed inset-0 top-14 z-30 lg:hidden">
+              <div
+                className="absolute inset-0 bg-black/40 motion-safe:animate-[admin-fade-in_200ms_ease-out_both]"
+                onClick={() => setNavOpen(false)}
+              />
+              <aside className="relative h-full w-[17rem] max-w-[85vw] bg-[#EBEBEB] shadow-xl motion-safe:animate-[admin-drawer-in_240ms_cubic-bezier(0.2,0.8,0.2,1)_both]">
+                {nav}
+              </aside>
+            </div>
+          )}
+
+          <main className="min-w-0 flex-1 px-3 py-5 sm:px-6 sm:py-6">
+            <div className={`mx-auto ${isAdminPath ? "max-w-[1000px]" : "max-w-[1280px]"}`}>
+              {!session.dbConnected && (
+                <div className="mb-4 rounded-xl bg-[#FFEB78] px-4 py-3 text-[13px] text-[#4F4700]">
+                  Database not connected — set DATABASE_URL to save changes.
+                </div>
               )}
-              {!reportPending && pulse.data && (
-                <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200 sm:inline-flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  Report submitted
-                </span>
+              {allowedOnRoute ? (
+                (children ?? <Outlet />)
+              ) : (
+                <div className="mx-auto mt-12 max-w-md rounded-xl bg-white p-8 text-center shadow-[0_1px_0_0_rgba(26,26,26,0.07)] ring-1 ring-black/[0.06]">
+                  <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-rose-50 text-rose-600">
+                    <Lock className="h-5 w-5" />
+                  </div>
+                  <h2 className="mt-4 text-base font-bold text-[#303030]">Access restricted</h2>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#616161]">
+                    Your current role ({roleLabel(user.role)}) does not have permission for this
+                    section. Ask the Store Owner if you need access.
+                  </p>
+                  <Link
+                    to="/portal"
+                    className="mt-5 inline-flex items-center rounded-lg bg-[#303030] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1A1A1A]"
+                  >
+                    Back to Command Center
+                  </Link>
+                </div>
               )}
             </div>
-          </header>
-
-          <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-5 sm:px-6 sm:py-6">
-            {allowedOnRoute ? (
-              children ?? <Outlet />
-            ) : (
-              <div className="ghl-card mx-auto mt-12 max-w-md p-8 text-center">
-                <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-rose-50 text-rose-600">
-                  <Lock className="h-5 w-5" />
-                </div>
-                <h2 className="mt-4 text-base font-bold text-slate-900">Access restricted</h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                  Your current role ({roleLabel(user.role)}) does not have permission for this section. Ask the Store Owner if you need access.
-                </p>
-                <Link
-                  to="/portal"
-                  className="mt-5 inline-flex items-center rounded-xl bg-[#155EEF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004EEB]"
-                >
-                  Back to Command Center
-                </Link>
-              </div>
-            )}
           </main>
         </div>
       </div>
@@ -585,7 +601,13 @@ export function PortalShell({
   );
 }
 
-function PortalLogin({ session, onSuccess }: { session: UnifiedSessionInfo; onSuccess: () => Promise<void> }) {
+function PortalLogin({
+  session,
+  onSuccess,
+}: {
+  session: UnifiedSessionInfo;
+  onSuccess: () => Promise<void>;
+}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
@@ -607,37 +629,38 @@ function PortalLogin({ session, onSuccess }: { session: UnifiedSessionInfo; onSu
   };
 
   return (
-    <div className="ghl-portal relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0B1120] px-4 py-12">
-      <div
-        className="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[620px] -translate-x-1/2 rounded-full opacity-25 blur-3xl"
-        style={{ background: "radial-gradient(circle, #155EEF 0%, transparent 70%)" }}
-      />
-
-      <div className="ghl-pop-in relative z-10 w-full max-w-md rounded-2xl border border-white/10 bg-white p-7 shadow-2xl sm:p-8">
-        <div className="flex items-center gap-3">
-          <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-[#155EEF] to-[#3B82F6] text-white shadow-[0_8px_20px_-4px_rgba(21,94,239,0.65)]">
-            <Sparkles className="h-5 w-5" />
-          </div>
+    <div className="ghl-portal grid min-h-screen place-items-center bg-[#F1F1F1] px-4 py-12 text-[#303030]">
+      <div className="ghl-pop-in w-full max-w-sm rounded-xl bg-white p-6 shadow-[0_1px_0_0_rgba(26,26,26,0.07)] ring-1 ring-black/[0.06] sm:p-7">
+        <div className="flex items-center gap-2.5">
+          <img src="/LOGO.png" alt="" className="h-9 w-9 object-contain" />
           <div>
-            <h1 className="text-lg font-bold tracking-tight text-slate-900">Nadeem Traders Portal</h1>
-            <p className="text-xs font-medium text-slate-500">portal.nadeemtraders.com · All-in-One Workspace &amp; Admin</p>
+            <h1 className="text-sm font-semibold text-[#303030]">Nadeem Traders</h1>
+            <p className="text-xs text-[#616161]">portal.nadeemtraders.com · Team &amp; Admin</p>
           </div>
         </div>
 
-        <p className="mt-4 text-xs leading-relaxed text-slate-600">
-          One sign-in for your team channels, daily tasks, daily shift reports, and store operations based on your role.
+        <h2 className="mt-5 text-lg font-bold text-[#303030]">Log in</h2>
+        <p className="mt-1 text-xs leading-relaxed text-[#616161]">
+          Sign in with your team credentials for channels, daily tasks, daily reports, and store
+          admin.
         </p>
 
         {!session.dbConnected && (
-          <div className="mt-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-800 ring-1 ring-amber-200">
+          <div className="mt-4 rounded-lg bg-[#FFEB78] p-3 text-xs text-[#4F4700]">
             Database is not connected in this environment.
           </div>
         )}
 
-        <form onSubmit={submit} className="mt-5 space-y-4">
+        {!session.secretConfigured && (
+          <div className="mt-3 rounded-lg bg-[#FEE8EB] px-3 py-2 text-xs text-[#8E0B21]">
+            ADMIN_SESSION_SECRET (32+ chars) is not configured on the server.
+          </div>
+        )}
+
+        <form onSubmit={submit} className="mt-5 space-y-3.5">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Work Email <span className="font-normal text-slate-400">(leave blank for Owner master key)</span>
+            <label className="mb-1 block text-[13px] font-medium text-[#303030]">
+              Work Email <span className="font-normal text-[#616161]">(optional for owner)</span>
             </label>
             <input
               type="email"
@@ -645,12 +668,12 @@ function PortalLogin({ session, onSuccess }: { session: UnifiedSessionInfo; onSu
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@nadeemtraders.com"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#155EEF] focus:ring-4 focus:ring-[#155EEF]/15"
+              className="w-full rounded-lg border border-[#8A8A8A] bg-white px-3 py-2 text-sm text-[#303030] outline-none transition placeholder:text-[#8A8A8A] focus:border-[#303030] focus:ring-2 focus:ring-[#303030]/15"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">Password</label>
+            <label className="mb-1 block text-[13px] font-medium text-[#303030]">Password</label>
             <input
               type="password"
               required
@@ -658,22 +681,22 @@ function PortalLogin({ session, onSuccess }: { session: UnifiedSessionInfo; onSu
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#155EEF] focus:ring-4 focus:ring-[#155EEF]/15"
+              className="w-full rounded-lg border border-[#8A8A8A] bg-white px-3 py-2 text-sm text-[#303030] outline-none transition placeholder:text-[#8A8A8A] focus:border-[#303030] focus:ring-2 focus:ring-[#303030]/15"
             />
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-slate-600">
+          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#303030]">
             <input
               type="checkbox"
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
-              className="h-4 w-4 rounded accent-[#155EEF]"
+              className="h-4 w-4 rounded border-[#8A8A8A] accent-[#303030]"
             />
-            Keep me signed in for 7 days on this device
+            Remember this device for 7 days
           </label>
 
           {err && (
-            <div className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 ring-1 ring-rose-200">
+            <div className="rounded-lg bg-[#FEE8EB] px-3 py-2 text-xs font-medium text-[#8E0B21]">
               {err}
             </div>
           )}
@@ -681,10 +704,10 @@ function PortalLogin({ session, onSuccess }: { session: UnifiedSessionInfo; onSu
           <button
             type="submit"
             disabled={busy || !session.secretConfigured}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#155EEF] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_-4px_rgba(21,94,239,0.6)] transition-all hover:-translate-y-0.5 hover:bg-[#004EEB] disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#303030] px-4 py-2 text-[13px] font-semibold text-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] transition-colors hover:bg-[#1A1A1A] disabled:opacity-50"
           >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
-            Sign in to Portal
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-3.5 w-3.5" />}
+            Log in
           </button>
         </form>
       </div>

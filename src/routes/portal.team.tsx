@@ -63,7 +63,7 @@ function PortalTeamPage() {
   if (query.isLoading || !query.data) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-7 w-7 animate-spin text-[#155EEF]" />
+        <Loader2 className="h-7 w-7 animate-spin text-[#0B4A36]" />
       </div>
     );
   }
@@ -74,15 +74,18 @@ function PortalTeamPage() {
     <div className="space-y-5">
       <div className="ghl-card ghl-animate-in flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Team Roles &amp; Daily Workload ({today})</h2>
+          <h2 className="text-base font-bold text-slate-900">
+            Team Roles &amp; Daily Workload ({today})
+          </h2>
           <p className="text-xs text-slate-500">
-            Assign job titles and departments so recurring daily schedules and channels match each member&apos;s responsibilities.
+            Assign job titles and departments so recurring daily schedules and channels match each
+            member&apos;s responsibilities.
           </p>
         </div>
         {isLead && (
           <Link
             to="/admin/team"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#303030] px-3.5 py-2 text-xs font-semibold text-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] transition hover:bg-[#1A1A1A]"
           >
             <ShieldCheck className="h-3.5 w-3.5" /> Add / Manage Logins
           </Link>
@@ -103,13 +106,13 @@ function PortalTeamPage() {
                 <div className="flex items-center gap-3">
                   <div
                     className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-sm font-bold text-white shadow-sm"
-                    style={{ backgroundColor: m.avatar_color || "#155EEF" }}
+                    style={{ backgroundColor: m.avatar_color || "#0B4A36" }}
                   >
                     {memberInitials(m.name)}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="truncate text-sm font-bold text-slate-900">{m.name}</h3>
-                    <p className="truncate text-xs font-medium text-[#155EEF]">
+                    <h3 className="truncate text-sm font-bold text-[#303030]">{m.name}</h3>
+                    <p className="truncate text-xs font-medium text-[#0B4A36]">
                       {m.job_title || roleLabel(m.role)}
                     </p>
                   </div>
@@ -120,11 +123,13 @@ function PortalTeamPage() {
               </div>
 
               <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
-                <span className="rounded-md bg-blue-50 px-2 py-0.5 font-semibold text-[#155EEF]">
+                <span className="rounded-md bg-[#EDF5F1] px-2 py-0.5 font-semibold text-[#0B4A36]">
                   {m.department || "Operations"}
                 </span>
                 {m.status_text && (
-                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">{m.status_text}</span>
+                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">
+                    {m.status_text}
+                  </span>
                 )}
               </div>
 
@@ -136,19 +141,22 @@ function PortalTeamPage() {
                   </span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                  <div className="h-full rounded-full bg-[#155EEF] transition-all duration-500" style={{ width: `${pct}%` }} />
+                  <div
+                    className="h-full rounded-full bg-[#0B4A36] transition-all duration-500"
+                    style={{ width: `${pct}%` }}
+                  />
                 </div>
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-slate-500">Daily Report</span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                       m.hasBlockerReport
-                        ? "bg-rose-50 text-rose-700"
+                        ? "bg-[#FEE8EB] text-[#8E0B21]"
                         : m.reportStatus === "reviewed"
-                          ? "bg-emerald-50 text-emerald-700"
+                          ? "bg-[#CDFEE1] text-[#0C5132]"
                           : m.reportStatus === "submitted"
-                            ? "bg-blue-50 text-[#155EEF]"
-                            : "bg-amber-50 text-amber-700"
+                            ? "bg-[#FDF8EC] text-[#7A5D18]"
+                            : "bg-[#FFEB78] text-[#4F4700]"
                     }`}
                   >
                     {m.hasBlockerReport
@@ -167,7 +175,7 @@ function PortalTeamPage() {
                   <button
                     type="button"
                     onClick={() => startDm(m.id)}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-[#155EEF] hover:text-white"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#EBEBEB] px-3 py-2 text-xs font-semibold text-[#303030] transition hover:bg-[#303030] hover:text-white"
                   >
                     <MessageSquare className="h-3.5 w-3.5" /> Message
                   </button>
@@ -197,30 +205,41 @@ function PortalTeamPage() {
 
       {editing && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4 backdrop-blur-[2px]">
-          <form onSubmit={saveProfile} className="ghl-pop-in w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+          <form
+            onSubmit={saveProfile}
+            className="ghl-pop-in w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4"
+          >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">Edit Role — {editing.name}</h3>
-              <button type="button" onClick={() => setEditing(null)} className="text-slate-400 hover:text-slate-700">
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                className="text-slate-400 hover:text-slate-700"
+              >
                 <X className="h-4 w-4" />
               </button>
             </div>
             {isLead && (
               <>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Job Title</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Job Title
+                  </label>
                   <input
                     value={editing.jobTitle}
                     onChange={(e) => setEditing({ ...editing, jobTitle: e.target.value })}
                     placeholder="e.g. Dispatch Lead, Daily Rates Officer, Customer Care"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF]"
+                    className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Department</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Department
+                  </label>
                   <select
                     value={editing.department}
                     onChange={(e) => setEditing({ ...editing, department: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF]"
+                    className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030]"
                   >
                     {PORTAL_DEPARTMENTS.map((d) => (
                       <option key={d} value={d}>
@@ -232,12 +251,14 @@ function PortalTeamPage() {
               </>
             )}
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Current Shift Status</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Current Shift Status
+              </label>
               <input
                 value={editing.statusText}
                 onChange={(e) => setEditing({ ...editing, statusText: e.target.value })}
                 placeholder="e.g. Packing morning PostEx batch, At Gala Mandi"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#155EEF]"
+                className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-xs outline-none focus:border-[#303030]"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
@@ -251,7 +272,7 @@ function PortalTeamPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#155EEF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004EEB]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#303030] px-4 py-2 text-xs font-semibold text-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-[#1A1A1A]"
               >
                 {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Save
               </button>

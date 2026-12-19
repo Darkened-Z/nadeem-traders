@@ -100,7 +100,7 @@ export interface PortalReportView {
   updated_at: string;
 }
 
-const AVATAR_COLORS = ["#155EEF", "#0E9384", "#7A5AF8", "#DC6803", "#D92D20", "#0284C7", "#4F46E5"];
+const AVATAR_COLORS = ["#0B4A36", "#303030", "#C9A24A", "#9A3412", "#8E0B21", "#0C5132", "#4F4700"];
 
 function db() {
   if (!sql) throw new Error("Database not connected");
@@ -166,7 +166,7 @@ async function fetchActiveMembers(currentActor: AdminUserView): Promise<PortalMe
       role: "owner",
       job_title: "Store Owner",
       department: "Management",
-      avatar_color: "#155EEF",
+      avatar_color: "#0B4A36",
       status_text: "Online",
       active: true,
     });
@@ -177,7 +177,8 @@ async function fetchActiveMembers(currentActor: AdminUserView): Promise<PortalMe
 /** Materializes today's recurring daily task templates once per (template_id, work_date, assignee_id). */
 async function materializeDailyTasks(workDate: string, members: PortalMember[]): Promise<void> {
   const q = db();
-  const templates = await q`SELECT * FROM portal_task_templates WHERE active = TRUE ORDER BY id ASC`;
+  const templates =
+    await q`SELECT * FROM portal_task_templates WHERE active = TRUE ORDER BY id ASC`;
   if (templates.length === 0 || members.length === 0) return;
 
   const existing = await q`
@@ -222,7 +223,10 @@ async function materializeDailyTasks(workDate: string, members: PortalMember[]):
   }
 }
 
-async function fetchChannelsForUser(uid: number, members: PortalMember[]): Promise<PortalChannelView[]> {
+async function fetchChannelsForUser(
+  uid: number,
+  members: PortalMember[],
+): Promise<PortalChannelView[]> {
   const q = db();
   const rows = await q`
     SELECT
@@ -299,7 +303,9 @@ function mapTask(r: Record<string, unknown>): PortalTaskView {
     due_time: (r.due_time as string | null) ?? null,
     blocker_note: (r.blocker_note as string | null) ?? null,
     completed_at: r.completed_at ? new Date(String(r.completed_at)).toISOString() : null,
-    created_at: r.created_at ? new Date(String(r.created_at)).toISOString() : new Date().toISOString(),
+    created_at: r.created_at
+      ? new Date(String(r.created_at)).toISOString()
+      : new Date().toISOString(),
   };
 }
 
@@ -321,8 +327,12 @@ function mapReport(r: Record<string, unknown>): PortalReportView {
     reviewer_name: (r.reviewer_name as string | null) ?? null,
     reviewer_note: (r.reviewer_note as string | null) ?? null,
     reviewed_at: r.reviewed_at ? new Date(String(r.reviewed_at)).toISOString() : null,
-    created_at: r.created_at ? new Date(String(r.created_at)).toISOString() : new Date().toISOString(),
-    updated_at: r.updated_at ? new Date(String(r.updated_at)).toISOString() : new Date().toISOString(),
+    created_at: r.created_at
+      ? new Date(String(r.created_at)).toISOString()
+      : new Date().toISOString(),
+    updated_at: r.updated_at
+      ? new Date(String(r.updated_at)).toISOString()
+      : new Date().toISOString(),
   };
 }
 
@@ -417,15 +427,22 @@ export const portalListChannels = createServerFn({ method: "GET" }).handler(asyn
 });
 
 export const portalCreateChannel = createServerFn({ method: "POST" })
-  .validator((data: { name: string; description?: string; kind?: "public" | "announcements"; department?: string }) => {
-    const slug = data.name
-      ?.trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9-]+/g, "-")
-      .replace(/^-|-$/g, "");
-    if (!slug || slug.length < 2) throw new Error("Channel name must be at least 2 characters");
-    return { ...data, slug };
-  })
+  .validator(
+    (data: {
+      name: string;
+      description?: string;
+      kind?: "public" | "announcements";
+      department?: string;
+    }) => {
+      const slug = data.name
+        ?.trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/^-|-$/g, "");
+      if (!slug || slug.length < 2) throw new Error("Channel name must be at least 2 characters");
+      return { ...data, slug };
+    },
+  )
   .handler(async ({ data }) => {
     const actor = await assertAdmin("overview");
     if (!isLead(actor.role)) throw new Error("Only Owners and Managers can create channels");
@@ -448,10 +465,12 @@ export const portalOpenDm = createServerFn({ method: "POST" })
     await ensurePortalTables();
     const uid = actorUid(actor);
     const otherId = Number(data.targetUserId);
-    if (!Number.isInteger(otherId) || otherId === uid) throw new Error("Choose another team member to message");
+    if (!Number.isInteger(otherId) || otherId === uid)
+      throw new Error("Choose another team member to message");
     const pair = [uid, otherId].sort((a, b) => a - b).join(":");
     const slug = `dm-${pair.replace(":", "-")}`;
-    const [existing] = await db()`SELECT id, slug FROM portal_channels WHERE dm_pair = ${pair} LIMIT 1`;
+    const [existing] =
+      await db()`SELECT id, slug FROM portal_channels WHERE dm_pair = ${pair} LIMIT 1`;
     if (existing) return { id: Number(existing.id), slug: String(existing.slug) };
     const [created] = await db()`
       INSERT INTO portal_channels (slug, name, description, kind, dm_pair, created_by_name)
@@ -468,10 +487,13 @@ export const portalGetMessages = createServerFn({ method: "POST" })
     await ensurePortalTables();
     const uid = actorUid(actor);
     const q = db();
-    const [ch] = await q`SELECT id, kind, dm_pair FROM portal_channels WHERE id = ${data.channelId} LIMIT 1`;
+    const [ch] =
+      await q`SELECT id, kind, dm_pair FROM portal_channels WHERE id = ${data.channelId} LIMIT 1`;
     if (!ch) throw new Error("Channel not found");
     if (ch.kind === "dm") {
-      const allowed = String(ch.dm_pair ?? "").split(":").map(Number);
+      const allowed = String(ch.dm_pair ?? "")
+        .split(":")
+        .map(Number);
       if (!allowed.includes(uid)) throw new Error("Forbidden");
     }
 
@@ -501,29 +523,33 @@ export const portalGetMessages = createServerFn({ method: "POST" })
     }
 
     const ordered = data.parentId ? rows : [...rows].reverse();
-    return ordered.map(
-      (r): PortalMessageView => ({
-        id: Number(r.id),
-        channel_id: Number(r.channel_id),
-        parent_id: r.parent_id != null ? Number(r.parent_id) : null,
-        author_id: Number(r.author_id ?? 0),
-        author_name: String(r.author_name),
-        author_role: String(r.author_role ?? "staff"),
-        author_title: (r.author_title as string | null) ?? null,
-        body: String(r.body),
-        pinned: Boolean(r.pinned),
-        reactions: parseReactions(r.reactions),
-        ref_type: (r.ref_type as string | null) ?? null,
-        ref_label: (r.ref_label as string | null) ?? null,
-        reply_count: Number(r.reply_count ?? 0),
-        created_at: new Date(String(r.created_at)).toISOString(),
-      }),
-    );
+    return ordered.map((r): PortalMessageView => ({
+      id: Number(r.id),
+      channel_id: Number(r.channel_id),
+      parent_id: r.parent_id != null ? Number(r.parent_id) : null,
+      author_id: Number(r.author_id ?? 0),
+      author_name: String(r.author_name),
+      author_role: String(r.author_role ?? "staff"),
+      author_title: (r.author_title as string | null) ?? null,
+      body: String(r.body),
+      pinned: Boolean(r.pinned),
+      reactions: parseReactions(r.reactions),
+      ref_type: (r.ref_type as string | null) ?? null,
+      ref_label: (r.ref_label as string | null) ?? null,
+      reply_count: Number(r.reply_count ?? 0),
+      created_at: new Date(String(r.created_at)).toISOString(),
+    }));
   });
 
 export const portalSendMessage = createServerFn({ method: "POST" })
   .validator(
-    (data: { channelId: number; parentId?: number | null; body: string; refType?: string | null; refLabel?: string | null }) => {
+    (data: {
+      channelId: number;
+      parentId?: number | null;
+      body: string;
+      refType?: string | null;
+      refLabel?: string | null;
+    }) => {
       if (!data.body?.trim()) throw new Error("Message cannot be empty");
       return data;
     },
@@ -533,13 +559,18 @@ export const portalSendMessage = createServerFn({ method: "POST" })
     await ensurePortalTables();
     const uid = actorUid(actor);
     const q = db();
-    const [ch] = await q`SELECT id, kind, dm_pair FROM portal_channels WHERE id = ${data.channelId} LIMIT 1`;
+    const [ch] =
+      await q`SELECT id, kind, dm_pair FROM portal_channels WHERE id = ${data.channelId} LIMIT 1`;
     if (!ch) throw new Error("Channel not found");
     if (ch.kind === "announcements" && !data.parentId && !isLead(actor.role)) {
-      throw new Error("Only Owners and Managers can post in #announcements (replies in threads are allowed)");
+      throw new Error(
+        "Only Owners and Managers can post in #announcements (replies in threads are allowed)",
+      );
     }
     if (ch.kind === "dm") {
-      const allowed = String(ch.dm_pair ?? "").split(":").map(Number);
+      const allowed = String(ch.dm_pair ?? "")
+        .split(":")
+        .map(Number);
       if (!allowed.includes(uid)) throw new Error("Forbidden");
     }
 
@@ -578,7 +609,8 @@ export const portalToggleReaction = createServerFn({ method: "POST" })
     const emoji = data.emoji.trim().slice(0, 8);
     if (!emoji) throw new Error("Invalid reaction");
     const q = db();
-    const [msg] = await q`SELECT id, reactions FROM portal_messages WHERE id = ${data.messageId} LIMIT 1`;
+    const [msg] =
+      await q`SELECT id, reactions FROM portal_messages WHERE id = ${data.messageId} LIMIT 1`;
     if (!msg) throw new Error("Message not found");
     const reactions = parseReactions(msg.reactions);
     const current = new Set(reactions[emoji] ?? []);
@@ -596,7 +628,8 @@ export const portalTogglePin = createServerFn({ method: "POST" })
     const actor = await assertAdmin("overview");
     await ensurePortalTables();
     const q = db();
-    const [msg] = await q`SELECT id, author_id, pinned FROM portal_messages WHERE id = ${data.messageId} LIMIT 1`;
+    const [msg] =
+      await q`SELECT id, author_id, pinned FROM portal_messages WHERE id = ${data.messageId} LIMIT 1`;
     if (!msg) throw new Error("Message not found");
     if (!isLead(actor.role) && Number(msg.author_id) !== actorUid(actor)) {
       throw new Error("Only Owners, Managers, or the message author can pin messages");
@@ -642,19 +675,17 @@ export const portalListTasks = createServerFn({ method: "POST" })
       actor: { ...actor, uid },
       team,
       tasks: taskRows.map((r) => mapTask(r as Record<string, unknown>)),
-      templates: templateRows.map(
-        (t): PortalTaskTemplateView => ({
-          id: Number(t.id),
-          title: String(t.title),
-          description: (t.description as string | null) ?? null,
-          department: String(t.department ?? "Operations"),
-          assigned_role: (t.assigned_role as string | null) ?? null,
-          assigned_user_id: t.assigned_user_id != null ? Number(t.assigned_user_id) : null,
-          priority: (t.priority as PortalPriority) || "medium",
-          due_time: (t.due_time as string | null) ?? null,
-          active: t.active !== false,
-        }),
-      ),
+      templates: templateRows.map((t): PortalTaskTemplateView => ({
+        id: Number(t.id),
+        title: String(t.title),
+        description: (t.description as string | null) ?? null,
+        department: String(t.department ?? "Operations"),
+        assigned_role: (t.assigned_role as string | null) ?? null,
+        assigned_user_id: t.assigned_user_id != null ? Number(t.assigned_user_id) : null,
+        priority: (t.priority as PortalPriority) || "medium",
+        due_time: (t.due_time as string | null) ?? null,
+        active: t.active !== false,
+      })),
     };
   });
 
@@ -689,7 +720,9 @@ export const portalCreateTask = createServerFn({ method: "POST" })
     };
     const workDate = data.workDate?.trim() || todayPktDate();
     const priority: PortalPriority =
-      data.priority && ["low", "medium", "high", "urgent"].includes(data.priority) ? data.priority : "medium";
+      data.priority && ["low", "medium", "high", "urgent"].includes(data.priority)
+        ? data.priority
+        : "medium";
 
     const [row] = await db()`
       INSERT INTO portal_tasks (
@@ -710,20 +743,23 @@ export const portalCreateTask = createServerFn({ method: "POST" })
 
 export const portalUpdateTaskStatus = createServerFn({ method: "POST" })
   .validator((data: { id: number; status: PortalTaskStatus; blockerNote?: string | null }) => {
-    if (!["todo", "in_progress", "blocked", "done"].includes(data.status)) throw new Error("Invalid status");
+    if (!["todo", "in_progress", "blocked", "done"].includes(data.status))
+      throw new Error("Invalid status");
     return data;
   })
   .handler(async ({ data }) => {
     const actor = await assertAdmin("overview");
     await ensurePortalTables();
     const q = db();
-    const [existing] = await q`SELECT id, assignee_id FROM portal_tasks WHERE id = ${data.id} LIMIT 1`;
+    const [existing] =
+      await q`SELECT id, assignee_id FROM portal_tasks WHERE id = ${data.id} LIMIT 1`;
     if (!existing) throw new Error("Task not found");
     if (!isLead(actor.role) && Number(existing.assignee_id) !== actorUid(actor)) {
       throw new Error("You can only update your own assigned tasks");
     }
     const completedAt = data.status === "done" ? new Date().toISOString() : null;
-    const blockerNote = data.status === "blocked" ? data.blockerNote?.trim() || "Blocked — needs review" : null;
+    const blockerNote =
+      data.status === "blocked" ? data.blockerNote?.trim() || "Blocked — needs review" : null;
     const [row] = await q`
       UPDATE portal_tasks
       SET status = ${data.status},
@@ -742,7 +778,8 @@ export const portalDeleteTask = createServerFn({ method: "POST" })
     const actor = await assertAdmin("overview");
     await ensurePortalTables();
     const q = db();
-    const [existing] = await q`SELECT id, assignee_id, assigned_by_name FROM portal_tasks WHERE id = ${data.id} LIMIT 1`;
+    const [existing] =
+      await q`SELECT id, assignee_id, assigned_by_name FROM portal_tasks WHERE id = ${data.id} LIMIT 1`;
     if (!existing) return { ok: true };
     if (!isLead(actor.role) && Number(existing.assignee_id) !== actorUid(actor)) {
       throw new Error("Forbidden");
@@ -770,14 +807,20 @@ export const portalSaveTaskTemplate = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const actor = await assertAdmin("overview");
-    if (!isLead(actor.role)) throw new Error("Only Owners and Managers can manage daily recurring templates");
+    if (!isLead(actor.role))
+      throw new Error("Only Owners and Managers can manage daily recurring templates");
     await ensurePortalTables();
     const q = db();
     const dept = data.department?.trim() || "Operations";
     const role = data.assignedRole?.trim() || null;
-    const userId = data.assignedUserId != null && Number.isInteger(Number(data.assignedUserId)) ? Number(data.assignedUserId) : null;
+    const userId =
+      data.assignedUserId != null && Number.isInteger(Number(data.assignedUserId))
+        ? Number(data.assignedUserId)
+        : null;
     const priority: PortalPriority =
-      data.priority && ["low", "medium", "high", "urgent"].includes(data.priority) ? data.priority : "medium";
+      data.priority && ["low", "medium", "high", "urgent"].includes(data.priority)
+        ? data.priority
+        : "medium";
     const active = data.active !== false;
 
     if (data.id) {
@@ -847,7 +890,9 @@ export const portalGetReports = createServerFn({ method: "POST" })
     const matrix = team.map((m) => ({
       member: m,
       days: last7Dates.map((d) => {
-        const hit = weekReports.find((r) => String(r.work_date) === d && Number(r.user_id) === m.id);
+        const hit = weekReports.find(
+          (r) => String(r.work_date) === d && Number(r.user_id) === m.id,
+        );
         return {
           date: d,
           state: !hit
@@ -883,7 +928,8 @@ export const portalSubmitDailyReport = createServerFn({ method: "POST" })
       blockers?: string;
       metricsNote?: string;
     }) => {
-      if (!data.completedSummary?.trim()) throw new Error("Please summarize what you completed today");
+      if (!data.completedSummary?.trim())
+        throw new Error("Please summarize what you completed today");
       return data;
     },
   )
@@ -936,7 +982,8 @@ export const portalSubmitDailyReport = createServerFn({ method: "POST" })
     `;
 
     // Auto-post formatted report card into #daily-reports channel (Slack + Geekbot workflow)
-    const [reportsChannel] = await q`SELECT id FROM portal_channels WHERE slug = 'daily-reports' LIMIT 1`;
+    const [reportsChannel] =
+      await q`SELECT id FROM portal_channels WHERE slug = 'daily-reports' LIMIT 1`;
     if (reportsChannel) {
       const parts = [
         `📋 Daily Report (${workDate}) — ${doneTasks}/${totalTasks} tasks done`,
@@ -955,7 +1002,11 @@ export const portalSubmitDailyReport = createServerFn({ method: "POST" })
       `;
     }
 
-    await logAdminAction(actor, "portal.report.submitted", `${workDate} (${doneTasks}/${totalTasks})`);
+    await logAdminAction(
+      actor,
+      "portal.report.submitted",
+      `${workDate} (${doneTasks}/${totalTasks})`,
+    );
     return mapReport(saved as Record<string, unknown>);
   });
 
@@ -1016,7 +1067,11 @@ export const portalListTeam = createServerFn({ method: "GET" }).handler(async ()
         tasksDone: Number(t?.done ?? 0),
         tasksTotal: Number(t?.total ?? 0),
         tasksBlocked: Number(t?.blocked ?? 0),
-        reportStatus: !rep ? ("pending" as const) : rep.status === "reviewed" ? ("reviewed" as const) : ("submitted" as const),
+        reportStatus: !rep
+          ? ("pending" as const)
+          : rep.status === "reviewed"
+            ? ("reviewed" as const)
+            : ("submitted" as const),
         hasBlockerReport: Boolean(rep?.blockers && String(rep.blockers).trim()),
       };
     }),
@@ -1024,7 +1079,9 @@ export const portalListTeam = createServerFn({ method: "GET" }).handler(async ()
 });
 
 export const portalUpdateMemberProfile = createServerFn({ method: "POST" })
-  .validator((data: { id: number; jobTitle?: string; department?: string; statusText?: string }) => data)
+  .validator(
+    (data: { id: number; jobTitle?: string; department?: string; statusText?: string }) => data,
+  )
   .handler(async ({ data }) => {
     const actor = await assertAdmin("overview");
     await ensurePortalTables();
