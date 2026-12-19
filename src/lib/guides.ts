@@ -22,12 +22,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "kalonji-ke-fayde",
     title: "Kalonji ke Fayde: Benefits, Uses and How to Eat Black Seed",
-    metaTitle: "Kalonji (Black Seed) Benefits in Urdu: کلونجی کے فائدے & Uses",
+    metaTitle: "Black Seed in Urdu (کلونجی): Kalonji Benefits, Uses & Dose",
     description:
-      "Nigella seeds / black seed ko Urdu mein کلونجی (kalonji) kehte hain. Kalonji ke fayde, benefits, shehad ke sath uses, daily miqdar & asli pehchan.",
+      "Black seed / nigella seeds ko Urdu mein کلونجی (kalonji) kehte hain. Daily dosage table, shehad ke sath uses, asli pehchan & Pakistan price.",
     urduTitle: "کلونجی کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-16",
+    updated: "2026-12-19",
     image: "/products/kalonji.jpg",
     imageAlt: "Kalonji (کلونجی) black seeds, Nigella sativa",
     intro: [
@@ -117,12 +117,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "sonf-ke-fayde",
     title: "Sonf ke Fayde: Fennel Seeds Benefits, Sonf Water and Uses",
-    metaTitle: "Sonf (Fennel Seeds) Benefits in Urdu: سونف کے فائدے & Pani",
+    metaTitle: "Fennel Seeds in Urdu (سونف): Sonf Benefits, Water & Uses",
     description:
-      "Fennel seeds ko Urdu mein سونف (sonf) kehte hain. Jaanein sonf ke fayde & benefits: digestion, gas, sonf ka pani, uses & hari sonf ki pehchan.",
+      "Fennel seeds ko Urdu mein سونف (sonf) kehte hain. Digestion & gas benefits, sonf pani recipe, daily dose, hari sonf pehchan & Pakistan rate.",
     urduTitle: "سونف کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-16",
+    updated: "2026-12-19",
     image: "/products/sonf.jpg",
     imageAlt: "Sonf (سونف) green fennel seeds",
     intro: [
@@ -194,12 +194,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "chia-seeds-in-urdu",
     title: "Chia Seeds in Urdu: Benefits, How to Use and Chia Seeds for Weight Loss",
-    metaTitle: "Chia Seeds in Urdu (چیا سیڈز) Meaning, Benefits & Weight Loss",
+    metaTitle: "Chia Seeds in Urdu (چیا سیڈز) vs Tukh Malanga: Benefits & Use",
     description:
-      "Chia seeds ko Urdu mein چیا سیڈز hi kehte hain (tukh malanga se alag). Benefits, bhigone ka tareeqa, weight loss chia water & daily uses.",
+      "Chia seeds ko Urdu mein چیا سیڈز kehte hain (tukh malanga se alag). Side-by-side table, soak time, weight loss recipe & Pakistan price per kg.",
     urduTitle: "چیا سیڈز کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-16",
+    updated: "2026-12-19",
     image: "/products/chia-seeds.jpg",
     imageAlt: "Chia seeds (چیا سیڈز) in a bowl",
     intro: [
@@ -363,12 +363,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "akhrot-ke-fayde",
     title: "Akhrot ke Fayde: Walnut Benefits, How to Eat and Choose Akhrot",
-    metaTitle: "Akhrot (Walnuts) ke Fayde: Walnut Benefits, Cap vs Giri & Uses",
+    metaTitle: "Akhrot (اخروٹ) Benefits in Urdu: Walnuts Cap vs Giri & Price",
     description:
-      "Akhrot (walnuts, اخروٹ) benefits & fayde: rozana kitne khayein, cap vs bina cap giri ka farq, winter uses, nutrition & fresh walnut pehchan.",
+      "Walnuts ko Urdu mein اخروٹ (akhrot) kehte hain. Cap vs giri comparison table, daily dose, fresh walnut pehchan & today's rate in Pakistan.",
     urduTitle: "اخروٹ کے فائدے",
     published: "2026-12-01",
-    updated: "2026-12-16",
+    updated: "2026-12-19",
     image: "/products/walnuts.jpg",
     imageAlt: "Akhrot (اخروٹ), walnuts in shell",
     intro: [
@@ -945,6 +945,478 @@ export const GUIDES: Guide[] = [
       },
     ],
     productIds: [1, 4, 10],
+  },
+  {
+    slug: "pumpkin-seeds-in-urdu",
+    title: "Pumpkin Seeds in Urdu (کدو کے بیج): Benefits, Uses & Daily Dose",
+    metaTitle: "Pumpkin Seeds in Urdu (کدو کے بیج): Benefits, Uses & Dose",
+    description:
+      "Pumpkin seeds ko Urdu mein کدو کے بیج (kaddu ke beej) kehte hain. Zinc, magnesium, sleep & prostate benefits, daily dose table & Pakistan price.",
+    urduTitle: "کدو کے بیج کے فائدے",
+    published: "2026-12-19",
+    updated: "2026-12-19",
+    image: "/products/pumpkin-seeds.jpg",
+    imageAlt: "Pumpkin seeds (کدو کے بیج), green pepitas",
+    intro: [
+      "Quick answer: pumpkin seeds ko Urdu mein کدو کے بیج (kaddu ke beej) kaha jata hai. Yeh zinc, magnesium aur plant protein se bharpoor hain; rozana 1 se 2 tablespoons (15–30g) khana sehatmand aur munasib miqdar hai.",
+      "Green, flat pumpkin seeds (pepitas) have become a daily staple in Pakistan for smoothies, breakfast bowls, trail mixes and traditional seed blends.",
+    ],
+    sections: [
+      {
+        heading: "Pumpkin seeds meaning in Urdu",
+        paragraphs: [
+          "In Urdu, pumpkin seeds are called کدو کے بیج (kaddu ke beej) or مغز کدو (maghaz kaddu). Shelled green kernels are sold as pepitas or peeled pumpkin seeds, ready to eat straight from the pouch.",
+        ],
+        table: {
+          caption: "Pumpkin seeds quick guide",
+          headers: ["Topic", "Details"],
+          rows: [
+            ["Urdu name", "کدو کے بیج (Kaddu ke beej) / مغز کدو"],
+            ["Key nutrients", "Zinc, magnesium, iron, plant protein, healthy fats"],
+            ["Daily adult portion", "1–2 tablespoons (15–30 grams)"],
+            ["Best ways to eat", "Lightly dry-roasted, over oats/yogurt, salads, or mixed seeds"],
+          ],
+        },
+      },
+      {
+        heading: "Key benefits of pumpkin seeds",
+        bullets: [
+          "Rich in zinc, supporting immunity and everyday skin and hair health.",
+          "High in magnesium, which plays a role in sleep quality, muscles and energy.",
+          "Contains plant protein and fibre to help keep you full between meals.",
+          "Traditionally eaten alongside sunflower and flax seeds as a nutrient-dense snack.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Pumpkin seeds ko Urdu mein kya kehte hain?",
+        a: "Urdu mein pumpkin seeds ko کدو کے بیج (kaddu ke beej) ya مغز کدو (maghaz kaddu) kaha jata hai.",
+      },
+      {
+        q: "How many pumpkin seeds should I eat per day?",
+        a: "One to two tablespoons (about 15 to 30 grams) of plain or lightly roasted pumpkin seeds daily is a sensible amount for most adults.",
+      },
+      {
+        q: "What is the price of pumpkin seeds in Pakistan?",
+        a: "Check today's pack and per-kg rate on our Pumpkin Seeds product page or the live daily price list with Cash on Delivery nationwide.",
+      },
+    ],
+    productIds: [8, 7, 9],
+  },
+  {
+    slug: "sunflower-seeds-in-urdu",
+    title: "Sunflower Seeds in Urdu (سورج مکھی کے بیج): Benefits & Uses",
+    metaTitle: "Sunflower Seeds in Urdu (سورج مکھی): Benefits & Daily Use",
+    description:
+      "Sunflower seeds ko Urdu mein سورج مکھی کے بیج (surajmukhi) kehte hain. Vitamin E benefits, how to eat daily, roasted vs raw & Pakistan rate.",
+    urduTitle: "سورج مکھی کے بیج کے فائدے",
+    published: "2026-12-19",
+    updated: "2026-12-19",
+    image: "/products/sunflower-seeds.jpg",
+    imageAlt: "Sunflower seeds (سورج مکھی کے بیج) kernels",
+    intro: [
+      "Quick answer: sunflower seeds ko Urdu mein سورج مکھی کے بیج (surajmukhi ke beej) kaha jata hai. Yeh vitamin E, selenium aur healthy fats ka behtareen zariya hain; rozana 1 mutthi (20–30g) khana kaafi hota hai.",
+      "Mild, nutty and crunchy, shelled sunflower seeds are one of the easiest everyday seeds to add to snacks, baking, salads and breakfast.",
+    ],
+    sections: [
+      {
+        heading: "How to use sunflower seeds every day",
+        table: {
+          caption: "Everyday ways to use sunflower seeds",
+          headers: ["Use", "How to Prepare", "Common Amount"],
+          rows: [
+            ["Daily snack", "Dry-roast plain kernels for 2–3 minutes with a pinch of salt", "1 small handful (20–30g)"],
+            ["Breakfast bowls", "Sprinkle over rolled oats, dahi or chia pudding", "1 tablespoon"],
+            ["Seed mix", "Combine with pumpkin seeds, flax seeds and almonds", "1–2 tablespoons"],
+            ["Roti & baking", "Fold into multigrain dough, granola or homemade crackers", "2 tablespoons per batch"],
+          ],
+        },
+      },
+      {
+        heading: "Storage & freshness tips",
+        paragraphs: [
+          "Because sunflower seeds contain healthy natural oils, store opened packs in an airtight jar away from sunlight and heat. In summer, refrigeration keeps them crunchy for months without turning rancid.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Sunflower seeds ko Urdu mein kya kehte hain?",
+        a: "Sunflower seeds ko Urdu mein سورج مکھی کے بیج (surajmukhi ke beej) kaha jata hai.",
+      },
+      {
+        q: "Should sunflower seeds be eaten raw or roasted?",
+        a: "Both are nutritious. Raw unsalted kernels suit smoothies and oats, while lightly dry-roasted kernels make a crunchy snack.",
+      },
+      {
+        q: "What is the price of sunflower seeds in Pakistan?",
+        a: "See live market prices per pack and per kg on our Sunflower Seeds product page or daily price list.",
+      },
+    ],
+    productIds: [7, 8, 11],
+  },
+  {
+    slug: "cumin-seeds-in-urdu",
+    title: "Cumin Seeds in Urdu (زیرہ): Zeera Benefits, Water & Kitchen Uses",
+    metaTitle: "Cumin Seeds in Urdu (زیرہ): Zeera Benefits, Uses & Water",
+    description:
+      "Cumin seeds ko Urdu mein زیرہ (zeera / jeera) kehte hain. Safaid vs kala zeera comparison, digestion benefits, zeera water recipe & Pakistan price.",
+    urduTitle: "زیرہ کے فائدے",
+    published: "2026-12-19",
+    updated: "2026-12-19",
+    image: "/products/zeera.jpg",
+    imageAlt: "Cumin seeds (زیرہ), whole white zeera",
+    intro: [
+      "Quick answer: cumin seeds ko Urdu mein زیرہ (zeera ya jeera) kaha jata hai. Khanay mein khushbu aur tarka lagane ke ilawa, zeera hazmay (digestion) aur gas kam karne ke liye zeera pani ke taur par istemal hota hai.",
+      "Whole cumin is foundational in Pakistani cooking — from daal tarka and pulao to raita and garam masala blends.",
+    ],
+    sections: [
+      {
+        heading: "Safaid zeera vs kala (shahi) zeera",
+        table: {
+          caption: "Difference between white cumin and black/shahi cumin",
+          headers: ["Type", "Urdu Name", "Aroma & Flavour", "Best Dishes"],
+          rows: [
+            ["White cumin", "سفید زیرہ (Safaid zeera)", "Warm, earthy, strong everyday aroma", "Daal tarka, zeera rice, salan, raita, chaat masala"],
+            ["Black / Shahi cumin", "کالا / شاہی زیرہ", "Thinner, darker, sweeter smoky aroma", "Biryani, yakhni pulao, korma, nihari"],
+          ],
+        },
+      },
+      {
+        heading: "How to make zeera water (pani)",
+        bullets: [
+          "Soak 1 teaspoon of whole safaid zeera in a glass of water overnight, or boil for 5 minutes.",
+          "Strain and drink lukewarm in the morning after breakfast or heavy meals.",
+          "To test pure zeera at home, rub a pinch between wet palms — pure cumin keeps its colour and aroma without turning muddy.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Cumin seeds ko Urdu mein kya kehte hain?",
+        a: "Cumin seeds ko Urdu mein زیرہ (zeera ya jeera) kaha jata hai.",
+      },
+      {
+        q: "Is whole cumin better than cumin powder?",
+        a: "Whole cumin keeps its essential oils and aroma far longer. Lightly dry-roasting and grinding small batches at home gives the strongest flavour for raita and curries.",
+      },
+      {
+        q: "What is the zeera price per kg in Pakistan today?",
+        a: "Check today's wholesale-linked rate on our Cumin Seeds page or live daily price list.",
+      },
+    ],
+    productIds: [19, 10, 18],
+  },
+  {
+    slug: "cloves-in-urdu",
+    title: "Cloves in Urdu (لونگ): Laung ke Fayde, Benefits & Daily Uses",
+    metaTitle: "Cloves in Urdu (لونگ): Laung ke Fayde, Benefits & Uses",
+    description:
+      "Cloves ko Urdu mein لونگ (laung) kehte hain. Laung ke fayde: teeth, sore throat, digestion, biryani & kahwa uses, asli pehchan & Pakistan rate.",
+    urduTitle: "لونگ کے فائدے",
+    published: "2026-12-19",
+    updated: "2026-12-19",
+    image: "/products/cloves.jpg",
+    imageAlt: "Cloves (لونگ), whole aromatic laung buds",
+    intro: [
+      "Quick answer: cloves ko Urdu mein لونگ (laung) kaha jata hai. Yeh garma garam khushbudar sabut masala hai jo biryani, pulao, chai aur kahwa mein istemal hota hai; eugenol ki wajah se dant aur galay ke aaram ke liye bhi mashhoor hai.",
+      "Fresh whole cloves should look plump and dark reddish-brown with the small round flower head intact.",
+    ],
+    sections: [
+      {
+        heading: "Laung uses & simple kitchen amounts",
+        table: {
+          caption: "Everyday uses of whole cloves (laung)",
+          headers: ["Use", "How to Use", "Amount"],
+          rows: [
+            ["Biryani, pulao & korma", "Add whole to hot oil or yakhni potli", "2–4 whole cloves"],
+            ["Winter kahwa / masala chai", "Simmer with elaichi, ginger and cinnamon", "1–2 cloves per cup"],
+            ["Traditional breath & tooth comfort", "Hold lightly against tooth or chew briefly (do not overdo)", "1 whole clove"],
+          ],
+        },
+      },
+      {
+        heading: "How to test if cloves are fresh & high-oil",
+        bullets: [
+          "Drop a clove in water: oil-rich, fresh cloves sink or float upright vertically rather than lying flat.",
+          "Press the head gently with your fingernail — fresh laung releases a faint oily sheen and strong sweet-spicy scent.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Cloves ko Urdu mein kya kehte hain?",
+        a: "Cloves ko Urdu mein لونگ (laung) kaha jata hai.",
+      },
+      {
+        q: "How do I know if cloves are pure and fresh?",
+        a: "Good cloves keep their round top bud intact, smell strongly aromatic, and sink or stand vertically in a glass of water.",
+      },
+      {
+        q: "What is the price of cloves (laung) in Pakistan?",
+        a: "See live pack and per-kg rates on our Cloves product page or daily price list.",
+      },
+    ],
+    productIds: [22, 20, 17],
+  },
+  {
+    slug: "cardamom-in-urdu",
+    title: "Cardamom in Urdu (الائچی): Sabz vs Bari Elaichi Benefits & Uses",
+    metaTitle: "Cardamom in Urdu (الائچی): Sabz vs Bari Elaichi Benefits",
+    description:
+      "Cardamom ko Urdu mein الائچی (elaichi) kehte hain. Green (sabz/choti) vs black (bari/kali) elaichi comparison, chai, desserts & Pakistan rate.",
+    urduTitle: "الائچی کے فائدے",
+    published: "2026-12-19",
+    updated: "2026-12-19",
+    image: "/products/green-cardamom.jpg",
+    imageAlt: "Green cardamom (سبز الائچی) pods",
+    intro: [
+      "Quick answer: cardamom ko Urdu mein الائچی (elaichi) kaha jata hai. Sabz / choti elaichi (green cardamom) chai, kheer aur mithaiyon mein istemal hoti hai, jabke bari / kali elaichi (black cardamom) biryani, nihari aur yakhni ko smoky khushbu deti hai.",
+      "Knowing which cardamom pod to use changes the entire aroma of Pakistani sweets, tea and slow-cooked meat dishes.",
+    ],
+    sections: [
+      {
+        heading: "Green (Sabz) vs Black (Bari) Cardamom",
+        table: {
+          caption: "Comparing green cardamom and black cardamom",
+          headers: ["Feature", "Green Cardamom (سبز الائچی)", "Black Cardamom (بڑی / کالی الائچی)"],
+          rows: [
+            ["Common Urdu names", "Sabz elaichi, choti elaichi", "Bari elaichi, kali elaichi, moti elaichi"],
+            ["Flavour profile", "Sweet, floral, citrusy, cooling", "Bold, smoky, earthy, camphor-like"],
+            ["Best dishes", "Chai, kheer, sheer khurma, halwa, pulao", "Nihari, paya, biryani, karahi, garam masala"],
+            ["Typical origin", "Guatemala / India", "India / Nepal"],
+          ],
+        },
+      },
+      {
+        heading: "Tips for buying & storing elaichi",
+        bullets: [
+          "For green cardamom, choose plump bright-green pods rather than pale yellowish or split dry pods.",
+          "Store in an airtight glass jar away from stove heat so the volatile aroma lasts for months.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Cardamom ko Urdu mein kya kehte hain?",
+        a: "Cardamom ko Urdu mein الائچی (elaichi) kaha jata hai — green ko سبز / چھوٹی الائچی aur black ko بڑی / کالی الائچی kehte hain.",
+      },
+      {
+        q: "Can I substitute black cardamom for green cardamom?",
+        a: "No — black cardamom is strongly smoky and meant for savoury meat gravies, while green cardamom is sweet and floral for chai and desserts.",
+      },
+      {
+        q: "What is the price of green and black cardamom in Pakistan?",
+        a: "Both are updated daily on our Green Cardamom, Black Cardamom and live price list pages with Cash on Delivery.",
+      },
+    ],
+    productIds: [20, 21, 22],
+  },
+  {
+    slug: "black-pepper-in-urdu",
+    title: "Black Pepper in Urdu (کالی مرچ): Kali Mirch Benefits & Uses",
+    metaTitle: "Black Pepper in Urdu (کالی مرچ): Kali Mirch Benefits & Use",
+    description:
+      "Black pepper ko Urdu mein کالی مرچ (kali mirch) kehte hain. Piperine digestion & haldi absorption benefits, whole vs powder & Pakistan price.",
+    urduTitle: "کالی مرچ کے فائدے",
+    published: "2026-12-19",
+    updated: "2026-12-19",
+    image: "/products/black-pepper.jpg",
+    imageAlt: "Whole black peppercorns (کالی مرچ)",
+    intro: [
+      "Quick answer: black pepper ko Urdu mein کالی مرچ (kali mirch) kaha jata hai. Ismein mojood piperine hazmay ko behtar banane aur haldi ke curcumin ko jism mein jazb karne mein madad karta hai.",
+      "Freshly cracked whole black peppercorns deliver much brighter warmth and aroma than stale pre-ground pepper.",
+    ],
+    sections: [
+      {
+        heading: "Whole vs ground kali mirch",
+        table: {
+          caption: "Comparing whole peppercorns and ground black pepper",
+          headers: ["Format", "Aroma Retention", "Purity Check", "Best Use"],
+          rows: [
+            ["Whole (Sabut)", "12–18 months in airtight jar", "Easy to verify heavy sinking peppercorns", "Yakhni, pulao, karahi, fresh pepper mill"],
+            ["Powder (Pisi hui)", "2–4 months once opened", "Buy from sealed origin-labelled pack", "Soups, omelettes, raita, finishing dishes"],
+          ],
+        },
+      },
+      {
+        heading: "How to check if black pepper is pure",
+        bullets: [
+          "Drop a few whole peppercorns into water: dense, pure black pepper sinks while light filler seeds float.",
+          "Crush one berry — real kali mirch releases a sharp, warm peppery aroma immediately.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Black pepper ko Urdu mein kya kehte hain?",
+        a: "Black pepper ko Urdu mein کالی مرچ (kali mirch) kaha jata hai.",
+      },
+      {
+        q: "Why add a pinch of black pepper to haldi doodh?",
+        a: "Black pepper contains piperine, which significantly improves how well the body absorbs curcumin from turmeric (haldi).",
+      },
+      {
+        q: "What is the kali mirch price in Pakistan today?",
+        a: "Check live rates for whole and powdered packs on our Black Pepper page or daily price list.",
+      },
+    ],
+    productIds: [17, 14, 22],
+  },
+  {
+    slug: "raisins-in-urdu",
+    title: "Raisins in Urdu (کشمش): Kishmish ke Fayde, Soaked Uses & Price",
+    metaTitle: "Raisins in Urdu (کشمش): Kishmish Benefits & Soaked Uses",
+    description:
+      "Raisins ko Urdu mein کشمش (kishmish) kehte hain. Bheegi kishmish (soaked raisins) ke fayde, iron & energy, zarda/kheer uses & Pakistan rate.",
+    urduTitle: "کشمش کے فائدے",
+    published: "2026-12-19",
+    updated: "2026-12-19",
+    image: "/products/kishmish.jpg",
+    imageAlt: "Golden Afghan raisins (کشمش)",
+    intro: [
+      "Quick answer: raisins ko Urdu mein کشمش (kishmish) kaha jata hai. Yeh iron, fibre aur qudrati tawanai ka aasan zariya hain; subah 1 tablespoon bheegi hui kishmish khana hazmay aur energy ke liye maqbool desi aadat hai.",
+      "Sweet golden Afghan kishmish is used daily across Pakistan in snacks, kheer, zarda, pulao and dry-fruit mixes.",
+    ],
+    sections: [
+      {
+        heading: "How to eat kishmish & daily portions",
+        table: {
+          caption: "Common ways to enjoy kishmish (raisins)",
+          headers: ["Method", "How to Prepare", "Portion"],
+          rows: [
+            ["Soaked morning raisins", "Soak in clean water overnight; eat raisins and drink water", "1 tablespoon (15–20g)"],
+            ["Winter dry-fruit mix", "Combine with badam, akhrot and pista", "1 small handful total"],
+            ["Desserts & rice", "Rinse well and add to kheer, zarda, halwa or pulao", "2–3 tablespoons per pot"],
+          ],
+        },
+      },
+      {
+        heading: "Choosing clean, fresh raisins",
+        bullets: [
+          "Good kishmish feels soft, slightly plump and evenly golden-amber — not hard, overly sticky or dusty.",
+          "People managing blood sugar should keep portions modest because dried grapes carry concentrated natural sugars.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Raisins ko Urdu mein kya kehte hain?",
+        a: "Raisins ko Urdu mein کشمش (kishmish) kaha jata hai.",
+      },
+      {
+        q: "Are soaked raisins better than dry?",
+        a: "Both provide iron and natural energy. Soaking overnight softens the skin and makes them easier to digest for many people.",
+      },
+      {
+        q: "What is the kishmish price in Pakistan today?",
+        a: "See live Afghan kishmish pack and per-kg rates on our Kishmish product page or daily price list.",
+      },
+    ],
+    productIds: [6, 1, 4],
+  },
+  {
+    slug: "pistachio-in-urdu",
+    title: "Pistachio in Urdu (پستہ): Pista ke Fayde, Roasted vs Giri & Price",
+    metaTitle: "Pistachio in Urdu (پستہ): Pista Benefits, Uses & Price",
+    description:
+      "Pistachio ko Urdu mein پستہ (pista) kehte hain. Pista benefits, protein & eye health, salted shell vs unsalted giri & today's Pakistan price.",
+    urduTitle: "پستہ کے فائدے",
+    published: "2026-12-19",
+    updated: "2026-12-19",
+    image: "/products/pista.jpg",
+    imageAlt: "Iranian pistachios (پستہ) in shell",
+    intro: [
+      "Quick answer: pistachio ko Urdu mein پستہ (pista) kaha jata hai. Yeh protein, fibre aur lutein se bharpoor dry fruit hai; rozana 15 se 25 dane (lagbhag 20–30g) khana sehatmand aur balanced miqdar hai.",
+      "Iranian pistachios are prized in Pakistan for their naturally open shells, rich green kernels and crisp roasted flavour.",
+    ],
+    sections: [
+      {
+        heading: "In-shell roasted pista vs pista giri (kernels)",
+        table: {
+          caption: "Comparing in-shell pistachio and shelled kernels",
+          headers: ["Type", "Taste & Texture", "Best For"],
+          rows: [
+            ["In-shell roasted pista", "Crisp, lightly salted, naturally open shell", "Evening snacking and serving guests"],
+            ["Unsalted pista giri (kernels)", "Clean green kernel, ready to slice or blend", "Kheer, kulfi, halwa, sheer khurma & baking"],
+          ],
+        },
+      },
+      {
+        heading: "How to spot fresh quality pistachios",
+        bullets: [
+          "Naturally open cream shells with vibrant green-yellow kernels inside mean fresh crop.",
+          "Avoid stale or damp-smelling stock; store opened packs airtight (refrigerated in warm summer months).",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Pistachio ko Urdu mein kya kehte hain?",
+        a: "Pistachio ko Urdu mein پستہ (pista) kaha jata hai.",
+      },
+      {
+        q: "How many pistachios can I eat daily?",
+        a: "Around 15 to 25 pistachios (20–30 grams) per day is a common serving for adults. Choose lightly salted or unsalted packs for everyday eating.",
+      },
+      {
+        q: "What is the 200g and 1kg pista price in Pakistan?",
+        a: "Check live Iranian pistachio prices on our Pistachios product page or daily price list updated from Faisalabad's grain market.",
+      },
+    ],
+    productIds: [3, 1, 2],
+  },
+  {
+    slug: "cashew-in-urdu",
+    title: "Cashew in Urdu (کاجو): Kaju ke Fayde, Raw vs Roasted & Price",
+    metaTitle: "Cashew in Urdu (کاجو): Kaju Benefits, Uses & Daily Dose",
+    description:
+      "Cashew ko Urdu mein کاجو (kaju) kehte hain. Kaju benefits, magnesium & zinc, raw vs roasted uses, korma paste & today's Pakistan price.",
+    urduTitle: "کاجو کے فائدے",
+    published: "2026-12-19",
+    updated: "2026-12-19",
+    image: "/products/cashews.jpg",
+    imageAlt: "Whole creamy cashews (کاجو)",
+    intro: [
+      "Quick answer: cashew ko Urdu mein کاجو (kaju) kaha jata hai. Yeh magnesium, zinc aur iron ka creamy dry fruit hai; rozana 8 se 12 sabit kaju (lagbhag 20–30g) khana sehatmand aur munasib miqdar hai.",
+      "Whole white cashews are loved across Pakistan both as a rich snack and ground into silky gravies for shahi korma, pulao and halwa.",
+    ],
+    sections: [
+      {
+        heading: "Raw vs roasted kaju: which to buy?",
+        table: {
+          caption: "Comparing raw and roasted cashews",
+          headers: ["Type", "Flavour", "Best Uses"],
+          rows: [
+            ["Raw whole kaju", "Creamy, mildly sweet, soft snap", "Korma paste, kheer, halwa, soaking & daily eating"],
+            ["Roasted kaju", "Toasty, crisp, savoury crunch", "Tea-time snacking and serving guests"],
+          ],
+        },
+      },
+      {
+        heading: "Choosing & storing fresh cashews",
+        bullets: [
+          "Look for whole, unbroken ivory-white kernels with no yellow spots, insect holes or sour oil odour.",
+          "Keep airtight in a cool cupboard or fridge in hot weather so kaju stays crunchy.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Cashew ko Urdu mein kya kehte hain?",
+        a: "Cashew ko Urdu mein کاجو (kaju) kaha jata hai.",
+      },
+      {
+        q: "How many cashews should I eat per day?",
+        a: "About 8 to 12 whole cashews (20–30 grams) daily is a sensible portion for most adults. Avoid if you have a tree-nut allergy.",
+      },
+      {
+        q: "What is the kaju price in Pakistan today?",
+        a: "See live raw and roasted cashew rates on our Cashews product page or daily price list.",
+      },
+    ],
+    productIds: [2, 3, 1],
   },
 ];
 

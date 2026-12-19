@@ -15,13 +15,13 @@ export const Route = createFileRoute("/delivery/$city")({
   head: ({ loaderData }) => {
     if (!loaderData) return {};
     const { city: c } = loaderData;
-    const title = `Dry Fruits & Spices Delivery in ${c.city} | Nadeem Traders`;
+    const title = `Buy Dry Fruits, Spices & Seeds Online in ${c.city} (COD) | Nadeem Traders`;
     const parts = [
       c.fee === 0 ? "free delivery" : `delivery ${feeLabel(c.fee)}`,
       c.days,
       c.threshold > 0 && c.fee > 0 ? `free over Rs. ${c.threshold.toLocaleString()}` : "",
     ].filter(Boolean);
-    const description = `Order dry fruits, spices and seeds online in ${c.city} with cash on delivery: ${parts.join(", ")}.`;
+    const description = `Order pure badam, akhrot, pista, kalonji, chia seeds & spices online in ${c.city} at Faisalabad grain-market rates with Cash on Delivery: ${parts.join(", ")}.`;
     return {
       meta: [
         { title },
@@ -92,9 +92,17 @@ function CityDeliveryPage() {
                 <ModernProductCard key={p.id} product={p} />
               ))}
             </div>
-            <Link to="/shop" className="mt-6 inline-block text-sm font-medium underline underline-offset-4">
-              See all products
-            </Link>
+            <div className="mt-6 flex flex-wrap items-center gap-5 text-sm font-medium">
+              <Link to="/shop" className="underline underline-offset-4">
+                See all products
+              </Link>
+              <Link to="/price-list" className="text-primary underline underline-offset-4">
+                Today&apos;s price list per kg in Pakistan
+              </Link>
+              <Link to="/guides" className="text-muted-foreground hover:text-foreground underline underline-offset-4">
+                Urdu &amp; English buying guides
+              </Link>
+            </div>
           </section>
         )}
 
@@ -128,9 +136,14 @@ function CityDeliveryPage() {
             <h2 className="text-sm font-semibold">We also deliver to</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {others.map((o) => (
-                <a key={o.slug} href={cityDeliveryPath(o)} className="rounded-sm border border-border px-3 py-1.5 text-sm hover:bg-muted">
+                <Link
+                  key={o.slug}
+                  to="/delivery/$city"
+                  params={{ city: o.slug }}
+                  className="rounded-sm border border-border px-3 py-1.5 text-sm hover:bg-muted"
+                >
                   {o.city}
-                </a>
+                </Link>
               ))}
             </div>
           </section>

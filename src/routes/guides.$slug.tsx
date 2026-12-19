@@ -3,7 +3,7 @@ import { ChevronLeft, MessageSquare } from "lucide-react";
 import { getPublicGuideBySlug } from "../lib/actions";
 import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, toAbsoluteUrl } from "../lib/structured-data";
 import { StoreLayout, ModernProductCard, useStoreData, orderLink, pricePerKg } from "../components/store-layout";
-import { cleanProductTitle, optionView, productOptions, productPath } from "../lib/catalog";
+import { cleanProductTitle, optionView, productOptions, productPath, categoryPath } from "../lib/catalog";
 
 export const Route = createFileRoute("/guides/$slug")({
   loader: async ({ params }) => {
@@ -96,6 +96,44 @@ function GuidePage() {
             ),
           )}
         </div>
+
+        {featured[0] && (() => {
+          const p0 = featured[0];
+          const opts = productOptions(p0).filter((o) => o.price != null);
+          const pick = opts.length ? opts.reduce((m, o) => (o.price! < m.price! ? o : m), opts[0]) : null;
+          const v = optionView(p0, pick?.name);
+          const pName = cleanProductTitle(p0.name) || p0.name;
+          return (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-sm border border-border bg-card px-4 py-2.5 text-xs">
+              <span className="text-muted-foreground">
+                Looking to buy fresh <strong className="text-foreground">{pName}</strong> in Pakistan?
+                {v.price != null && (
+                  <>
+                    {" "}
+                    Today&apos;s rate: <strong className="text-foreground">Rs {v.price.toLocaleString("en-PK")}</strong>
+                    {v.weight ? ` (${v.weight})` : ""}
+                  </>
+                )}
+              </span>
+              <div className="flex flex-wrap items-center gap-3 font-semibold">
+                <Link to={productPath(p0) as any} className="text-primary underline-offset-2 hover:underline">
+                  Check {pName} price →
+                </Link>
+                {p0.category_name && (
+                  <Link
+                    to={categoryPath({ name: p0.category_name }) as any}
+                    className="text-foreground/80 underline-offset-2 hover:underline"
+                  >
+                    All {p0.category_name}
+                  </Link>
+                )}
+                <Link to="/price-list" className="text-foreground/80 underline-offset-2 hover:underline">
+                  Daily price list
+                </Link>
+              </div>
+            </div>
+          );
+        })()}
 
         {guide.sections.map((s) => (
           <section key={s.heading} className="mt-10">

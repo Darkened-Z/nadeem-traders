@@ -199,6 +199,38 @@ export function cleanProductTitle(name?: string | null): string {
   return n.replace(/\s*\([^)]*\)/g, "").trim();
 }
 
+const PRIMARY_ROMAN_URDU: Record<string, string> = {
+  Almonds: "Badam",
+  Cashews: "Kaju",
+  "Cashew Nuts": "Kaju",
+  "Roasted Cashews": "Kaju",
+  Pistachios: "Pista",
+  Walnuts: "Akhrot",
+  Kishmish: "Raisins",
+  "Sunflower Seeds": "Surajmukhi",
+  "Pumpkin Seeds": "Kaddu ke Beej",
+  "Chia Seeds": "Chia",
+  Sonf: "Fennel Seeds",
+  "Flax Seeds": "Alsi",
+  Kalonji: "Black Seed",
+  "Red Chilli": "Lal Mirch",
+  Turmeric: "Haldi",
+  "Chilli Flakes": "Dara Mirch",
+  "Round Red Chilli": "Gol Mirch",
+  "Black Pepper": "Kali Mirch",
+  "Cumin Seeds": "Zeera",
+  "Green Cardamom": "Sabz Elaichi",
+  "Black Cardamom": "Bari Elaichi",
+  Cloves: "Laung",
+  Oats: "Jai / Jau",
+  "Ispaghol Chilka": "Psyllium Husk",
+};
+
+export function romanUrduName(name?: string | null): string | null {
+  const title = cleanProductTitle(name);
+  return PRIMARY_ROMAN_URDU[title] ?? null;
+}
+
 const SEARCH_SYNONYMS: Record<string, string[]> = {
   Almonds: ["badam", "badaam", "badam giri", "giri", "kaghzi badam", "mamra"],
   Cashews: ["kaju", "kaaju", "cashew nuts", "roasted kaju"],

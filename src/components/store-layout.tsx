@@ -1093,8 +1093,24 @@ export function StoreLayout({
             </div>
           </div>
 
-          <div className="mt-10 border-t border-white/10 pt-5 text-xs text-[#857F74]">
-            © {new Date().getFullYear()} Nadeem Traders. Cash On Delivery Across Pakistan.
+          <div className="mt-10 border-t border-white/10 pt-5 space-y-3 text-xs text-[#857F74]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <span className="font-semibold text-[#C5A56E]">COD Delivery:</span>
+              {["Faisalabad", "Lahore", "Karachi", "Islamabad", "Rawalpindi", "Multan", "Peshawar"].map((city) => (
+                <Link
+                  key={city}
+                  to="/delivery/$city"
+                  params={{ city: city.toLowerCase() }}
+                  className="hover:text-white"
+                >
+                  {city}
+                </Link>
+              ))}
+              <Link to="/delivery-info" className="text-[#C5A56E] hover:text-white">
+                All Pakistan →
+              </Link>
+            </div>
+            <p>© {new Date().getFullYear()} Nadeem Traders. Cash On Delivery Across Pakistan.</p>
           </div>
         </div>
       </footer>

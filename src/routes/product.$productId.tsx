@@ -22,7 +22,15 @@ import {
 import { cartStore, openCheckoutModal } from "../lib/cart-store";
 import { getProductDetailInfo } from "../lib/product-descriptions";
 import { guideForProduct } from "../lib/guides";
-import { productOptions, optionView, productImageAlt, productPath, categoryPath, productIdFromParam } from "../lib/catalog";
+import {
+  productOptions,
+  optionView,
+  productImageAlt,
+  productPath,
+  categoryPath,
+  productIdFromParam,
+  romanUrduName,
+} from "../lib/catalog";
 import { track } from "../lib/analytics";
 import {
   StoreLayout,
@@ -36,6 +44,57 @@ import {
   cleanProductTitle,
 } from "../components/store-layout";
 
+function buildProductBuyerFaqs(
+  product: {
+    name: string;
+    name_ur?: string | null;
+    origin?: string | null;
+    price?: number | null;
+    weight?: string | null;
+    options?: Array<{ name?: string; price?: number | null; weight?: string | null }>;
+  },
+  displayName: string,
+  storageAdvice: string,
+  commerce: StoreCommerce,
+): Array<{ q: string; a: string }> {
+  const alias = romanUrduName(displayName);
+  const label = alias ? `${displayName} (${alias})` : displayName;
+  const priced = (product.options ?? []).filter((o): o is { name?: string; price: number; weight?: string | null } => o.price != null);
+  const lowest = priced.length > 0 ? priced.reduce((m, o) => (o.price < m.price ? o : m), priced[0]) : null;
+  const price = lowest ? lowest.price : product.price;
+  const weight = lowest?.weight ?? product.weight;
+  const kg = price != null ? (/^\s*1\s*kg\s*$/i.test(weight ?? "") ? price : pricePerKg(price, weight)) : null;
+
+  const faqs: Array<{ q: string; a: string }> = [];
+  if (price != null) {
+    faqs.push({
+      q: `What is the price of ${label} in Pakistan today?`,
+      a: `Today's rate at Nadeem Traders is Rs ${price.toLocaleString("en-PK")}${weight ? ` for ${weight}` : ""}${kg ? ` (Rs ${kg.toLocaleString("en-PK")} per kg)` : ""}${product.origin ? `, sourced from ${product.origin}` : ""}. Prices follow Faisalabad's grain market and update daily.`,
+    });
+  }
+  if (product.name_ur) {
+    faqs.push({
+      q: `What is ${displayName} called in Urdu?`,
+      a: `${displayName} is called ${product.name_ur}${alias ? ` (${alias})` : ""} in Urdu.`,
+    });
+  }
+  if (storageAdvice) {
+    faqs.push({
+      q: `How should I store ${label} at home?`,
+      a: storageAdvice,
+    });
+  }
+  const feeText =
+    commerce.deliveryFee === 0
+      ? "Delivery is currently free across Pakistan."
+      : `Standard shipping is Rs ${commerce.deliveryFee.toLocaleString("en-PK")}${commerce.freeDeliveryThreshold > 0 ? `, and orders of Rs ${commerce.freeDeliveryThreshold.toLocaleString("en-PK")} or more get free delivery` : ""}.`;
+  faqs.push({
+    q: `Is Cash on Delivery available for ${label} across Pakistan?`,
+    a: `Yes. Orders ship with Cash on Delivery via PostEx Courier across Pakistan (1–4 business days) and same-day InDrive/Yango inside Faisalabad. ${feeText}`,
+  });
+  return faqs;
+}
+
 function buildProductHead(product: ProductSeoData | null | undefined, commerce: StoreCommerce) {
   if (!product) {
     const meta = [
@@ -46,6 +105,7 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
     return { meta };
   }
   const name = cleanProductTitle(product.name) || product.name;
+  const alias = romanUrduName(name);
   const pricedOptions = product.options.filter((o): o is typeof o & { price: number } => o.price != null);
   const cheapest =
     pricedOptions.length > 0
@@ -53,14 +113,12 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
       : null;
   const lowestPrice = cheapest ? cheapest.price : product.price;
   const weight = cheapest?.weight ?? product.weight;
-  const autoTitle =
-    [
-      product.name_ur ? `${name} (${product.name_ur})` : name,
-      weight || null,
-      lowestPrice != null ? `– Rs ${lowestPrice}` : null,
-    ]
-      .filter(Boolean)
-      .join(" ") + " | Nadeem Traders";
+  const nameWithAlias = alias ? `${name} (${alias})` : product.name_ur ? `${name} (${product.name_ur})` : name;
+  const baseAutoTitle =
+    lowestPrice != null
+      ? `${nameWithAlias} Price in Pakistan – ${weight ? `${weight} ` : ""}Rs ${lowestPrice.toLocaleString("en-PK")}`
+      : `${nameWithAlias} Price in Pakistan – Buy Online`;
+  const autoTitle = baseAutoTitle.length <= 50 ? `${baseAutoTitle} | Nadeem Traders` : baseAutoTitle;
   const title = product.seo_title?.trim() || autoTitle;
 
   const suffix = "Cash on delivery across Pakistan.";
@@ -68,8 +126,8 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
   const perKgLead = kg ? ` (Rs ${kg.toLocaleString("en-PK")} per kg)` : "";
   const priceLead =
     lowestPrice != null
-      ? `${name}${product.name_ur ? ` (${product.name_ur})` : ""} price in Pakistan: Rs ${lowestPrice}${weight ? ` for ${weight}` : ""}${perKgLead}${product.origin ? `, from ${product.origin}` : ""}.`
-      : `Buy ${name}${product.origin ? ` from ${product.origin}` : ""} online.`;
+      ? `${nameWithAlias}${product.name_ur ? ` ${product.name_ur}` : ""} price in Pakistan: Rs ${lowestPrice.toLocaleString("en-PK")}${weight ? ` for ${weight}` : ""}${perKgLead}${product.origin ? `, from ${product.origin}` : ""}.`
+      : `Buy ${nameWithAlias}${product.origin ? ` from ${product.origin}` : ""} online in Pakistan.`;
   const info = getProductDetailInfo(product.name);
   const clean = (t: string) => t.trim().replace(/[.!]+$/, "");
   const tagline = clean(product.description || info.tagline);
@@ -91,9 +149,11 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
   const ogImage =
     toAbsoluteUrl(product.options[0]?.image_url) ?? toAbsoluteUrl(product.image_url);
 
+  const buyerFaqs = buildProductBuyerFaqs(product, name, info.storageAdvice, commerce);
   const answeredQuestions = product.questions
     .filter((q) => Boolean(q.answer && q.answer.trim()))
     .map((q) => ({ q: q.question, a: String(q.answer).trim() }));
+  const allFaqs = [...answeredQuestions, ...buyerFaqs];
 
   return {
     meta: [
@@ -111,7 +171,7 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
         : []),
       { "script:ld+json": productJsonLd(product, name, description, commerce) },
       { "script:ld+json": breadcrumbJsonLd(breadcrumbs) },
-      ...(answeredQuestions.length > 0 ? [{ "script:ld+json": faqJsonLd(answeredQuestions) }] : []),
+      ...(allFaqs.length > 0 ? [{ "script:ld+json": faqJsonLd(allFaqs) }] : []),
     ],
   };
 }
@@ -519,6 +579,88 @@ function ProductDetailsPage() {
             </div>
           </div>
         </div>
+
+        {(() => {
+          const commerce: StoreCommerce = {
+            deliveryFee: Number(storeSettings.delivery_fee ?? 250) || 0,
+            freeDeliveryThreshold: Number(storeSettings.free_delivery_threshold ?? 3000) || 0,
+          };
+          const rateRows =
+            classifications.filter((c) => c.price != null).length > 0
+              ? classifications
+                  .filter((c) => c.price != null)
+                  .map((c) => ({
+                    label: c.name,
+                    weight: c.weight || product.weight || "Standard",
+                    price: Number(c.price),
+                  }))
+              : product.price != null
+                ? [{ label: displayName || product.name, weight: product.weight || "Standard", price: Number(product.price) }]
+                : [];
+          const buyerFaqs = buildProductBuyerFaqs(
+            { ...product, options: classifications },
+            displayName || product.name,
+            details.storageAdvice,
+            commerce,
+          );
+          return (
+            <section className="mt-12 grid gap-8 border-t border-border pt-8 lg:grid-cols-12">
+              {rateRows.length > 0 && (
+                <div className="lg:col-span-5">
+                  <h2 className="font-display text-2xl font-semibold">
+                    {displayName || product.name} Price in Pakistan
+                  </h2>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Live Grain Market Faisalabad rates ·{" "}
+                    <Link to="/price-list" className="font-semibold text-primary underline-offset-2 hover:underline">
+                      View full price list
+                    </Link>
+                  </p>
+                  <div className="mt-4 overflow-x-auto rounded-lg border border-border">
+                    <table className="w-full text-left text-xs">
+                      <thead className="border-b border-border bg-muted/50 text-[11px] uppercase tracking-wider text-muted-foreground">
+                        <tr>
+                          <th className="px-3 py-2">Option / Pack</th>
+                          <th className="px-3 py-2 text-right">Price</th>
+                          <th className="px-3 py-2 text-right">Per kg</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border bg-card">
+                        {rateRows.map((row) => {
+                          const kg = /^\s*1\s*kg\s*$/i.test(row.weight) ? row.price : pricePerKg(row.price, row.weight);
+                          return (
+                            <tr key={`${row.label}-${row.weight}`}>
+                              <td className="px-3 py-2.5 font-medium text-foreground">
+                                {row.label} <span className="text-muted-foreground">({row.weight})</span>
+                              </td>
+                              <td className="px-3 py-2.5 text-right font-semibold tabular-nums">
+                                Rs {row.price.toLocaleString("en-PK")}
+                              </td>
+                              <td className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">
+                                {kg != null ? `Rs ${kg.toLocaleString("en-PK")}` : "—"}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+              <div className={rateRows.length > 0 ? "lg:col-span-7" : "lg:col-span-12"}>
+                <h2 className="font-display text-2xl font-semibold">Quick Answers &amp; FAQs</h2>
+                <div className="mt-4 space-y-4">
+                  {buyerFaqs.map((f) => (
+                    <div key={f.q} className="rounded-lg border border-border bg-card/60 p-4">
+                      <h3 className="text-sm font-semibold text-foreground">{f.q}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{f.a}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          );
+        })()}
 
         <ProductFeedbackSection
           productId={product.id}
