@@ -427,7 +427,7 @@ export function PortalShell({
           className={`motion-safe:animate-[admin-nav-in_320ms_ease-out_both] ${gi > 0 ? "mt-4" : ""}`}
           style={{ animationDelay: `${gi * 45}ms` }}
         >
-          <p className="mb-1 px-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A8A8A]">
+          <p className="mb-1 px-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#6B6B6B]">
             {group.title}
           </p>
           <div className="space-y-0.5">
@@ -443,8 +443,8 @@ export function PortalShell({
                   to={item.to as "/portal"}
                   className={`${itemBase} ${
                     active
-                      ? "bg-white text-[#1A1A1A] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-                      : "text-[#4A4A4A] hover:bg-white/60 hover:text-[#1A1A1A]"
+                      ? "bg-white text-[#1A1A1A] shadow-[0_2px_6px_-1px_rgba(26,26,26,0.12),0_1px_2px_rgba(26,26,26,0.06)] ring-1 ring-black/[0.05]"
+                      : "text-[#3A3A3A] hover:bg-white/75 hover:text-[#1A1A1A] hover:shadow-[0_1px_3px_rgba(26,26,26,0.06)]"
                   }`}
                 >
                   <span
@@ -465,7 +465,7 @@ export function PortalShell({
                           ? "bg-[#EA580C] text-white"
                           : item.badgeTone === "blue"
                             ? "bg-[#0B4A36] text-white"
-                            : "bg-black/[0.07] text-[#4A4A4A]"
+                            : "bg-black/[0.09] text-[#3A3A3A]"
                       }`}
                     >
                       {count > 99 ? "99+" : count}
@@ -488,7 +488,7 @@ export function PortalShell({
         href="https://nadeemtraders.com"
         target="_blank"
         rel="noopener noreferrer"
-        className={`${itemBase} mt-5 border-t border-black/5 pt-3 text-[#4A4A4A] hover:text-[#1A1A1A]`}
+        className={`${itemBase} mt-5 border-t border-black/10 pt-3 text-[#3A3A3A] hover:bg-white/75 hover:text-[#1A1A1A]`}
       >
         <ExternalLink className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         View store
@@ -498,8 +498,8 @@ export function PortalShell({
 
   return (
     <PortalContext.Provider value={{ user, isLead, can, lockOut }}>
-      <div className="ghl-portal min-h-screen bg-[#F1F1F1] font-[system-ui,-apple-system,'Segoe_UI',sans-serif] text-[#303030]">
-        <header className="sticky top-0 z-40 flex h-14 items-center gap-3 bg-[#1A1A1A] px-3 text-white sm:px-4">
+      <div className="ghl-portal min-h-screen bg-[#F7F7F8] font-[system-ui,-apple-system,'Segoe_UI',sans-serif] text-[#303030]">
+        <header className="sticky top-0 z-40 flex h-14 items-center gap-3 bg-[#1A1A1A] px-3 text-white shadow-[0_2px_8px_rgba(0,0,0,0.18)] sm:px-4">
           <button
             type="button"
             className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/10 lg:hidden"
@@ -551,7 +551,7 @@ export function PortalShell({
         </header>
 
         <div className="flex">
-          <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-[17rem] shrink-0 bg-[#EBEBEB] lg:block">
+          <aside className="sticky top-14 z-10 hidden h-[calc(100vh-3.5rem)] w-[17rem] shrink-0 border-r border-black/[0.08] bg-[#E3E4E6] shadow-[4px_0_16px_-4px_rgba(26,26,26,0.12),1px_0_3px_rgba(26,26,26,0.06)] lg:block">
             {nav}
           </aside>
           {navOpen && (
@@ -560,7 +560,7 @@ export function PortalShell({
                 className="absolute inset-0 bg-black/40 motion-safe:animate-[admin-fade-in_200ms_ease-out_both]"
                 onClick={() => setNavOpen(false)}
               />
-              <aside className="relative h-full w-[17rem] max-w-[85vw] bg-[#EBEBEB] shadow-xl motion-safe:animate-[admin-drawer-in_240ms_cubic-bezier(0.2,0.8,0.2,1)_both]">
+              <aside className="relative h-full w-[17rem] max-w-[85vw] border-r border-black/[0.08] bg-[#E3E4E6] shadow-[8px_0_24px_rgba(0,0,0,0.2)] motion-safe:animate-[admin-drawer-in_240ms_cubic-bezier(0.2,0.8,0.2,1)_both]">
                 {nav}
               </aside>
             </div>

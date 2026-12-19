@@ -418,15 +418,15 @@
 
 /* Unified Team Workspace & Admin Portal Theme & Animations */
 .ghl-portal {
-  --ghl-sidebar: #ebebeb;
-  --ghl-sidebar-hover: rgba(255, 255, 255, 0.6);
-  --ghl-sidebar-border: rgba(0, 0, 0, 0.06);
+  --ghl-sidebar: #e3e4e6;
+  --ghl-sidebar-hover: rgba(255, 255, 255, 0.75);
+  --ghl-sidebar-border: rgba(0, 0, 0, 0.08);
   --ghl-primary: #303030;
   --ghl-primary-hover: #1a1a1a;
   --ghl-emerald: #0b4a36;
   --ghl-emerald-soft: #edf5f1;
   --ghl-gold: #c9a24a;
-  --ghl-canvas: #f1f1f1;
+  --ghl-canvas: #f7f7f8;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
