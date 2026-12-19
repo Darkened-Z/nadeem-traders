@@ -67,8 +67,8 @@ function ShopPage() {
   const resultsCount = sortedProducts.length;
   useEffect(() => {
     const q = searchQuery.trim();
-    if (q.length < 2) return;
-    const timer = setTimeout(() => track("searched", { query: q.toLowerCase(), results: resultsCount }), 1200);
+    if (q.length < 3) return;
+    const timer = setTimeout(() => track("searched", { query: q.toLowerCase(), results: resultsCount }), 1500);
     return () => clearTimeout(timer);
   }, [searchQuery, resultsCount]);
 

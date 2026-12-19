@@ -37,7 +37,7 @@ async function fetchZeroResultSearches(days: number): Promise<Array<{ query: str
             WHERE event = 'searched'
               AND timestamp >= now() - INTERVAL ${days} DAY
               AND toInt(coalesce(properties.results, 0)) = 0
-              AND notEmpty(trim(coalesce(properties.query, '')))
+              AND length(trim(coalesce(properties.query, ''))) >= 3
             GROUP BY q
             ORDER BY n DESC
             LIMIT 20

@@ -25,6 +25,7 @@ let posthogLoading = false;
 let gaStarted = false;
 let listenersAttached = false;
 let exitHookAttached = false;
+let lastPageViewPath: string | null = null;
 let pendingIdentify: Record<string, unknown> | null = null;
 const queuedPh: QueuedPhEvent[] = [];
 
@@ -266,6 +267,8 @@ function enqueuePostHog(event: string, properties: Record<string, unknown>) {
 
 export function trackPageView(pathname: string) {
   if (typeof window === "undefined" || isAdminPath(pathname)) return;
+  if (lastPageViewPath === pathname) return;
+  lastPageViewPath = pathname;
   if (!gaStarted) initGa4();
   if (gaStarted && window.gtag) {
     window.gtag("event", "page_view", {
@@ -331,6 +334,11 @@ function forwardToGa4(event: string, properties?: Record<string, unknown>) {
 // Funnel: $pageview → product_viewed → added_to_cart → checkout_started → checkout_submitted → order_placed
 export function track(event: string, properties?: Record<string, unknown>) {
   if (typeof window === "undefined" || isAdminPath()) return;
+  // Child route useEffects (product_viewed, category_viewed) fire before __root.tsx's useEffect.
+  // Ensure the initial page_view / $pageview is always recorded first to prevent GA4 "(not set)" sessions.
+  if (lastPageViewPath === null) {
+    trackPageView(window.location.pathname);
+  }
   enqueuePostHog(event, properties ?? {});
   forwardToGa4(event, properties);
 }
