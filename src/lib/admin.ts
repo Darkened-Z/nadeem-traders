@@ -4,6 +4,8 @@ import crypto from "crypto";
 import { sql } from "./db";
 import { ensureCareTables, ensureOrderColumns } from "./care-tables";
 import { ensureSeoTables } from "./seo-tables";
+import { pingIndexNow } from "./indexnow";
+import { productPath } from "./catalog";
 import type { GuideSection } from "./guides";
 import { assertOrderStatus, assertPaymentStatus } from "./order-status";
 import { sendOrderStatusEmail } from "./order-emails";
@@ -938,10 +940,12 @@ export const adminBatchUpdateRates = createServerFn({ method: "POST" })
     await ensureSeoTables();
     const q = db();
     const optionRates = data.optionRates ?? [];
+    const updatedIds = new Set<number>();
     await q.begin(async (tx) => {
       for (const r of data.rates) {
         const p = r.price == null ? null : Math.round(r.price);
         await tx`UPDATE products SET price = ${p}, updated_at = NOW() WHERE id = ${r.id}`;
+        updatedIds.add(Number(r.id));
       }
       for (const r of optionRates) {
         const p = r.price == null ? null : Math.round(r.price);
@@ -949,11 +953,23 @@ export const adminBatchUpdateRates = createServerFn({ method: "POST" })
           UPDATE product_variants SET price = ${p} WHERE id = ${r.id} RETURNING product_id
         `;
         if (updatedOpt?.product_id != null) {
-          await tx`UPDATE products SET updated_at = NOW() WHERE id = ${Number(updatedOpt.product_id)}`;
+          const pid = Number(updatedOpt.product_id);
+          await tx`UPDATE products SET updated_at = NOW() WHERE id = ${pid}`;
+          updatedIds.add(pid);
         }
       }
     });
     await bustStoreCache();
+    if (updatedIds.size > 0) {
+      const touched = await q`SELECT id, name FROM products WHERE id = ANY(${[...updatedIds]}) AND status = 'active'`;
+      const paths = [
+        "/price-list",
+        "/llms.txt",
+        "/llms-full.txt",
+        ...touched.map((p) => productPath({ id: Number(p.id), name: String(p.name) })),
+      ];
+      await pingIndexNow(paths).catch(() => undefined);
+    }
     const count = data.rates.length + optionRates.length;
     await logAdminAction(actor, "rates.updated", `${count} price rows`);
     return { ok: true, count };

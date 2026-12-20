@@ -257,6 +257,52 @@ function SettingsPage() {
           </div>
         </Card>
 
+        {/* Entity & Social Profiles for SEO / GEO sameAs Schema */}
+        <Card title="Google Business & Social Profiles (SEO / GEO)">
+          <p className="mb-4 text-xs text-[#6B6B6B]">
+            Add your real official profile URLs. They are automatically emitted as <code className="font-mono">sameAs</code> links in
+            Organization schema and <code className="font-mono">/llms.txt</code> to help Google &amp; AI assistants verify your brand.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Google Business Profile URL">
+              <input
+                type="url"
+                placeholder="https://maps.google.com/..."
+                value={form.google_business_url ?? ""}
+                onChange={(e) => update("google_business_url", e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Facebook Page URL">
+              <input
+                type="url"
+                placeholder="https://www.facebook.com/..."
+                value={form.social_facebook ?? ""}
+                onChange={(e) => update("social_facebook", e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Instagram Profile URL">
+              <input
+                type="url"
+                placeholder="https://www.instagram.com/..."
+                value={form.social_instagram ?? ""}
+                onChange={(e) => update("social_instagram", e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="YouTube Channel URL">
+              <input
+                type="url"
+                placeholder="https://www.youtube.com/..."
+                value={form.social_youtube ?? ""}
+                onChange={(e) => update("social_youtube", e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+          </div>
+        </Card>
+
         <div className="flex justify-end gap-3 pt-2">
           <Button type="submit" variant="primary" loading={saving} className="px-6 py-2.5">
             <Save className="h-4 w-4" /> Save Store Settings

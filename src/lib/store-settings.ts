@@ -7,6 +7,10 @@ export type StoreSettings = {
   store_phone: string;
   store_email: string;
   store_address: string;
+  google_business_url: string;
+  social_facebook: string;
+  social_instagram: string;
+  social_youtube: string;
   hero_eyebrow: string;
   hero_title: string;
   hero_subtitle: string;
@@ -30,6 +34,10 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   store_phone: "+92 300 0000000",
   store_email: "info@nadeemtraders.pk",
   store_address: "Gala Mandi, Pakistan",
+  google_business_url: "",
+  social_facebook: "",
+  social_instagram: "",
+  social_youtube: "",
   hero_eyebrow: "Apka Trusted Stop",
   hero_title: "Good Food Starts With Good Ingredients.",
   hero_subtitle:

@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { breadcrumbJsonLd, faqJsonLd, priceListDatasetJsonLd } from "../lib/structured-data";
+import { breadcrumbJsonLd, faqJsonLd, priceListDatasetJsonLd, priceListWebPageJsonLd } from "../lib/structured-data";
 import { JsonLd } from "../components/json-ld";
-import { productOptions, productPath } from "../lib/catalog";
+import { productOptions, productPath, romanUrduName } from "../lib/catalog";
 import { StoreLayout, useStoreData, cleanProductTitle, pricePerKg } from "../components/store-layout";
+
+const SPOTLIGHT_IDS = [1, 4, 3, 2, 12, 9, 10, 11];
 
 const FAQ = [
   {
@@ -57,7 +59,37 @@ function PriceListPage() {
           .
         </p>
 
+        {(() => {
+          const highlights = SPOTLIGHT_IDS.map((id) => products.find((p) => Number(p.id) === id))
+            .filter((p): p is NonNullable<typeof p> => Boolean(p))
+            .map((p) => {
+              const opts = productOptions(p).filter((o) => o.price != null);
+              const pick = opts.length ? opts.reduce((m, o) => (Number(o.price) < Number(m.price) ? o : m), opts[0]) : null;
+              const price = pick ? Number(pick.price) : p.price != null ? Number(p.price) : null;
+              const weight = pick?.weight ?? p.weight;
+              if (price == null) return null;
+              const name = cleanProductTitle(p.name) || p.name;
+              const alias = romanUrduName(name);
+              const label = alias && !name.toLowerCase().includes(alias.toLowerCase()) ? `${name} (${alias})` : name;
+              const kg = /^\s*1\s*kg\s*$/i.test(weight ?? "") ? price : pricePerKg(price, weight);
+              return `${label} Rs ${price.toLocaleString("en-PK")}${weight ? `/${weight}` : ""}${kg != null && kg !== price ? ` (Rs ${kg.toLocaleString("en-PK")}/kg)` : ""}`;
+            })
+            .filter((s): s is string => Boolean(s));
+          if (highlights.length === 0) return null;
+          return (
+            <div
+              data-speakable="true"
+              className="mt-5 rounded-sm border-l-4 border-primary bg-muted/60 px-4 py-3 text-sm leading-relaxed text-foreground"
+            >
+              <strong className="font-semibold text-primary">Quick answer ({today}):</strong>{" "}
+              Current Faisalabad grain-market rates at Nadeem Traders include {highlights.join(", ")}. All orders ship with
+              Cash on Delivery across Pakistan.
+            </div>
+          );
+        })()}
+
         <JsonLd data={priceListDatasetJsonLd(date, products.length)} />
+        <JsonLd data={priceListWebPageJsonLd(date)} />
 
         {categories.map((cat) => {
           const items = products.filter((p) => p.category_id === cat.id);

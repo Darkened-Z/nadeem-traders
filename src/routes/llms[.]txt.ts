@@ -6,10 +6,22 @@ export const Route = createFileRoute("/llms.txt")({
   server: {
     handlers: {
       GET: async () => {
-        const guides = await loadManagedGuides({ includeDrafts: false });
+        const { readStoreSettings } = await import("../lib/admin");
+        const [guides, settings] = await Promise.all([
+          loadManagedGuides({ includeDrafts: false }),
+          readStoreSettings(),
+        ]);
         const guideLines = guides.map(
           (g) => `- [${g.title} (${g.urduTitle})](${SITE_URL}/guides/${g.slug}): ${g.description}`,
         );
+        const profileLinks = [
+          ["Google Business Profile", settings.google_business_url],
+          ["Facebook", settings.social_facebook],
+          ["Instagram", settings.social_instagram],
+          ["YouTube", settings.social_youtube],
+        ]
+          .filter(([, url]) => /^https?:\/\//i.test((url ?? "").trim()))
+          .map(([label, url]) => `- [${label}](${url!.trim()})`);
 
         const body = [
           "# Nadeem Traders",
@@ -38,6 +50,7 @@ export const Route = createFileRoute("/llms.txt")({
           `- [Complete Markdown Catalog & Guide Answers](${SITE_URL}/llms-full.txt): Live prices, pack weights, stock status, origins, and guide summaries`,
           `- [XML Sitemap](${SITE_URL}/sitemap.xml): Canonical list of products, categories, city delivery pages, and guides`,
           `- [Google Merchant Feed](${SITE_URL}/merchant-feed.xml): Structured PKR product catalog feed`,
+          ...(profileLinks.length > 0 ? ["", "## Official Profiles", ...profileLinks] : []),
           "",
         ].join("\n");
 

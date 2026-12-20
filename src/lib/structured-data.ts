@@ -36,12 +36,28 @@ export function toAbsoluteUrl(pathOrUrl?: string | null): string | undefined {
 const BRAND_ALTERNATE_NAMES = ["Nadeem Trader", "ندیم ٹریڈرز", "nadeemtraders.com"];
 
 export function organizationJsonLd(
-  settings?: { store_phone?: string; store_email?: string; whatsapp_number?: string } | null,
+  settings?: {
+    store_phone?: string;
+    store_email?: string;
+    whatsapp_number?: string;
+    google_business_url?: string;
+    social_facebook?: string;
+    social_instagram?: string;
+    social_youtube?: string;
+  } | null,
 ) {
   const phone = settings?.store_phone?.replace(/[^\d+]/g, "") ?? "";
   const realPhone = phone.length >= 11 && !/0000000$/.test(phone);
   const email =
     settings?.store_email && !/nadeemtraders\.pk$/.test(settings.store_email) ? settings.store_email : undefined;
+  const sameAs = [
+    settings?.google_business_url,
+    settings?.social_facebook,
+    settings?.social_instagram,
+    settings?.social_youtube,
+  ]
+    .map((u) => (u ?? "").trim())
+    .filter((u) => /^https?:\/\//i.test(u));
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -52,6 +68,7 @@ export function organizationJsonLd(
       "Wholesale-grade dry fruits, whole spices, ground masalay, and edible seeds sourced through Faisalabad's Grain Market (Gala Mandi), delivered with Cash on Delivery across Pakistan.",
     url: SITE_URL,
     logo: `${SITE_URL}/LOGO.png`,
+    ...(sameAs.length > 0 ? { sameAs: [...new Set(sameAs)] } : {}),
     address: {
       "@type": "PostalAddress",
       streetAddress: "Grain Market (Gala Mandi)",
@@ -361,6 +378,24 @@ export function priceListDatasetJsonLd(dateModified: string, itemCount: number) 
     inLanguage: ["en", "ur"],
     spatialCoverage: { "@type": "Country", name: "Pakistan" },
     creator: { "@id": `${SITE_URL}/#organization`, "@type": "Organization", name: "Nadeem Traders", url: SITE_URL },
+  };
+}
+
+export function priceListWebPageJsonLd(dateModified: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${SITE_URL}/price-list#webpage`,
+    name: "Dry Fruits, Seeds & Spices Price per kg in Pakistan Today",
+    url: `${SITE_URL}/price-list`,
+    dateModified,
+    inLanguage: ["en", "ur"],
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    mainEntity: { "@id": `${SITE_URL}/price-list#dataset` },
+    speakable: {
+      "@type": "SpeakableSpecification",
+      cssSelector: ["h1", "[data-speakable='true']"],
+    },
   };
 }
 
