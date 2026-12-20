@@ -22,12 +22,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "kalonji-ke-fayde",
     title: "Kalonji ke Fayde: Benefits, Uses and How to Eat Black Seed",
-    metaTitle: "Black Seed in Urdu (کلونجی): Kalonji Benefits, Uses & Dose",
+    metaTitle: "Black Seed / Nigella Seeds in Urdu (کلونجی): Benefits & Dose",
     description:
-      "Black seed / nigella seeds ko Urdu mein کلونجی (kalonji) kehte hain. Daily dosage table, shehad ke sath uses, asli pehchan & Pakistan price.",
+      "Black seed & nigella seeds ko Urdu mein کلونجی (kalonji) kehte hain. Daily dosage table, shehad ke sath uses, asli pehchan & live Pakistan rate.",
     urduTitle: "کلونجی کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-19",
+    updated: "2026-12-20",
     image: "/products/kalonji.jpg",
     imageAlt: "Kalonji (کلونجی) black seeds, Nigella sativa",
     intro: [
@@ -100,6 +100,10 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
+        q: "Nigella seeds (black seed) ko Urdu mein kya kehte hain?",
+        a: "Nigella seeds (Nigella sativa) ya black seed ko Urdu mein کلونجی (kalonji) kehte hain. Ise kala dana aur shuniz bhi kaha jata hai.",
+      },
+      {
         q: "Can I eat kalonji with honey daily?",
         a: "Yes, many people take a pinch of kalonji with a teaspoon of honey in the morning as part of their routine. Keep the amount small and consistent.",
       },
@@ -117,12 +121,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "sonf-ke-fayde",
     title: "Sonf ke Fayde: Fennel Seeds Benefits, Sonf Water and Uses",
-    metaTitle: "Fennel Seeds in Urdu (سونف): Sonf Benefits, Water & Uses",
+    metaTitle: "Fennel Seeds in Urdu (سونف): Sonf Benefits, Water & Price",
     description:
-      "Fennel seeds ko Urdu mein سونف (sonf) kehte hain. Digestion & gas benefits, sonf pani recipe, daily dose, hari sonf pehchan & Pakistan rate.",
+      "Fennel seeds ko Urdu mein سونف (sonf) kehte hain. Digestion & gas ke fayde, sonf pani recipe, hari sonf pehchan & today's Pakistan price per kg.",
     urduTitle: "سونف کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-19",
+    updated: "2026-12-20",
     image: "/products/sonf.jpg",
     imageAlt: "Sonf (سونف) green fennel seeds",
     intro: [
@@ -177,6 +181,10 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
+        q: "Fennel seeds ko Urdu mein kya kehte hain?",
+        a: "Fennel seeds ko Urdu mein سونف (sonf / saunf) kehte hain. Yeh khanay ke baad hazmay aur fresh breath ke liye istemal hoti hain.",
+      },
+      {
         q: "Can I drink sonf water every day?",
         a: "Most people can enjoy a glass of sonf water daily as part of a normal diet. If you are pregnant or on medication, ask your doctor first.",
       },
@@ -194,12 +202,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "chia-seeds-in-urdu",
     title: "Chia Seeds in Urdu: Benefits, How to Use and Chia Seeds for Weight Loss",
-    metaTitle: "Chia Seeds in Urdu (چیا سیڈز) vs Tukh Malanga: Benefits & Use",
+    metaTitle: "Chia Seeds in Urdu (چیا سیڈز) vs Tukh Malanga: Uses & Price",
     description:
-      "Chia seeds ko Urdu mein چیا سیڈز kehte hain (tukh malanga se alag). Side-by-side table, soak time, weight loss recipe & Pakistan price per kg.",
+      "Chia seeds ko Urdu mein چیا سیڈز kehte hain (tukh malanga se alag). Comparison table, soak time, weight loss recipe & today's Pakistan price.",
     urduTitle: "چیا سیڈز کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-19",
+    updated: "2026-12-20",
     image: "/products/chia-seeds.jpg",
     imageAlt: "Chia seeds (چیا سیڈز) in a bowl",
     intro: [
@@ -704,7 +712,7 @@ export const GUIDES: Guide[] = [
       "Ispaghol chilka (isabgol, psyllium husk) benefits & fayde: pani, milk ya dahi ke sath kaise lein, sahi waqt, dose aur ehtiyaat.",
     urduTitle: "اسپغول کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-16",
+    updated: "2026-12-20",
     image: "/products/ispaghol.jpg",
     imageAlt: "Ispaghol chilka (اسپغول چھلکا) psyllium husk",
     intro: [
@@ -757,6 +765,10 @@ export const GUIDES: Guide[] = [
       },
     ],
     faq: [
+      {
+        q: "What is psyllium husk called in Urdu?",
+        a: "Psyllium husk ko Urdu mein اسپغول چھلکا (ispaghol chilka / isabgol) kehte hain.",
+      },
       {
         q: "Can I take ispaghol every day?",
         a: "Many people take psyllium daily as a fibre supplement. Use a moderate amount with plenty of water, and ask your doctor if you have a medical condition.",
@@ -1269,14 +1281,14 @@ export const GUIDES: Guide[] = [
     title: "Raisins in Urdu (کشمش): Kishmish ke Fayde, Soaked Uses & Price",
     metaTitle: "Raisins in Urdu (کشمش): Kishmish Benefits & Soaked Uses",
     description:
-      "Raisins ko Urdu mein کشمش (kishmish) kehte hain. Bheegi kishmish (soaked raisins) ke fayde, iron & energy, zarda/kheer uses & Pakistan rate.",
+      "Raisins ko Urdu mein کشمش (kishmish / kashmish) kehte hain. Bheegi kishmish ke fayde, iron & energy, zarda/kheer uses & today's Pakistan rate.",
     urduTitle: "کشمش کے فائدے",
     published: "2026-12-19",
-    updated: "2026-12-19",
+    updated: "2026-12-20",
     image: "/products/kishmish.jpg",
     imageAlt: "Golden Afghan raisins (کشمش)",
     intro: [
-      "Quick answer: raisins ko Urdu mein کشمش (kishmish) kaha jata hai. Yeh iron, fibre aur qudrati tawanai ka aasan zariya hain; subah 1 tablespoon bheegi hui kishmish khana hazmay aur energy ke liye maqbool desi aadat hai.",
+      "Quick answer: raisins ko Urdu mein کشمش (kishmish — aksar log kashmish bhi likhte hain) kaha jata hai. Yeh iron, fibre aur qudrati tawanai ka aasan zariya hain; subah 1 tablespoon bheegi hui kishmish khana hazmay aur energy ke liye maqbool desi aadat hai.",
       "Sweet golden Afghan kishmish is used daily across Pakistan in snacks, kheer, zarda, pulao and dry-fruit mixes.",
     ],
     sections: [
@@ -1303,7 +1315,7 @@ export const GUIDES: Guide[] = [
     faq: [
       {
         q: "Raisins ko Urdu mein kya kehte hain?",
-        a: "Raisins ko Urdu mein کشمش (kishmish) kaha jata hai.",
+        a: "Raisins ko Urdu mein کشمش (kishmish ya kashmish) kaha jata hai.",
       },
       {
         q: "Are soaked raisins better than dry?",
@@ -1417,6 +1429,163 @@ export const GUIDES: Guide[] = [
       },
     ],
     productIds: [2, 3, 1],
+  },
+  {
+    slug: "red-chilli-in-urdu",
+    title: "Red Chilli in Urdu (لال مرچ): Gol Mirch, Dara Mirch & Powder Guide",
+    metaTitle: "Red Chilli in Urdu (لال مرچ): Gol, Dara & Powder Guide",
+    description:
+      "Red chilli ko Urdu mein لال مرچ (lal mirch) kehte hain. Gol mirch (button chilli), dara mirch (flakes) aur powder ka farq, tarka uses & Pakistan rate.",
+    urduTitle: "لال مرچ، گول مرچ اور دڑا مرچ",
+    published: "2026-12-20",
+    updated: "2026-12-20",
+    image: "/products/gol-mirch.jpg",
+    imageAlt: "Round red chilli (گول مرچ) and Sindh red chillies",
+    intro: [
+      "Quick answer: red chilli ko Urdu mein لال مرچ (lal mirch) kaha jata hai. Round button chillies ko گول مرچ (gol mirch) aur crushed chilli flakes ko دڑا مرچ / کٹی لال مرچ (dara mirch) kehte hain.",
+      "Kunri and Sindh chillies are prized across Pakistan for natural crimson colour, clean heat and unmistakable aroma in daal, karahi, achaar and tarka.",
+    ],
+    sections: [
+      {
+        heading: "Gol mirch vs dara mirch vs lal mirch powder",
+        table: {
+          caption: "Comparing Pakistani red chilli varieties",
+          headers: ["Type", "Urdu Name", "Best Dishes & Uses"],
+          rows: [
+            ["Round Red Chilli (Button)", "گول مرچ (Gol Mirch)", "Daal tarka, kadhi pakora, achar and whole-spice tempering"],
+            ["Chilli Flakes (Crushed)", "دڑا مرچ (Dara Mirch)", "Karahi, nihari, chaat, pizza and dry spice rubs"],
+            ["Red Chilli Powder", "پسی لال مرچ (Lal Mirch)", "Daily handi, salan, biryani, korma and marinades"],
+          ],
+        },
+      },
+      {
+        heading: "How to spot pure, colour-free lal mirch",
+        bullets: [
+          "Stir half a teaspoon of chilli powder into water: pure chilli settles slowly, while artificial red dye streaks immediately.",
+          "Buy whole gol mirch or sun-dried pods with bright brick-red skin and intact seeds for maximum aroma.",
+          "Store in an airtight glass jar away from stove steam so colour stays fresh without clumping.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Round red chilli (button chilli) ko Urdu mein kya kehte hain?",
+        a: "Round red chilli ko Urdu mein گول مرچ یا گول لال مرچ (gol mirch) kehte hain. Yeh daal aur kadhi ke tarkay ke liye sab se zyada istemal hoti hai.",
+      },
+      {
+        q: "Chilli flakes ko Urdu mein kya kehte hain?",
+        a: "Chilli flakes ko Urdu mein دڑا مرچ یا کٹی ہوئی لال مرچ (dara mirch / kutti lal mirch) kaha jata hai.",
+      },
+      {
+        q: "What is the price of gol mirch and lal mirch in Pakistan today?",
+        a: "Check live rates on our Round Red Chilli, Red Chilli and Chilli Flakes product pages or today's price list.",
+      },
+    ],
+    productIds: [16, 13, 15],
+  },
+  {
+    slug: "garam-masala-in-urdu",
+    title: "Garam Masala (گرم مصالحہ): Whole vs Powder Ingredients & Uses",
+    metaTitle: "Garam Masala (گرم مصالحہ): Whole vs Powder & Ingredients",
+    description:
+      "Sabut garam masala aur pisa garam masala ka farq, essential ingredients list (zeera, laung, elaichi, darchini, kali mirch), storage & Pakistan price.",
+    urduTitle: "گرم مصالحہ کی پہچان اور استعمال",
+    published: "2026-12-20",
+    updated: "2026-12-20",
+    image: "/products/garam-masala.jpg",
+    imageAlt: "Whole garam masala (ثابت گرم مصالحہ) spice blend",
+    intro: [
+      "Quick answer: garam masala ko Urdu mein گرم مصالحہ hi kaha jata hai. Yeh sabut masalon (zeera, laung, kali mirch, sabz/bari elaichi, darchini aur tez patta) ka khushboodar blend hota hai.",
+      "Fresh whole garam masala (sabut) goes into hot oil or rice stock, while freshly ground garam masala powder is sprinkled at the very end of cooking to keep its aroma strong.",
+    ],
+    sections: [
+      {
+        heading: "Whole (sabut) vs powder garam masala",
+        table: {
+          caption: "When to use whole vs ground garam masala",
+          headers: ["Form", "When to Add", "Best Dishes"],
+          rows: [
+            ["Whole (ثابت)", "Start of cooking in hot oil/ghee or whole in yakhni", "Pulao, biryani, nihari, korma and daal tarka"],
+            ["Powder (پسا ہوا)", "Last 2 minutes of cooking, off high heat", "Karahi, kofta, keema, halwa puri chana and daily salan"],
+          ],
+        },
+      },
+      {
+        heading: "Why fresh grinding matters",
+        bullets: [
+          "Pre-ground commercial masala often includes excess fillers or stale dhania powder; whole blends let you verify every spice.",
+          "Lightly dry-roast whole spices for 1–2 minutes before grinding in small monthly batches for restaurant-level fragrance.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "What spices are in Pakistani whole garam masala?",
+        a: "Classic Pakistani garam masala combines zeera (cumin), kali mirch (black pepper), laung (cloves), bari and sabz elaichi (black and green cardamom), darchini (cinnamon) and tez patta (bay leaf).",
+      },
+      {
+        q: "Should I buy whole or ground garam masala?",
+        a: "Whole garam masala stays aromatic up to 12 months and works best for rice and yakhni; powder is convenient for finishing curries and karahi.",
+      },
+      {
+        q: "What is the garam masala price in Pakistan today?",
+        a: "See live prices for both whole and powder garam masala on our Garam Masala product page or daily price list.",
+      },
+    ],
+    productIds: [18, 17, 22],
+  },
+  {
+    slug: "oats-in-urdu",
+    title: "Oats in Urdu (جئی): Jai Benefits, Weight Loss Uses & Daliya Difference",
+    metaTitle: "Oats in Urdu (جئی): Jai vs Jau/Daliya Benefits & Uses",
+    description:
+      "Oats ko Urdu mein جئی (jai) kehte hain. Jai vs jau (barley) vs daliya ka farq, weight loss breakfast ideas, fibre benefits & Pakistan price.",
+    urduTitle: "جئی (اوٹس) کے فائدے",
+    published: "2026-12-20",
+    updated: "2026-12-20",
+    image: "/products/oats.jpg",
+    imageAlt: "Rolled oats (جئی) healthy breakfast cereal",
+    intro: [
+      "Quick answer: oats ko Urdu mein جئی (jai) kaha jata hai. Yeh jau (جَو / barley) aur gandum ke daliya se alag anaj hai jo beta-glucan soluble fibre se bharpoor hota hai.",
+      "Rolled oats cook in just 5 minutes with milk or water and keep you full through busy mornings, making them a staple for heart health and weight management in Pakistan.",
+    ],
+    sections: [
+      {
+        heading: "Oats (jai) vs jau (barley) vs daliya",
+        table: {
+          caption: "Difference between oats, barley and wheat daliya",
+          headers: ["Grain", "Urdu Name", "Cooking Time & Best Use"],
+          rows: [
+            ["Rolled Oats", "جئی (Jai)", "5 minutes; quick porridge, overnight oats, smoothies and pancakes"],
+            ["Barley", "جَو (Jau)", "20–30 minutes; traditional talbina and summer cooling porridge"],
+            ["Cracked Wheat", "دلیہ (Daliya)", "15–20 minutes; sweet milk daliya or savoury vegetable khichdi"],
+          ],
+        },
+      },
+      {
+        heading: "Easy Pakistani breakfast ideas with oats",
+        bullets: [
+          "Cook 4 tablespoons rolled oats in milk with sliced badam, kishmish and a pinch of elaichi.",
+          "Make savoury masala oats with onion, tomato, green chilli, haldi and a pinch of zeera.",
+          "Blend dry oats into chilla or paratha dough to increase morning fibre.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Oats ko Urdu mein kya kehte hain?",
+        a: "Oats ko Urdu mein جئی (jai) kaha jata hai. Aksar log ghalti se ise jau (barley) samajhte hain, jabke dono alag anaj hain.",
+      },
+      {
+        q: "Are oats good for weight loss and cholesterol?",
+        a: "Yes. Oats are rich in beta-glucan soluble fibre, which supports healthy cholesterol levels and keeps you full longer than refined flour breakfasts.",
+      },
+      {
+        q: "What is the price of oats in Pakistan today?",
+        a: "See live pack and per-kg rates on our Oats product page or daily price list.",
+      },
+    ],
+    productIds: [23, 24, 9],
   },
 ];
 

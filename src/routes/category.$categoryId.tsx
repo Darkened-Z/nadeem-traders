@@ -16,6 +16,29 @@ import {
   categoryTint,
 } from "../components/store-layout";
 
+const CATEGORY_META_HIGHLIGHTS: Record<string, { title: string; examples: string }> = {
+  "dry-fruits": {
+    title: "Dry Fruits Price in Pakistan Today – Badam, Akhrot, Pista",
+    examples: "Badam (almonds), akhrot (walnuts), pista (pistachios), kaju (cashews) & kishmish (raisins)",
+  },
+  seeds: {
+    title: "Edible Seeds Price in Pakistan – Kalonji, Chia, Alsi & Sonf",
+    examples: "Kalonji (black seed), chia seeds, alsi (flax), sonf (fennel), pumpkin & sunflower seeds",
+  },
+  spices: {
+    title: "Spices (Masalay) Price in Pakistan – Lal Mirch, Haldi & More",
+    examples: "Lal mirch (red chilli), haldi (turmeric), dara mirch (chilli flakes) & gol mirch",
+  },
+  "whole-spices": {
+    title: "Whole Spices (Sabut Masalay) Price in Pakistan Today",
+    examples: "Zeera (cumin), laung (cloves), sabz & bari elaichi, kali mirch & whole garam masala",
+  },
+  "special-items": {
+    title: "Ispaghol Chilka & Oats Price in Pakistan Today",
+    examples: "Ispaghol chilka (psyllium husk) and rolled oats (jai)",
+  },
+};
+
 function buildCategoryHead(category: CategorySeoData | null | undefined) {
   if (!category) {
     const meta = [
@@ -28,20 +51,22 @@ function buildCategoryHead(category: CategorySeoData | null | undefined) {
     if (category === null) meta.push({ name: "robots", content: "noindex" });
     return { meta };
   }
-  const autoTitle = `${category.name} Price in Pakistan Today – Buy Online | Nadeem Traders`;
+  const slug = getCategoryMeta(category.name).slug;
+  const highlight = CATEGORY_META_HIGHLIGHTS[slug];
+  const autoTitle = highlight?.title ?? `${category.name} Price in Pakistan Today – Buy Online`;
   const title = category.seo_title?.trim() || autoTitle;
   const names = category.productNames.slice(0, 4);
-  const full =
-    names.length > 0
+  const full = highlight
+    ? `Today's ${category.name.toLowerCase()} rates in Pakistan: ${highlight.examples}. Updated daily from Faisalabad mandi with cash on delivery.`
+    : names.length > 0
       ? `Shop ${category.name} online in Pakistan including ${names.join(", ")}. ${category.productCount} products · Cash on delivery.`
       : `Shop fresh ${category.name} online in Pakistan at Nadeem Traders. Cash on delivery across Pakistan.`;
   const autoDescription =
-    full.length <= 155
+    full.length <= 158
       ? full
-      : `${truncateWords(`Shop ${category.name} online in Pakistan: ${names.slice(0, 3).join(", ")}. Cash on delivery at Nadeem Traders`, 154)}.`;
+      : `${truncateWords(full, 155)}.`;
   const description = category.seo_description?.trim() || autoDescription;
   const ogImage = toAbsoluteUrl(category.image_url);
-  const slug = getCategoryMeta(category.name).slug;
   const effectiveFaq = category.seo_faq?.length ? category.seo_faq : CATEGORY_COPY[slug]?.faq ?? [];
   return {
     meta: [

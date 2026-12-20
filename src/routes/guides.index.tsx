@@ -9,9 +9,9 @@ export const Route = createFileRoute("/guides/")({
   head: () => ({
     meta: [
       { title: "Dry Fruits, Seeds & Spices Guides – Benefits & Uses | Nadeem Traders" },
-      { name: "description", content: "Urdu & English guides for chia, kalonji, sonf, alsi, haldi, badam, akhrot, pista, kaju, kishmish, pumpkin seeds, zeera, laung, elaichi & more." },
+      { name: "description", content: "Urdu & English guides for chia, kalonji, sonf, alsi, haldi, badam, akhrot, pista, kaju, kishmish, lal mirch, garam masala, oats, zeera, laung & more." },
       { property: "og:title", content: "Dry Fruits, Seeds & Spices Guides – Benefits & Uses | Nadeem Traders" },
-      { property: "og:description", content: "Urdu & English guides for chia, kalonji, sonf, alsi, haldi, badam, akhrot, pista, kaju, kishmish, pumpkin seeds, zeera, laung, elaichi & more." },
+      { property: "og:description", content: "Urdu & English guides for chia, kalonji, sonf, alsi, haldi, badam, akhrot, pista, kaju, kishmish, lal mirch, garam masala, oats, zeera, laung & more." },
       { "script:ld+json": breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Guides", path: "/guides" }]) },
     ],
   }),

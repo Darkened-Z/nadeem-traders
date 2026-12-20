@@ -3,14 +3,28 @@ import { useState } from "react";
 import { Mail, Phone, MapPin, Send, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { submitInquiry } from "../lib/actions";
-import { pageMeta } from "../lib/structured-data";
+import { breadcrumbJsonLd, pageMeta, SITE_URL } from "../lib/structured-data";
 import { StoreLayout, useStoreData } from "../components/store-layout";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: pageMeta(
-      "Contact Nadeem Traders | Grain Market, Faisalabad",
-      "Contact Nadeem Traders, Grain Market Faisalabad, for orders, bulk quotes and supplier inquiries. WhatsApp and email support, cash on delivery across Pakistan.",
+      "Contact Nadeem Traders – Grain Market Faisalabad | Bulk & COD",
+      "Call, WhatsApp or email Nadeem Traders in Grain Market (Gala Mandi), Faisalabad for orders, daily wholesale quotes and cash on delivery across Pakistan.",
+      [
+        {
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          "@id": `${SITE_URL}/contact#webpage`,
+          name: "Contact Nadeem Traders",
+          url: `${SITE_URL}/contact`,
+          mainEntity: { "@id": `${SITE_URL}/#organization` },
+        },
+        breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Contact Us", path: "/contact" },
+        ]),
+      ],
     ),
   }),
   component: ContactPage,

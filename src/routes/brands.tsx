@@ -1,13 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
-import { pageMeta } from "../lib/structured-data";
+import { breadcrumbJsonLd, pageMeta, SITE_URL } from "../lib/structured-data";
 import { StoreLayout, ModernProductCard, useStoreData } from "../components/store-layout";
 
 export const Route = createFileRoute("/brands")({
   head: () => ({
     meta: pageMeta(
-      "Shop by Brand | Nadeem Traders",
-      "Shop dry fruits, spices and seeds by brand at Nadeem Traders. Genuine products, grain-market prices and cash on delivery across Pakistan.",
+      "Dry Fruits, Seeds & Spices Brands | Nadeem Traders Pakistan",
+      "Shop dry fruits, edible seeds, whole spices and ground masalay by brand at Nadeem Traders. Grain-market rates and cash on delivery across Pakistan.",
+      [
+        {
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          "@id": `${SITE_URL}/brands#webpage`,
+          name: "Shop by Brand – Nadeem Traders",
+          url: `${SITE_URL}/brands`,
+          isPartOf: { "@id": `${SITE_URL}/#website` },
+        },
+        breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Brands", path: "/brands" },
+        ]),
+      ],
     ),
   }),
   component: BrandsPage,

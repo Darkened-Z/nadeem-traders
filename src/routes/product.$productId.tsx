@@ -118,7 +118,7 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
     lowestPrice != null
       ? `${nameWithAlias} Price in Pakistan – ${weight ? `${weight} ` : ""}Rs ${lowestPrice.toLocaleString("en-PK")}`
       : `${nameWithAlias} Price in Pakistan – Buy Online`;
-  const autoTitle = baseAutoTitle.length <= 50 ? `${baseAutoTitle} | Nadeem Traders` : baseAutoTitle;
+  const autoTitle = baseAutoTitle.length <= 44 ? `${baseAutoTitle} | Nadeem Traders` : baseAutoTitle;
   const title = product.seo_title?.trim() || autoTitle;
 
   const suffix = "Cash on delivery across Pakistan.";
