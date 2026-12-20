@@ -67,8 +67,9 @@ function normalizePropertyId(raw: string | undefined): string {
 
 /** Query GA4 Data API v1beta for traffic KPIs, trends, pages, sources, cities, devices, and realtime users. */
 export const adminGetGoogleAnalytics = createServerFn({ method: "GET" })
-  .validator((data: { days: number }) => ({
+  .validator((data: { days: number; pakistanOnly?: boolean }) => ({
     days: (RANGES as readonly number[]).includes(data.days) ? data.days : 28,
+    pakistanOnly: Boolean(data.pakistanOnly),
   }))
   .handler(async ({ data }) => {
     await assertAdmin("google_analytics");
@@ -91,12 +92,23 @@ export const adminGetGoogleAnalytics = createServerFn({ method: "GET" })
 
     const auth = await getGoogleAccessToken(serviceAccount, GA4_SCOPE);
     const dateRanges = [{ startDate: `${data.days}daysAgo`, endDate: "today" }];
+    const filter = data.pakistanOnly
+      ? {
+          dimensionFilter: {
+            filter: {
+              fieldName: "country",
+              stringFilter: { matchType: "EXACT", value: "Pakistan" },
+            },
+          },
+        }
+      : {};
 
     const [batch, insightsBatch, deviceReport, realtimeReport] = await Promise.all([
       gaRequest<GaBatchResponse>(auth, propertyId, "batchRunReports", {
         requests: [
           {
             dateRanges,
+            ...filter,
             metrics: [
               { name: "activeUsers" },
               { name: "newUsers" },
@@ -109,6 +121,7 @@ export const adminGetGoogleAnalytics = createServerFn({ method: "GET" })
           },
           {
             dateRanges,
+            ...filter,
             dimensions: [{ name: "date" }],
             metrics: [{ name: "activeUsers" }, { name: "sessions" }, { name: "screenPageViews" }],
             orderBys: [{ dimension: { dimensionName: "date", orderType: "ALPHANUMERIC" } }],
@@ -116,6 +129,7 @@ export const adminGetGoogleAnalytics = createServerFn({ method: "GET" })
           },
           {
             dateRanges,
+            ...filter,
             dimensions: [{ name: "pagePath" }],
             metrics: [{ name: "screenPageViews" }, { name: "activeUsers" }, { name: "averageSessionDuration" }],
             orderBys: [{ metric: { metricName: "screenPageViews" }, desc: true }],
@@ -123,6 +137,7 @@ export const adminGetGoogleAnalytics = createServerFn({ method: "GET" })
           },
           {
             dateRanges,
+            ...filter,
             dimensions: [{ name: "sessionSourceMedium" }],
             metrics: [{ name: "sessions" }, { name: "activeUsers" }, { name: "engagementRate" }],
             orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
@@ -130,6 +145,7 @@ export const adminGetGoogleAnalytics = createServerFn({ method: "GET" })
           },
           {
             dateRanges,
+            ...filter,
             dimensions: [{ name: "city" }],
             metrics: [{ name: "activeUsers" }, { name: "sessions" }],
             orderBys: [{ metric: { metricName: "activeUsers" }, desc: true }],
@@ -141,6 +157,7 @@ export const adminGetGoogleAnalytics = createServerFn({ method: "GET" })
         requests: [
           {
             dateRanges,
+            ...filter,
             dimensions: [{ name: "eventName" }],
             metrics: [{ name: "eventCount" }, { name: "totalUsers" }],
             orderBys: [{ metric: { metricName: "eventCount" }, desc: true }],
@@ -148,6 +165,7 @@ export const adminGetGoogleAnalytics = createServerFn({ method: "GET" })
           },
           {
             dateRanges,
+            ...filter,
             dimensions: [{ name: "itemName" }],
             metrics: [{ name: "itemsViewed" }, { name: "itemsAddedToCart" }],
             orderBys: [{ metric: { metricName: "itemsViewed" }, desc: true }],
@@ -155,6 +173,7 @@ export const adminGetGoogleAnalytics = createServerFn({ method: "GET" })
           },
           {
             dateRanges,
+            ...filter,
             dimensions: [{ name: "landingPage" }],
             metrics: [{ name: "sessions" }, { name: "bounceRate" }, { name: "averageSessionDuration" }],
             orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
@@ -162,6 +181,7 @@ export const adminGetGoogleAnalytics = createServerFn({ method: "GET" })
           },
           {
             dateRanges,
+            ...filter,
             dimensions: [{ name: "newVsReturning" }],
             metrics: [{ name: "activeUsers" }, { name: "sessions" }, { name: "engagementRate" }],
           },
@@ -169,6 +189,7 @@ export const adminGetGoogleAnalytics = createServerFn({ method: "GET" })
       }),
       gaRequest<GaReportResponse>(auth, propertyId, "runReport", {
         dateRanges,
+        ...filter,
         dimensions: [{ name: "deviceCategory" }],
         metrics: [{ name: "activeUsers" }, { name: "sessions" }],
         orderBys: [{ metric: { metricName: "activeUsers" }, desc: true }],

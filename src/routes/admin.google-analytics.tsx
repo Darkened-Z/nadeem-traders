@@ -272,8 +272,9 @@ function SiteSpeed({ productPath }: { productPath: string | null }) {
 
 function GoogleAnalyticsPage() {
   const [days, setDays] = useState(28);
-  const { data, isLoading, error, refetch } = useAdminQuery(["google-analytics", days], () =>
-    adminGetGoogleAnalytics({ data: { days } }),
+  const [pakistanOnly, setPakistanOnly] = useState(true);
+  const { data, isLoading, error, refetch } = useAdminQuery(["google-analytics", days, pakistanOnly], () =>
+    adminGetGoogleAnalytics({ data: { days, pakistanOnly } }),
   );
 
   const propertyUrl =
@@ -286,6 +287,23 @@ function GoogleAnalyticsPage() {
       title="Google Analytics (GA4)"
       actions={
         <div className="flex flex-wrap items-center gap-2">
+          <div className="flex rounded-lg bg-[#F1F1F1] p-0.5">
+            {[
+              { pk: true, label: "Pakistan only" },
+              { pk: false, label: "All traffic" },
+            ].map((opt) => (
+              <button
+                key={opt.label}
+                type="button"
+                onClick={() => setPakistanOnly(opt.pk)}
+                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  pakistanOnly === opt.pk ? "bg-white text-[#1A1A1A] shadow-sm" : "text-[#616161] hover:text-[#1A1A1A]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
           <div className="flex rounded-lg bg-[#F1F1F1] p-0.5">
             {RANGES.map((r) => (
               <button
