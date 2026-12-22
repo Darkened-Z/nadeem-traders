@@ -22,12 +22,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "kalonji-ke-fayde",
     title: "Kalonji ke Fayde: Benefits, Uses and How to Eat Black Seed",
-    metaTitle: "Black Seed / Nigella Seeds in Urdu (کلونجی): Benefits & Dose",
+    metaTitle: "Black Seed / Nigella Seeds in Urdu (کلونجی): Fayde & Dose",
     description:
       "Black seed & nigella seeds ko Urdu mein کلونجی (kalonji) kehte hain. Daily dosage table, shehad ke sath uses, asli pehchan & live Pakistan rate.",
     urduTitle: "کلونجی کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-20",
+    updated: "2026-12-22",
     image: "/products/kalonji.jpg",
     imageAlt: "Kalonji (کلونجی) black seeds, Nigella sativa",
     intro: [
@@ -115,18 +115,22 @@ export const GUIDES: Guide[] = [
         q: "What is the price of kalonji in Pakistan?",
         a: "Prices change with the market. See today's rate on our Kalonji product page or the live price list.",
       },
+      {
+        q: "What is black seed oil called in Urdu?",
+        a: "Black seed oil ko Urdu mein کلونجی کا تیل (kalonji ka tail) kehte hain, jo Nigella sativa ke beejon (kalonji) ko cold-press kar ke nikala jata hai.",
+      },
     ],
     productIds: [12, 10, 9],
   },
   {
     slug: "sonf-ke-fayde",
     title: "Sonf ke Fayde: Fennel Seeds Benefits, Sonf Water and Uses",
-    metaTitle: "Fennel Seeds in Urdu (سونف): Sonf Benefits, Water & Price",
+    metaTitle: "Fennel Seeds in Urdu (سونف): Sonf ke Fayde, Water & Price",
     description:
-      "Fennel seeds ko Urdu mein سونف (sonf) kehte hain. Digestion & gas ke fayde, sonf pani recipe, hari sonf pehchan & today's Pakistan price per kg.",
+      "Fennel seeds ko Urdu mein سونف (sonf) kehte hain. Sonf k faiday for digestion & gas, sonf pani recipe, hari sonf pehchan & Pakistan rate.",
     urduTitle: "سونف کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-20",
+    updated: "2026-12-22",
     image: "/products/sonf.jpg",
     imageAlt: "Sonf (سونف) green fennel seeds",
     intro: [
@@ -159,6 +163,16 @@ export const GUIDES: Guide[] = [
           "Strain and drink in the morning or after meals.",
           "For extra flavour, add a little mishri or a few mint leaves.",
         ],
+        table: {
+          caption: "Daily ways to use sonf (fennel seeds) in Urdu households",
+          headers: ["Goal / Use", "How to Prepare", "Common Amount"],
+          rows: [
+            ["After-meal digestion", "Chew whole green sonf (or with a pinch of mishri)", "1/2 teaspoon after meals"],
+            ["Sonf ka pani (bloating & cooling)", "Soak overnight or simmer 5 minutes in 1 glass water", "1 teaspoon per glass daily"],
+            ["Sonf chai / kahwa", "Boil lightly with green cardamom (elaichi) or tea leaves", "1/2 teaspoon per cup"],
+            ["Cooking & achar masala", "Dry-roast lightly or add whole to nihari, pulao & achar", "1–2 teaspoons per dish"],
+          ],
+        },
       },
       {
         heading: "Sonf in cooking",
@@ -182,7 +196,7 @@ export const GUIDES: Guide[] = [
     faq: [
       {
         q: "Fennel seeds ko Urdu mein kya kehte hain?",
-        a: "Fennel seeds ko Urdu mein سونف (sonf / saunf) kehte hain. Yeh khanay ke baad hazmay aur fresh breath ke liye istemal hoti hain.",
+        a: "Fennel seeds ko Urdu mein سونف (sonf / saunf) kehte hain. Sonf k faiday mein hazma, gas aur pait ki garmi kam karna sab se mashhoor hain.",
       },
       {
         q: "Can I drink sonf water every day?",
@@ -207,7 +221,7 @@ export const GUIDES: Guide[] = [
       "Chia seeds ko Urdu mein چیا سیڈز kehte hain (tukh malanga se alag). Comparison table, soak time, weight loss recipe & today's Pakistan price.",
     urduTitle: "چیا سیڈز کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-20",
+    updated: "2026-12-22",
     image: "/products/chia-seeds.jpg",
     imageAlt: "Chia seeds (چیا سیڈز) in a bowl",
     intro: [
@@ -258,6 +272,15 @@ export const GUIDES: Guide[] = [
         paragraphs: [
           "Chia seeds do not burn fat on their own. What they do is add fibre and volume, so you feel full and are less likely to snack. A glass of chia water before breakfast, or chia with oats, can support a weight-loss plan that also includes a balanced diet and activity.",
         ],
+        table: {
+          caption: "How to use chia seeds in Urdu & daily weight-loss routine",
+          headers: ["Routine", "How to Prepare", "Best Timing"],
+          rows: [
+            ["Morning chia water", "Soak 1 tbsp chia seeds in 1 glass water for 15–20 mins + lemon drops", "20–30 mins before breakfast"],
+            ["Overnight chia oats", "Mix 2 tbsp chia with rolled oats and milk/yogurt in the fridge", "Morning breakfast"],
+            ["Afternoon lassi / smoothie", "Blend 1 tbsp pre-soaked chia into lassi, mango or banana shake", "Mid-afternoon snack"],
+          ],
+        },
       },
       {
         heading: "How much chia per day?",
@@ -371,12 +394,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "akhrot-ke-fayde",
     title: "Akhrot ke Fayde: Walnut Benefits, How to Eat and Choose Akhrot",
-    metaTitle: "Akhrot (اخروٹ) Benefits in Urdu: Walnuts Cap vs Giri & Price",
+    metaTitle: "Walnuts in Urdu (اخروٹ): Akhrot ke Fayde, Cap vs Giri & Price",
     description:
       "Walnuts ko Urdu mein اخروٹ (akhrot) kehte hain. Cap vs giri comparison table, daily dose, fresh walnut pehchan & today's rate in Pakistan.",
     urduTitle: "اخروٹ کے فائدے",
     published: "2026-12-01",
-    updated: "2026-12-19",
+    updated: "2026-12-22",
     image: "/products/walnuts.jpg",
     imageAlt: "Akhrot (اخروٹ), walnuts in shell",
     intro: [
@@ -445,6 +468,10 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
+        q: "Walnuts ko Urdu mein kya kehte hain?",
+        a: "Walnuts ko Urdu mein اخروٹ (akhrot) kehte hain. Chilke wale ko akhrot with cap aur nikle hue maghaz ko akhrot giri kehte hain.",
+      },
+      {
         q: "Should walnuts be soaked?",
         a: "Soaking is optional. Some people soak 2 to 3 kernels overnight to soften them; dry walnuts are equally nutritious.",
       },
@@ -462,12 +489,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "alsi-ke-fayde",
     title: "Alsi ke Fayde: Flax Seed Benefits and How to Eat Alsi",
-    metaTitle: "Alsi (Flax Seeds) Benefits in Urdu: السی کے فائدے & Uses",
+    metaTitle: "Alsi (Flax Seeds) in Urdu (السی): Benefits, Uses & Dose",
     description:
-      "Flax seeds ko Urdu mein السی (alsi) kehte hain. Alsi ke fayde & benefits: ground vs whole, daily miqdar, roti, raita & pinni mein uses.",
+      "Flax seeds ko Urdu mein السی (alsi) kehte hain. Alsi seed benefits in urdu: ground vs whole comparison, daily miqdar, roti & pinni uses.",
     urduTitle: "السی کے فائدے",
     published: "2026-12-01",
-    updated: "2026-12-16",
+    updated: "2026-12-22",
     image: "/products/flax-seeds.jpg",
     imageAlt: "Alsi (السی), flax seeds",
     intro: [
@@ -491,6 +518,15 @@ export const GUIDES: Guide[] = [
         paragraphs: [
           "Ground alsi is better. Whole flax seeds often pass through the body undigested, so you miss most of the benefit. Lightly dry-roast the seeds, cool them, and grind a small batch at a time. Ground alsi goes stale quickly, so make only a week's worth and keep it in the fridge.",
         ],
+        table: {
+          caption: "Whole alsi vs ground alsi vs chia seeds",
+          headers: ["Form", "Digestion & Absorption", "Storage & Best Use"],
+          rows: [
+            ["Ground Alsi (Pisi hui)", "Fully absorbed omega-3 & lignans", "Fridge for 1–2 weeks; mix in atta, dahi, oats & pinni"],
+            ["Whole Alsi (Sabut)", "Often passes undigested unless chewed well", "Cool dark jar 6+ months; dry-roast & grind weekly"],
+            ["Chia Seeds (Comparison)", "Can be eaten whole once soaked in water", "Pantry airtight jar; soaking drinks & breakfast bowls"],
+          ],
+        },
       },
       {
         heading: "How much alsi per day?",
@@ -520,6 +556,10 @@ export const GUIDES: Guide[] = [
     ],
     faq: [
       {
+        q: "Flax seeds ko Urdu mein kya kehte hain?",
+        a: "Flax seeds ko Urdu mein السی (alsi / alsi ke beej) kaha jata hai.",
+      },
+      {
         q: "Can alsi be eaten raw?",
         a: "Yes, but ground and lightly roasted alsi is easier to digest and tastes better. Whole raw seeds mostly pass through undigested.",
       },
@@ -537,12 +577,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "haldi-ke-fayde",
     title: "Haldi ke Fayde: Turmeric Benefits, Haldi Doodh and Pure Haldi",
-    metaTitle: "Haldi (Turmeric) Benefits in Urdu: ہلدی کے فائدے & Doodh",
+    metaTitle: "Turmeric in Urdu (ہلدی): Haldi ke Fayde, Doodh & Purity",
     description:
-      "Haldi (turmeric, ہلدی) benefits & fayde: haldi doodh recipe, kali mirch kyun zaroori hai, whole vs powder, aur pure haldi pehchan test.",
+      "Turmeric ko Urdu mein ہلدی (haldi) kehte hain. Haldi ke fayde, haldi doodh recipe with kali mirch, whole vs powder & pure haldi water test.",
     urduTitle: "ہلدی کے فائدے",
     published: "2026-12-01",
-    updated: "2026-12-16",
+    updated: "2026-12-22",
     image: "/products/haldi-powder.jpg",
     imageAlt: "Haldi (ہلدی), turmeric powder",
     intro: [
@@ -574,6 +614,15 @@ export const GUIDES: Guide[] = [
           "Optional: a small piece of ginger or a pinch of cinnamon.",
           "Simmer for 2 to 3 minutes, then sweeten with a little honey once it cools slightly.",
         ],
+        table: {
+          caption: "Everyday uses of haldi (turmeric) and whole vs powder comparison",
+          headers: ["Use / Form", "How to Use", "Key Tip"],
+          rows: [
+            ["Haldi Doodh (Golden Milk)", "1/4–1/2 tsp haldi simmered in 1 glass warm milk", "Always add a pinch of kali mirch (piperine) for absorption"],
+            ["Daily Salan & Daal", "1/2–1 tsp added with spices in oil/ghee", "Healthy cooking fat helps absorb natural curcumin"],
+            ["Whole Haldi (Sabut Gaanth)", "Store up to 12+ months; grind fresh as needed", "Best option to guarantee zero colour or starch fillers"],
+          ],
+        },
       },
       {
         heading: "Whole haldi or powder?",
@@ -598,6 +647,10 @@ export const GUIDES: Guide[] = [
       },
     ],
     faq: [
+      {
+        q: "Turmeric ko Urdu mein kya kehte hain?",
+        a: "Turmeric ko Urdu mein ہلدی (haldi) kaha jata hai — sabit haldi ko haldi ki gaanth aur pisi hui ko haldi powder kehte hain.",
+      },
       {
         q: "Can I drink haldi doodh every day?",
         a: "Many people drink a glass of haldi doodh at night regularly. Keep the haldi to about half a teaspoon, and ask your doctor if you take blood thinners or have gallbladder problems.",

@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { MessageSquare, Plus } from "lucide-react";
 import { breadcrumbJsonLd, faqJsonLd, priceListDatasetJsonLd, priceListWebPageJsonLd } from "../lib/structured-data";
 import { JsonLd } from "../components/json-ld";
-import { productOptions, productPath, romanUrduName } from "../lib/catalog";
-import { StoreLayout, useStoreData, cleanProductTitle, pricePerKg } from "../components/store-layout";
+import { optionView, productOptions, productPath, romanUrduName } from "../lib/catalog";
+import { sanitizeWhatsappNumber } from "../lib/store-settings";
+import { StoreLayout, useStoreData, cleanProductTitle, pricePerKg, addToBag, orderLink } from "../components/store-layout";
 
 const SPOTLIGHT_IDS = [1, 4, 3, 2, 12, 9, 10, 11];
 
@@ -39,8 +41,11 @@ export const Route = createFileRoute("/price-list")({
 
 function PriceListPage() {
   const { date } = Route.useLoaderData();
-  const { categories, products, currentUser } = useStoreData();
+  const { categories, products, currentUser, storeSettings } = useStoreData();
   const today = new Date(`${date}T12:00:00`).toLocaleDateString("en-PK", { day: "numeric", month: "long", year: "numeric" });
+  const wholesaleHref = `https://wa.me/${sanitizeWhatsappNumber(storeSettings.whatsapp_number)}?text=${encodeURIComponent(
+    `Assalam-o-Alaikum! Please share today's (${today}) 25kg/50kg Gala Mandi wholesale rate list.`,
+  )}`;
 
   return (
     <StoreLayout categories={categories} products={products} currentUser={currentUser}>
@@ -88,6 +93,29 @@ function PriceListPage() {
           );
         })()}
 
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-border bg-card px-4 py-3 text-xs">
+          <p className="text-muted-foreground">
+            <strong className="text-foreground">Shopkeeper, bakery or restaurant?</strong> Get today&apos;s 25kg / 50kg
+            Gala Mandi wholesale rates.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={wholesaleHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-8 items-center gap-1.5 bg-[#25D366] px-3 font-semibold text-[#0B3D1F] hover:opacity-90"
+            >
+              <MessageSquare className="h-3.5 w-3.5" /> Wholesale Rates on WhatsApp
+            </a>
+            <Link
+              to="/bulk-orders"
+              className="inline-flex h-8 items-center border border-foreground px-3 font-semibold hover:bg-foreground hover:text-background"
+            >
+              Bulk Quote
+            </Link>
+          </div>
+        </div>
+
         <JsonLd data={priceListDatasetJsonLd(date, products.length)} />
         <JsonLd data={priceListWebPageJsonLd(date)} />
 
@@ -109,15 +137,21 @@ function PriceListPage() {
                   <thead className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
                     <tr>
                       <th className="py-2 pr-3">Product</th>
-                      <th className="py-2 pr-3">Origin</th>
+                      <th className="hidden py-2 pr-3 sm:table-cell">Origin</th>
                       <th className="py-2 pr-3 text-right">Pack price</th>
-                      <th className="py-2 text-right">Per kg</th>
+                      <th className="hidden py-2 pr-3 text-right md:table-cell">Per kg</th>
+                      <th className="py-2 text-right">Order</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {items.map((p) => {
                       const options = productOptions(p).filter((o) => o.price != null);
                       const rows = options.length > 0 ? options : [{ name: "", price: p.price, weight: p.weight }];
+                      const pick = options.length > 0
+                        ? options.reduce((m, o) => (Number(o.price) < Number(m.price) ? o : m), options[0])
+                        : null;
+                      const view = optionView(p, pick?.name);
+                      const canOrder = p.stock !== false && view.price != null;
                       const name = cleanProductTitle(p.name) || p.name;
                       const perKg = rows
                         .map((o) => (/^\s*1\s*kg\s*$/i.test(o.weight ?? "") ? Number(o.price) : pricePerKg(Number(o.price), o.weight)))
@@ -135,7 +169,7 @@ function PriceListPage() {
                             )}
                             {p.stock === false && <span className="ml-2 text-xs text-muted-foreground">(out of stock)</span>}
                           </td>
-                          <td className="py-3 pr-3 text-muted-foreground">{p.origin || "–"}</td>
+                          <td className="hidden py-3 pr-3 text-muted-foreground sm:table-cell">{p.origin || "–"}</td>
                           <td className="py-3 pr-3 text-right tabular-nums">
                             {rows.map((o) => (
                               <div key={`${o.name}-${o.weight}`}>
@@ -145,8 +179,51 @@ function PriceListPage() {
                               </div>
                             ))}
                           </td>
-                          <td className="py-3 text-right tabular-nums">
+                          <td className="hidden py-3 pr-3 text-right tabular-nums md:table-cell">
                             {perKg != null ? <strong>Rs {perKg.toLocaleString("en-PK")}</strong> : "–"}
+                          </td>
+                          <td className="py-3 text-right whitespace-nowrap">
+                            {canOrder ? (
+                              <div className="inline-flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    addToBag({
+                                      ...p,
+                                      name,
+                                      variant: pick?.name ?? "",
+                                      price: view.price,
+                                      weight: view.weight,
+                                      image_url: view.image_url,
+                                    })
+                                  }
+                                  className="inline-flex h-8 items-center gap-1 bg-foreground px-2.5 text-xs font-semibold text-background hover:opacity-90"
+                                >
+                                  <Plus className="h-3 w-3" /> Add
+                                </button>
+                                <a
+                                  href={orderLink(
+                                    {
+                                      name,
+                                      variant: pick?.name,
+                                      weight: view.weight ?? undefined,
+                                      qty: 1,
+                                      price: view.price!,
+                                      url: `https://nadeemtraders.com${productPath(p)}`,
+                                    },
+                                    storeSettings.whatsapp_number,
+                                  )}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`Order ${name} on WhatsApp`}
+                                  className="inline-flex h-8 w-8 items-center justify-center bg-[#25D366] text-[#0B3D1F] hover:opacity-90"
+                                >
+                                  <MessageSquare className="h-3.5 w-3.5" />
+                                </a>
+                              </div>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">–</span>
+                            )}
                           </td>
                         </tr>
                       );

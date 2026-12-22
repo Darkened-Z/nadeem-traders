@@ -1133,6 +1133,34 @@ export function StoreLayout({
               </button>
             </div>
 
+            {cart.length > 0 && (() => {
+              const freeThreshold = Math.max(0, Number(settings.free_delivery_threshold) || 0);
+              if (freeThreshold <= 0) return null;
+              const remaining = Math.max(0, freeThreshold - subtotal);
+              const pct = Math.min(100, Math.round((subtotal / freeThreshold) * 100));
+              return (
+                <div className="border-b border-border bg-muted/50 px-4 py-3 sm:px-6">
+                  <div className="flex items-center justify-between text-xs font-medium">
+                    {remaining > 0 ? (
+                      <span>
+                        Add <strong>Rs. {remaining.toLocaleString()}</strong> more for{" "}
+                        <strong className="text-primary">FREE delivery</strong> across Pakistan
+                      </span>
+                    ) : (
+                      <span className="font-semibold text-primary">Free delivery unlocked across Pakistan!</span>
+                    )}
+                    <span className="tabular-nums text-muted-foreground">{pct}%</span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-border">
+                    <div
+                      className="h-full rounded-full bg-primary transition-all duration-300"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })()}
+
             <div className="flex-1 overflow-y-auto px-4 sm:px-6">
               {cart.length === 0 ? (
                 <div className="flex h-72 flex-col items-center justify-center text-center">
@@ -1147,55 +1175,119 @@ export function StoreLayout({
                   </Link>
                 </div>
               ) : (
-                cart.map((item) => (
-                  <div key={item.key} className="flex gap-3 border-b border-border py-4">
-                    <div className="h-20 w-20 shrink-0 overflow-hidden bg-muted">
-                      {item.image_url && (
-                        <img src={item.image_url} alt="" className="h-full w-full object-cover" />
-                      )}
-                    </div>
-                    <div className="flex min-w-0 flex-1 flex-col justify-between">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <h4 className="truncate text-sm font-medium">{item.name}</h4>
-                          <p className="text-xs text-muted-foreground">{item.weight}</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => cartStore.removeFromCart(item.key)}
-                          className="-mr-2 -mt-1 grid h-8 w-8 shrink-0 place-items-center text-muted-foreground"
-                          aria-label={`Remove ${item.name}`}
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
+                <>
+                  {cart.map((item) => (
+                    <div key={item.key} className="flex gap-3 border-b border-border py-4">
+                      <div className="h-20 w-20 shrink-0 overflow-hidden bg-muted">
+                        {item.image_url && (
+                          <img src={item.image_url} alt="" className="h-full w-full object-cover" />
+                        )}
                       </div>
-                      <div className="flex items-center justify-between">
-                        <div className="inline-flex items-center border border-border">
+                      <div className="flex min-w-0 flex-1 flex-col justify-between">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h4 className="truncate text-sm font-medium">{item.name}</h4>
+                            <p className="text-xs text-muted-foreground">{item.weight}</p>
+                          </div>
                           <button
                             type="button"
-                            onClick={() => cartStore.updateQuantity(item.key, -1)}
-                            className="grid h-9 w-9 place-items-center"
-                            aria-label="Decrease"
+                            onClick={() => cartStore.removeFromCart(item.key)}
+                            className="-mr-2 -mt-1 grid h-8 w-8 shrink-0 place-items-center text-muted-foreground"
+                            aria-label={`Remove ${item.name}`}
                           >
-                            <Minus className="h-3.5 w-3.5" />
-                          </button>
-                          <span className="w-8 text-center text-sm font-medium">{item.quantity}</span>
-                          <button
-                            type="button"
-                            onClick={() => cartStore.updateQuantity(item.key, 1)}
-                            className="grid h-9 w-9 place-items-center"
-                            aria-label="Increase"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
+                            <X className="h-4 w-4" />
                           </button>
                         </div>
-                        <span className="text-sm font-semibold">
-                          Rs. {(item.price * item.quantity).toLocaleString()}
-                        </span>
+                        <div className="flex items-center justify-between">
+                          <div className="inline-flex items-center border border-border">
+                            <button
+                              type="button"
+                              onClick={() => cartStore.updateQuantity(item.key, -1)}
+                              className="grid h-9 w-9 place-items-center"
+                              aria-label="Decrease"
+                            >
+                              <Minus className="h-3.5 w-3.5" />
+                            </button>
+                            <span className="w-8 text-center text-sm font-medium">{item.quantity}</span>
+                            <button
+                              type="button"
+                              onClick={() => cartStore.updateQuantity(item.key, 1)}
+                              className="grid h-9 w-9 place-items-center"
+                              aria-label="Increase"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                          <span className="text-sm font-semibold">
+                            Rs. {(item.price * item.quantity).toLocaleString()}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))
+                  ))}
+                  {(() => {
+                    const freeThreshold = Math.max(0, Number(settings.free_delivery_threshold) || 0);
+                    if (freeThreshold <= 0 || subtotal >= freeThreshold) return null;
+                    const inCartIds = new Set(cart.map((c) => Number(c.id)));
+                    const suggestions = products
+                      .filter((p) => p.stock !== false && !inCartIds.has(Number(p.id)))
+                      .map((p) => {
+                        const opts = productOptions(p).filter((o) => o.price != null);
+                        const pick = opts.length ? opts.reduce((m, o) => (Number(o.price) < Number(m.price) ? o : m), opts[0]) : null;
+                        const view = optionView(p, pick?.name);
+                        return { product: p, pick, price: view.price, weight: view.weight, image: view.image_url };
+                      })
+                      .filter((x): x is typeof x & { price: number } => x.price != null && x.price > 0 && x.price <= 650)
+                      .sort((a, b) => a.price - b.price)
+                      .slice(0, 3);
+                    if (suggestions.length === 0) return null;
+                    return (
+                      <div className="py-4">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          Quick add-ons for free delivery
+                        </p>
+                        <div className="mt-2.5 space-y-2">
+                          {suggestions.map(({ product, pick, price, weight, image }) => {
+                            const label = cleanProductTitle(product.name) || product.name;
+                            return (
+                              <div
+                                key={product.id}
+                                className="flex items-center gap-2.5 border border-border bg-card p-2"
+                              >
+                                {image && (
+                                  <img src={image} alt="" className="h-10 w-10 shrink-0 object-cover bg-muted" />
+                                )}
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-xs font-semibold">{label}</p>
+                                  <p className="text-[11px] text-muted-foreground">
+                                    Rs. {price.toLocaleString()}
+                                    {weight ? ` · ${weight}` : ""}
+                                  </p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    addToBag({
+                                      ...product,
+                                      name: label,
+                                      variant: pick?.name ?? "",
+                                      price,
+                                      weight,
+                                      image_url: image,
+                                    })
+                                  }
+                                  className="inline-flex h-8 shrink-0 items-center gap-1 border border-foreground px-2.5 text-xs font-semibold hover:bg-foreground hover:text-background"
+                                >
+                                  <Plus className="h-3 w-3" /> Add
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </>
               )}
             </div>
 

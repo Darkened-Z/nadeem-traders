@@ -141,7 +141,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:locale", content: "en_PK" },
         { property: "og:url", content: canonicalUrl },
         { property: "og:image", content: `${SITE_URL}/og-default.jpg` },
+        { property: "og:image:alt", content: "Nadeem Traders — Dry fruits, edible seeds and spices from Faisalabad Grain Market" },
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: `${SITE_URL}/og-default.jpg` },
       ],
       links: [
         { rel: "canonical", href: canonicalUrl },

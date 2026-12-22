@@ -67,6 +67,7 @@ function buildCategoryHead(category: CategorySeoData | null | undefined) {
       : `${truncateWords(full, 155)}.`;
   const description = category.seo_description?.trim() || autoDescription;
   const ogImage = toAbsoluteUrl(category.image_url);
+  const ogImageAlt = category.image_alt?.trim() || `${category.name} — Nadeem Traders Pakistan`;
   const effectiveFaq = category.seo_faq?.length ? category.seo_faq : CATEGORY_COPY[slug]?.faq ?? [];
   return {
     meta: [
@@ -74,7 +75,14 @@ function buildCategoryHead(category: CategorySeoData | null | undefined) {
       { name: "description", content: description },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
-      ...(ogImage ? [{ property: "og:image", content: ogImage }] : []),
+      ...(ogImage
+        ? [
+            { property: "og:image", content: ogImage },
+            { property: "og:image:alt", content: ogImageAlt },
+            { name: "twitter:image", content: ogImage },
+            { name: "twitter:image:alt", content: ogImageAlt },
+          ]
+        : []),
       {
         "script:ld+json": breadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -186,7 +194,14 @@ function CategoryPage() {
           </div>
           {activeCategory.image_url && (
             <div className="hidden aspect-[16/10] overflow-hidden md:block">
-              <img src={activeCategory.image_url} alt="" className="h-full w-full object-cover" />
+              <img
+                src={activeCategory.image_url}
+                alt={
+                  seoCategory?.image_alt?.trim() ||
+                  `${activeCategory.name}${activeCategory.name_ur ? ` (${activeCategory.name_ur})` : ""} — Nadeem Traders`
+                }
+                className="h-full w-full object-cover"
+              />
             </div>
           )}
         </div>

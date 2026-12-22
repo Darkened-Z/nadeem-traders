@@ -508,18 +508,32 @@ function OrdersPage() {
                         <td className="py-3 pr-3 text-right font-medium whitespace-nowrap">
                           Rs. {Number(o.total_amount).toLocaleString()}
                         </td>
-                        <td className="py-3 pr-4 text-center">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setPrintOrder(o);
-                            }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#8A8A8A]/30 bg-white px-2.5 py-1 text-xs font-medium text-[#303030] hover:bg-[#FAFAFA] transition-colors"
-                            title="Print PostEx Packing Slip / Invoice"
-                          >
-                            <Printer className="h-3 w-3 text-[#616161]" /> Slip
-                          </button>
+                        <td className="py-3 pr-4 text-center whitespace-nowrap">
+                          <div className="inline-flex items-center justify-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setPrintOrder(o);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#8A8A8A]/30 bg-white px-2.5 py-1 text-xs font-medium text-[#303030] hover:bg-[#FAFAFA] transition-colors"
+                              title="Print PostEx Packing Slip / Invoice"
+                            >
+                              <Printer className="h-3 w-3 text-[#616161]" /> Slip
+                            </button>
+                            {displayStatus === "Delivered" && phoneForWa && reviewItems.length > 0 && (
+                              <a
+                                href={`https://wa.me/${phoneForWa}?text=${encodeURIComponent(reviewMsg)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center gap-1 rounded-lg bg-[#25D366]/15 px-2.5 py-1 text-xs font-semibold text-[#075E54] hover:bg-[#25D366]/25 transition-colors"
+                                title="Request product review via WhatsApp"
+                              >
+                                <Star className="h-3 w-3" /> Review
+                              </a>
+                            )}
+                          </div>
                         </td>
                       </tr>
                       {open === o.id && (

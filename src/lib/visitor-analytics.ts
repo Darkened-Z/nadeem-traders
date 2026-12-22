@@ -57,6 +57,7 @@ export const adminGetVisitorAnalytics = createServerFn({ method: "GET" })
         FROM events
         WHERE event = '$pageview' AND ${since}
           AND (lower(coalesce(properties.$referring_domain, '')) IN ${aiDomains}
+               OR lower(coalesce(properties.utm_source, '')) IN ${aiDomains}
                OR lower(coalesce(properties.utm_source, '')) IN ('chatgpt','perplexity','claude','gemini','copilot'))
         GROUP BY source ORDER BY uniq(distinct_id) DESC LIMIT 8`),
       hogql(`

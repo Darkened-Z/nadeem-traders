@@ -63,8 +63,18 @@ function ShopPage() {
     return list;
   }, [products, searchQuery, selectedCategory, selectedBrand, sortOption]);
 
+  const crossCategoryMatches = useMemo(() => {
+    if (!searchQuery.trim() || selectedCategory === null || sortedProducts.length > 0) return [];
+    const list = products.filter(
+      (p) => matchesProductSearch(p, searchQuery) && (selectedBrand === null || p.brand === selectedBrand),
+    );
+    if (sortOption === "price-asc") list.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+    if (sortOption === "price-desc") list.sort((a, b) => (b.price ?? -Infinity) - (a.price ?? -Infinity));
+    return list;
+  }, [products, searchQuery, selectedCategory, selectedBrand, sortOption, sortedProducts.length]);
+
   // Logged once typing settles; zero-result searches show demand for products not in the catalogue.
-  const resultsCount = sortedProducts.length;
+  const resultsCount = sortedProducts.length || crossCategoryMatches.length;
   useEffect(() => {
     const q = searchQuery.trim();
     if (q.length < 3) return;
@@ -150,16 +160,40 @@ function ShopPage() {
 
         {!isBrowsing &&
           (sortedProducts.length === 0 ? (
-            <div className="py-20 text-center">
-              <p className="font-display text-2xl">Kuch Nahi Mila</p>
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="mt-4 text-sm font-semibold underline underline-offset-4"
-              >
-                Clear Filters
-              </button>
-            </div>
+            crossCategoryMatches.length > 0 ? (
+              <div className="mt-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 border border-border bg-muted/50 px-4 py-2.5 text-sm">
+                  <span>
+                    No matches in{" "}
+                    <strong>{categories.find((c) => c.id === selectedCategory)?.name ?? "this category"}</strong> — showing{" "}
+                    {crossCategoryMatches.length} match{crossCategoryMatches.length === 1 ? "" : "es"} across all categories
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory(null)}
+                    className="font-semibold text-primary underline underline-offset-4"
+                  >
+                    Show all categories
+                  </button>
+                </div>
+                <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
+                  {crossCategoryMatches.map((p) => (
+                    <ModernProductCard key={p.id} product={p} />
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="py-20 text-center">
+                <p className="font-display text-2xl">Kuch Nahi Mila</p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-4 text-sm font-semibold underline underline-offset-4"
+                >
+                  Clear Filters
+                </button>
+              </div>
+            )
           ) : (
             <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
               {sortedProducts.map((p) => (

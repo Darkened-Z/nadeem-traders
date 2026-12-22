@@ -207,6 +207,7 @@ const PRIMARY_ROMAN_URDU: Record<string, string> = {
   Pistachios: "Pista",
   Walnuts: "Akhrot",
   Kishmish: "Raisins",
+  Raisins: "Kishmish",
   "Sunflower Seeds": "Surajmukhi",
   "Pumpkin Seeds": "Kaddu ke Beej",
   "Chia Seeds": "Chia",
@@ -232,32 +233,41 @@ export function romanUrduName(name?: string | null): string | null {
 }
 
 const SEARCH_SYNONYMS: Record<string, string[]> = {
-  Almonds: ["badam", "badaam", "badam giri", "giri", "kaghzi badam", "mamra"],
-  Cashews: ["kaju", "kaaju", "cashew nuts", "roasted kaju"],
-  "Cashew Nuts": ["kaju", "kaaju"],
-  "Roasted Cashews": ["kaju", "kaaju", "roasted kaju"],
-  Pistachios: ["pista", "pistay", "irani pista", "salted pista"],
-  Walnuts: ["akhrot", "akhroat", "walnut", "giri", "kaghzi akhrot", "without cap", "with cap"],
+  Almonds: ["badam", "badaam", "badam giri", "giri", "kaghzi badam", "mamra", "almond"],
+  Cashews: ["kaju", "kaaju", "cashew nuts", "roasted kaju", "cashew"],
+  "Cashew Nuts": ["kaju", "kaaju", "cashew"],
+  "Roasted Cashews": ["kaju", "kaaju", "roasted kaju", "cashew"],
+  Pistachios: ["pista", "pistay", "irani pista", "salted pista", "pistachio", "pista giri", "pista maghaz"],
+  Walnuts: ["akhrot", "akhroat", "aakrot", "ahkrot", "akharot", "akhroot", "walnut", "giri", "maghaz akhrot", "kaghzi akhrot", "without cap", "with cap"],
   Kishmish: ["raisin", "raisins", "sultana", "munaqqa", "mewa", "kishmish", "kashmish", "kismish", "kishmis"],
-  "Sunflower Seeds": ["surajmukhi", "suraj mukhi", "surajmukhi ke beej"],
-  "Pumpkin Seeds": ["kaddu", "kadu", "kadoo", "kaddu ke beej", "maghaz", "char maghaz", "pepitas"],
-  "Chia Seeds": ["chia", "tukh malanga", "tukhm malanga", "sabja", "jiya", "jia"],
-  Sonf: ["saunf", "sauf", "fennel", "fennel seeds", "bari sonf"],
-  "Flax Seeds": ["alsi", "alasi", "alsi ke beej", "linseed"],
-  Kalonji: ["black seed", "black seeds", "nigella", "nigella seeds", "kala dana", "shuniz"],
+  Raisins: ["raisin", "raisins", "sultana", "munaqqa", "mewa", "kishmish", "kashmish", "kismish", "kishmis"],
+  "Sunflower Seeds": ["surajmukhi", "suraj mukhi", "surajmukhi ke beej", "sunflower"],
+  "Pumpkin Seeds": ["kaddu", "kadu", "kadoo", "kaddu ke beej", "maghaz", "maghaz kaddu", "char maghaz", "pepitas", "pumpkin"],
+  "Chia Seeds": ["chia", "chia seed", "tukh malanga", "tukhm malanga", "tukhmalanga", "sabja", "jiya", "jia"],
+  Sonf: ["sonf", "saunf", "sauf", "fennel", "fennel seed", "fennel seeds", "bari sonf", "hari sonf"],
+  "Flax Seeds": ["alsi", "alasi", "alsi ke beej", "linseed", "flax", "flaxseed", "flaxseeds"],
+  Kalonji: ["black seed", "black seeds", "nigella", "nigella seeds", "nigella sativa", "kala dana", "shuniz"],
   "Red Chilli": ["lal mirch", "laal mirch", "surkh mirch", "mirchi", "red chili", "chilli powder", "pisi mirch"],
-  Turmeric: ["haldi", "haldee", "haldi powder", "sabut haldi", "pisi haldi", "turmeric powder"],
+  Turmeric: ["turmeric", "haldi", "haldee", "haldi powder", "sabut haldi", "pisi haldi", "turmeric powder", "gaanth"],
   "Chilli Flakes": ["dara mirch", "dadra mirch", "kuti mirch", "kutti mirch", "crushed chilli"],
   "Round Red Chilli": ["gol mirch", "dandi cut", "button chilli", "sabut lal mirch", "sabut mirch"],
-  "Black Pepper": ["kali mirch", "kaali mirch", "gol kali mirch", "peppercorn", "black peppercorn"],
+  "Black Pepper": ["black pepper", "kali mirch", "kaali mirch", "gol kali mirch", "peppercorn", "black peppercorn"],
   "Garam Masala": ["sabut garam masala", "sabat garam masala", "whole masala", "pisa garam masala", "masala", "masalay"],
-  "Cumin Seeds": ["zeera", "jeera", "safaid zeera", "kala zeera", "shahi zeera"],
-  "Green Cardamom": ["sabz elaichi", "choti elaichi", "elaichi", "ilachi", "hari elaichi"],
-  "Black Cardamom": ["bari elaichi", "badi elaichi", "kali elaichi", "moti elaichi"],
-  Cloves: ["laung", "long", "lavang", "loung"],
-  Oats: ["jai", "jau", "daliya", "dalia", "rolled oats", "porridge"],
+  "Cumin Seeds": ["cumin", "zeera", "jeera", "zira", "safaid zeera", "kala zeera", "shahi zeera"],
+  "Green Cardamom": ["green cardamom", "cardamom", "sabz elaichi", "choti elaichi", "elaichi", "ilachi", "ilaychi", "hari elaichi"],
+  "Black Cardamom": ["black cardamom", "cardamom", "bari elaichi", "badi elaichi", "kali elaichi", "moti elaichi", "ilaychi"],
+  Cloves: ["clove", "laung", "long", "lavang", "loung"],
+  Oats: ["oat", "jai", "jau", "daliya", "dalia", "rolled oats", "porridge"],
   "Ispaghol Chilka": ["isabgol", "ispagol", "ispaghol", "psyllium", "psyllium husk", "bhusi", "chilka"],
 };
+
+function stripSearchNoise(query: string): string {
+  return query
+    .replace(/\b\d+(?:\.\d+)?\s*(?:kg|kilo|g|gm|gms|gram|grams)\b/gi, " ")
+    .replace(/\b(?:price|rate|rates|in|pakistan|per|today)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 export function matchesProductSearch(
   product: {
@@ -271,15 +281,18 @@ export function matchesProductSearch(
 ): boolean {
   const trimmed = rawQuery.trim();
   if (!trimmed) return true;
-  const q = trimmed.toLowerCase();
+  const cleaned = stripSearchNoise(trimmed) || trimmed;
+  const queries = cleaned.toLowerCase() === trimmed.toLowerCase() ? [trimmed.toLowerCase()] : [trimmed.toLowerCase(), cleaned.toLowerCase()];
   const title = cleanProductTitle(product.name);
   const aliases = SEARCH_SYNONYMS[title] ?? [];
-  if (product.name?.toLowerCase().includes(q)) return true;
-  if (product.name_ur?.includes(trimmed)) return true;
-  if (product.category_name?.toLowerCase().includes(q)) return true;
-  if (product.origin?.toLowerCase().includes(q)) return true;
-  if (aliases.some((a) => a.includes(q) || q.includes(a))) return true;
-  if (product.variants?.some((v) => v.name?.toLowerCase().includes(q) || v.name_ur?.includes(trimmed))) return true;
+  for (const q of queries) {
+    if (product.name?.toLowerCase().includes(q)) return true;
+    if (product.name_ur?.includes(trimmed)) return true;
+    if (product.category_name?.toLowerCase().includes(q)) return true;
+    if (product.origin?.toLowerCase().includes(q)) return true;
+    if (aliases.some((a) => a.includes(q) || q.includes(a))) return true;
+    if (product.variants?.some((v) => v.name?.toLowerCase().includes(q) || v.name_ur?.includes(trimmed))) return true;
+  }
   return false;
 }
 

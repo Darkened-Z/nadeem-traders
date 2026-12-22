@@ -113,11 +113,18 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
       : null;
   const lowestPrice = cheapest ? cheapest.price : product.price;
   const weight = cheapest?.weight ?? product.weight;
+  const aliasParts = [alias, product.name_ur?.trim()].filter((part): part is string => Boolean(part));
+  const nameWithBoth = aliasParts.length > 0 ? `${name} (${aliasParts.join(", ")})` : name;
   const nameWithAlias = alias ? `${name} (${alias})` : product.name_ur ? `${name} (${product.name_ur})` : name;
+  const priceTail = lowestPrice != null ? `${weight ? `${weight} ` : ""}Rs ${lowestPrice.toLocaleString("en-PK")}` : "Buy Online";
+  const fullTitle = `${nameWithBoth} Price in Pakistan – ${priceTail}`;
+  const compactUrduTitle = `${nameWithBoth} Price – ${priceTail}`;
   const baseAutoTitle =
-    lowestPrice != null
-      ? `${nameWithAlias} Price in Pakistan – ${weight ? `${weight} ` : ""}Rs ${lowestPrice.toLocaleString("en-PK")}`
-      : `${nameWithAlias} Price in Pakistan – Buy Online`;
+    fullTitle.length <= 64
+      ? fullTitle
+      : compactUrduTitle.length <= 64
+        ? compactUrduTitle
+        : `${nameWithAlias} Price in Pakistan – ${priceTail}`;
   const autoTitle = baseAutoTitle.length <= 44 ? `${baseAutoTitle} | Nadeem Traders` : baseAutoTitle;
   const title = product.seo_title?.trim() || autoTitle;
 
@@ -148,6 +155,7 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
 
   const ogImage =
     toAbsoluteUrl(product.options[0]?.image_url) ?? toAbsoluteUrl(product.image_url);
+  const ogImageAlt = product.image_alt?.trim() || productImageAlt(product, product.options[0]?.name);
 
   const buyerFaqs = buildProductBuyerFaqs(product, name, info.storageAdvice, commerce);
   const answeredQuestions = product.questions
@@ -162,7 +170,14 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "product" },
-      ...(ogImage ? [{ property: "og:image", content: ogImage }] : []),
+      ...(ogImage
+        ? [
+            { property: "og:image", content: ogImage },
+            { property: "og:image:alt", content: ogImageAlt },
+            { name: "twitter:image", content: ogImage },
+            { name: "twitter:image:alt", content: ogImageAlt },
+          ]
+        : []),
       ...(lowestPrice != null
         ? [
             { property: "product:price:amount", content: String(lowestPrice) },

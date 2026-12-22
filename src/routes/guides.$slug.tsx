@@ -1,8 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ChevronLeft, MessageSquare } from "lucide-react";
+import { ChevronLeft, MessageSquare, Plus } from "lucide-react";
 import { getPublicGuideBySlug } from "../lib/actions";
 import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, toAbsoluteUrl } from "../lib/structured-data";
-import { StoreLayout, ModernProductCard, useStoreData, orderLink, pricePerKg } from "../components/store-layout";
+import { StoreLayout, ModernProductCard, useStoreData, addToBag, orderLink, pricePerKg } from "../components/store-layout";
 import { cleanProductTitle, optionView, productOptions, productPath, categoryPath } from "../lib/catalog";
 
 export const Route = createFileRoute("/guides/$slug")({
@@ -22,6 +22,9 @@ export const Route = createFileRoute("/guides/$slug")({
             { property: "og:description", content: g.description },
             { property: "og:type", content: "article" },
             { property: "og:image", content: toAbsoluteUrl(g.image) ?? "" },
+            { property: "og:image:alt", content: g.imageAlt },
+            { name: "twitter:image", content: toAbsoluteUrl(g.image) ?? "" },
+            { name: "twitter:image:alt", content: g.imageAlt },
             { property: "article:published_time", content: g.published },
             { property: "article:modified_time", content: g.updated },
             {
@@ -63,7 +66,7 @@ function GuidePage() {
 
   return (
     <StoreLayout categories={categories} products={products} currentUser={currentUser}>
-      <article className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+      <article className="mx-auto max-w-3xl px-4 pb-24 pt-8 sm:px-6 sm:py-12">
         <Link to="/guides" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ChevronLeft className="h-4 w-4" /> All guides
         </Link>
@@ -232,7 +235,61 @@ function GuidePage() {
           </ul>
         </section>
       </article>
+      {featured[0] && <GuideStickyMobileBar product={featured[0]} whatsappNumber={storeSettings.whatsapp_number} />}
     </StoreLayout>
+  );
+}
+
+function GuideStickyMobileBar({ product, whatsappNumber }: { product: any; whatsappNumber?: string }) {
+  const priced = productOptions(product).filter((o) => o.price != null);
+  const pick = priced.length ? priced.reduce((min, o) => (o.price! < min.price! ? o : min)) : null;
+  const view = optionView(product, pick?.name);
+  if (view.price == null || product.stock === false) return null;
+  const name = cleanProductTitle(product.name) || product.name;
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-3 py-2.5 shadow-lg backdrop-blur sm:hidden">
+      <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
+        <div className="min-w-0">
+          <Link to={productPath(product) as any} className="block truncate text-xs font-semibold">
+            {name}
+          </Link>
+          <p className="text-xs text-muted-foreground">
+            <strong className="text-foreground">Rs. {view.price.toLocaleString()}</strong>
+            {view.weight ? ` / ${view.weight}` : ""} · COD
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() =>
+              addToBag({
+                ...product,
+                name,
+                variant: pick?.name ?? "",
+                price: view.price,
+                weight: view.weight,
+                image_url: view.image_url,
+              })
+            }
+            className="inline-flex h-9 items-center gap-1 bg-foreground px-3 text-xs font-semibold text-background"
+          >
+            <Plus className="h-3.5 w-3.5" /> Add
+          </button>
+          <a
+            href={orderLink(
+              { name, variant: pick?.name, weight: view.weight ?? undefined, qty: 1, price: view.price, url: `https://nadeemtraders.com${productPath(product)}` },
+              whatsappNumber,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Order ${name} on WhatsApp`}
+            className="inline-flex h-9 w-9 items-center justify-center bg-[#25D366] text-[#0B3D1F]"
+          >
+            <MessageSquare className="h-4 w-4" />
+          </a>
+        </div>
+      </div>
+    </div>
   );
 }
 
