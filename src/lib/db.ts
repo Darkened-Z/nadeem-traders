@@ -412,19 +412,6 @@ export async function initDb() {
       )
     `;
 
-    // Normalize commodity names
-    try {
-      await sql`UPDATE products SET name = 'Walnuts', name_ur = 'اخروٹ' WHERE name ILIKE '%Without Cap%' OR name ILIKE '%walnut%' OR name ILIKE '%akhrot%'`;
-      await sql`UPDATE products SET name = 'Black Pepper', name_ur = 'کالی مرچ' WHERE name ILIKE '%black pepper%' OR name ILIKE '%kaali mirch%'`;
-      await sql`UPDATE products SET name = 'Garam Masala', name_ur = 'گرم مصالحہ' WHERE name ILIKE '%garam masala%'`;
-      await sql`UPDATE products SET name = 'Pistachios', name_ur = 'پستہ' WHERE name ILIKE '%pista%' OR name ILIKE '%pistachio%'`;
-      await sql`UPDATE products SET name = 'Cashews', name_ur = 'کاجو' WHERE name ILIKE '%kaju%' OR name ILIKE '%cashew%'`;
-      await sql`UPDATE products SET name = 'Chilli Flakes', name_ur = 'دڑا مرچ' WHERE name ILIKE '%dara mirch%' OR name ILIKE '%chilli flakes%'`;
-      await sql`UPDATE products SET name = 'Round Red Chilli', name_ur = 'گول مرچ' WHERE name ILIKE '%gol mirch%'`;
-      await sql`UPDATE products SET name = 'Cumin Seeds', name_ur = 'زیرہ' WHERE name ILIKE '%zeera%' OR name ILIKE '%cumin%'`;
-      await sql`UPDATE products SET name_ur = 'جئی' WHERE name ILIKE '%oats%'`;
-    } catch {}
-
     await seedCatalogIfEmpty();
 
     console.log("Tables created/altered successfully.");
@@ -432,23 +419,6 @@ export async function initDb() {
   } catch (error) {
     console.error("Failed to initialize database:", error);
     throw error;
-  }
-}
-
-async function seedProductOptionsIfEmpty() {
-  const [{ n }] = await sql`SELECT count(*)::int AS n FROM product_variants`;
-  if (n > 0) return;
-  const { OPTION_SEED } = await import("./catalog");
-  for (const [productName, options] of Object.entries(OPTION_SEED)) {
-    const [product] = await sql`SELECT id FROM products WHERE name = ${productName} ORDER BY id LIMIT 1`;
-    if (!product) continue;
-    for (const [position, o] of options.entries()) {
-      await sql`
-        INSERT INTO product_variants (product_id, name, short_name, name_ur, price, weight, image_url, position)
-        VALUES (${product.id}, ${o.name}, ${o.short_name}, ${o.name_ur}, ${o.price}, ${o.weight}, ${o.image_url}, ${position})
-        ON CONFLICT (product_id, name) DO NOTHING
-      `;
-    }
   }
 }
 
