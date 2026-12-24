@@ -29,6 +29,7 @@ type VariantRow = {
   price: string;
   weight: string;
   image_url: string;
+  status: "active" | "draft";
 };
 
 type Form = {
@@ -75,6 +76,7 @@ function toForm(p: any): Form {
         price: v.price == null ? "" : String(v.price),
         weight: String(v.weight ?? ""),
         image_url: String(v.image_url ?? ""),
+        status: v.status === "draft" ? "draft" : "active",
       }))
     : [];
   return {
@@ -126,7 +128,7 @@ function ProductEditor() {
       ...f,
       variants: [
         ...f.variants,
-        { name: "", short_name: "", name_ur: "", price: "", weight: f.weight || "250g", image_url: "" },
+        { name: "", short_name: "", name_ur: "", price: "", weight: f.weight || "250g", image_url: "", status: "active" },
       ],
     }));
   };
@@ -170,6 +172,7 @@ function ProductEditor() {
         price: v.price.trim() ? Number(v.price) : null,
         weight: v.weight.trim() || null,
         image_url: v.image_url.trim() || null,
+        status: v.status,
       }));
       const payload: ProductInput = {
         id: isNew ? undefined : Number(productId),
@@ -389,10 +392,26 @@ function ProductEditor() {
                 {form.variants.map((v, idx) => (
                   <div key={v.id ?? `new-${idx}`} className="rounded-xl border border-[#EBEBEB] bg-[#FAFAFA] p-3.5 space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#303030]">
-                        Variant #{idx + 1} {v.name ? `— ${v.name}` : ""}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-[#303030]">
+                          Variant #{idx + 1} {v.name ? `— ${v.name}` : ""}
+                        </span>
+                        {v.status === "draft" && (
+                          <span className="rounded-full bg-[#EBEBEB] px-2 py-0.5 text-[10px] font-semibold text-[#616161]">
+                            Draft
+                          </span>
+                        )}
+                      </div>
                       <div className="flex items-center gap-1">
+                        <select
+                          aria-label={`Status for ${v.name || `variant ${idx + 1}`}`}
+                          value={v.status}
+                          onChange={(e) => updateVariant(idx, "status", e.target.value === "draft" ? "draft" : "active")}
+                          className="h-7 rounded border border-[#E3E3E3] bg-white px-2 text-xs font-medium text-[#303030]"
+                        >
+                          <option value="active">Active</option>
+                          <option value="draft">Draft</option>
+                        </select>
                         <button
                           type="button"
                           disabled={idx === 0}

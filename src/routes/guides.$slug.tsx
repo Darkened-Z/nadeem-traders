@@ -76,10 +76,10 @@ function GuidePage() {
         <h1 className="mt-1 font-display text-3xl font-semibold leading-tight sm:text-5xl">{guide.title}</h1>
         <p className="mt-3 text-xs text-muted-foreground">By Nadeem Traders · Updated {updated}</p>
 
-        <div className="mt-6 aspect-[16/9] overflow-hidden bg-muted">
-          <picture>
+        <div className="mt-6 flex aspect-[16/9] items-center justify-center overflow-hidden bg-muted/40">
+          <picture className="h-full w-full">
             <source srcSet={guide.image.replace(/\.jpe?g$/, ".webp")} type="image/webp" />
-            <img src={guide.image} alt={guide.imageAlt} className="h-full w-full object-cover" />
+            <img src={guide.image} alt={guide.imageAlt} className="h-full w-full object-contain" />
           </picture>
         </div>
 

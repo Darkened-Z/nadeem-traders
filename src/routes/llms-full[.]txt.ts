@@ -38,14 +38,16 @@ export const Route = createFileRoute("/llms-full.txt")({
         let catalog: CatalogRow[] = [];
 
         if (sql) {
+          const { ensureSeoTables } = await import("../lib/seo-tables");
+          await ensureSeoTables();
           const [catRows, prodRows, varRows] = await Promise.all([
-            sql`SELECT id, name, name_ur FROM categories ORDER BY position, id`,
+            sql`SELECT id, name, name_ur FROM categories WHERE COALESCE(status, 'active') = 'active' ORDER BY position, id`,
             sql`SELECT p.id, p.name, p.name_ur, p.category_id, c.name AS category_name, p.price, p.weight, p.origin, p.stock
                 FROM products p
                 LEFT JOIN categories c ON p.category_id = c.id
-                WHERE p.status = 'active'
+                WHERE p.status = 'active' AND (c.id IS NULL OR COALESCE(c.status, 'active') = 'active')
                 ORDER BY p.id`,
-            sql`SELECT product_id, name, price, weight FROM product_variants ORDER BY position, id`,
+            sql`SELECT product_id, name, price, weight FROM product_variants WHERE COALESCE(status, 'active') = 'active' ORDER BY position, id`,
           ]);
           categories = catRows.map((c) => ({
             id: Number(c.id),

@@ -56,42 +56,8 @@ export interface ProductOption {
   image_url: string | null;
 }
 
-// Initial product_variants rows (rate sheet of Nov 2026), keyed by product name. After seeding, prices are managed
-// on the admin Daily Rates page.
-export const OPTION_SEED: Record<string, ProductOption[]> = {
-  Cashews: [
-    { name: "Plain", short_name: null, name_ur: "سادہ کاجو", price: 1039, weight: "200g", image_url: "/products/cashews.jpg" },
-    { name: "Roasted", short_name: null, name_ur: "بھنے ہوئے کاجو", price: 1099, weight: "200g", image_url: "/products/kaju-roasted.jpg" },
-  ],
-  Pistachios: [
-    { name: "In-Shell", short_name: null, name_ur: "چھلکے والا پستہ", price: 1349, weight: "200g", image_url: "/products/pista.jpg" },
-    { name: "Without Shell", short_name: null, name_ur: "پستہ مغز (بغیر چھلکا)", price: 2449, weight: "200g", image_url: "/products/pista-kernels.jpg" },
-  ],
-  Walnuts: [
-    { name: "Cap", short_name: null, name_ur: "ثابت اخروٹ (چھلکے والا)", price: 399, weight: "250g", image_url: "/products/walnuts.jpg" },
-    { name: "Without Cap", short_name: null, name_ur: "اخروٹ گری (بغیر ٹوپی)", price: 759, weight: "200g", image_url: "/products/walnut-kernels.jpg" },
-  ],
-  "Garam Masala": [
-    { name: "Whole", short_name: null, name_ur: "ثابت گرم مصالحہ", price: 949, weight: "200g", image_url: "/products/garam-masala.jpg" },
-    { name: "Powder", short_name: null, name_ur: "پسا ہوا گرم مصالحہ", price: 999, weight: "200g", image_url: "/products/garam-masala-powder.jpg" },
-  ],
-  "Black Pepper": [
-    { name: "Whole", short_name: null, name_ur: "ثابت کالی مرچ", price: 789, weight: "200g", image_url: "/products/black-pepper.jpg" },
-    { name: "Powder", short_name: null, name_ur: "پسی ہوئی کالی مرچ", price: 799, weight: "200g", image_url: "/products/black-pepper-powder.jpg" },
-  ],
-  "Red Chilli": [
-    { name: "Powder", short_name: null, name_ur: "پسی ہوئی لال مرچ", price: 299, weight: "200g", image_url: "/products/red-chilli-powder.jpg" },
-    { name: "Whole", short_name: null, name_ur: "ثابت لال مرچ", price: 299, weight: "200g", image_url: "/products/red-chilli.jpg" },
-  ],
-  Turmeric: [
-    { name: "Powder", short_name: null, name_ur: "ہلدی پاؤڈر", price: 359, weight: "200g", image_url: "/products/haldi-powder.jpg" },
-    { name: "Whole Root", short_name: null, name_ur: "ثابت گانٹھ", price: 359, weight: "200g", image_url: "/products/haldi-whole.jpg" },
-  ],
-  "Cumin Seeds": [
-    { name: "White", short_name: null, name_ur: "سفید زیرہ", price: 499, weight: "200g", image_url: "/products/zeera.jpg" },
-    { name: "Black", short_name: null, name_ur: "کالا زیرہ (شاہ زیرہ)", price: 499, weight: "200g", image_url: "/products/zeera-black.jpg" },
-  ],
-};
+// Variants were converted into standalone products; kept empty so cold starts never re-seed legacy variants.
+export const OPTION_SEED: Record<string, ProductOption[]> = {};
 
 export function productOptions(product?: { variants?: ProductOption[] | null } | null): ProductOption[] {
   return product?.variants ?? [];
@@ -114,8 +80,11 @@ export function optionView(
 const SEARCH_ALIASES: Record<string, string> = {
   Almonds: "badam",
   Cashews: "kaju",
+  "Roasted Cashews": "roasted kaju",
   Pistachios: "pista",
+  "Pistachio Kernels": "pista maghaz",
   Walnuts: "akhrot",
+  "Walnut Kernels": "akhrot giri",
   Raisins: "kishmish",
   "Sunflower Seeds": "surajmukhi seeds",
   "Pumpkin Seeds": "kaddu ke beej",
@@ -123,12 +92,22 @@ const SEARCH_ALIASES: Record<string, string> = {
   Sonf: "fennel seeds",
   Kalonji: "black seed, nigella",
   "Red Chilli": "lal mirch powder",
+  "Red Chilli Powder": "lal mirch powder",
+  "Red Chilli Whole": "sabut lal mirch",
   Turmeric: "haldi powder",
+  "Turmeric Powder": "haldi powder",
+  "Turmeric Whole Root": "sabut haldi",
   "Chilli Flakes": "kutti lal mirch",
   "Round Red Chilli": "gol lal mirch",
   "Black Pepper": "kali mirch",
+  "Black Pepper Whole": "sabut kali mirch",
+  "Black Pepper Powder": "kali mirch powder",
   "Garam Masala": "whole garam masala",
+  "Garam Masala Whole": "sabut garam masala",
+  "Garam Masala Powder": "pisa garam masala",
   "Cumin Seeds": "zeera",
+  "White Cumin Seeds": "safaid zeera",
+  "Black Cumin Seeds": "kala zeera",
   "Green Cardamom": "choti elaichi",
   "Black Cardamom": "bari elaichi",
   Cloves: "laung",
@@ -178,14 +157,26 @@ export function pricePerKg(price: number, weight?: string | null): number | null
 
 export function cleanProductTitle(name?: string | null): string {
   if (!name) return "";
-  let n = name.trim();
+  const n = name.trim();
+  if (/walnut kernels/i.test(n)) return "Walnut Kernels";
+  if (/pistachio kernels/i.test(n)) return "Pistachio Kernels";
+  if (/roasted cashew/i.test(n)) return "Roasted Cashews";
+  if (/red chilli powder/i.test(n)) return "Red Chilli Powder";
+  if (/red chilli whole/i.test(n)) return "Red Chilli Whole";
+  if (/turmeric powder/i.test(n)) return "Turmeric Powder";
+  if (/turmeric whole root/i.test(n)) return "Turmeric Whole Root";
+  if (/black pepper whole/i.test(n)) return "Black Pepper Whole";
+  if (/black pepper powder/i.test(n)) return "Black Pepper Powder";
+  if (/garam masala whole/i.test(n)) return "Garam Masala Whole";
+  if (/garam masala powder/i.test(n)) return "Garam Masala Powder";
+  if (/white cumin seeds/i.test(n)) return "White Cumin Seeds";
+  if (/black cumin seeds/i.test(n)) return "Black Cumin Seeds";
   if (/without cap/i.test(n) || /uncapped/i.test(n)) return "Walnuts";
   if (/^walnut/i.test(n) || /akhrot/i.test(n)) return "Walnuts";
   if (/^clove/i.test(n) || /laung/i.test(n)) return "Cloves";
   if (/^black pepper/i.test(n) || /kaali mirch/i.test(n) || /kali mirch/i.test(n)) return "Black Pepper";
   if (/^pistachio/i.test(n) || /pista/i.test(n)) return "Pistachios";
   if (/^cashew/i.test(n) || /kaju/i.test(n)) {
-    if (/roasted/i.test(n)) return "Roasted Cashews";
     if (/nut/i.test(n)) return "Cashew Nuts";
     return "Cashews";
   }
@@ -203,9 +194,11 @@ const PRIMARY_ROMAN_URDU: Record<string, string> = {
   Almonds: "Badam",
   Cashews: "Kaju",
   "Cashew Nuts": "Kaju",
-  "Roasted Cashews": "Kaju",
+  "Roasted Cashews": "Roasted Kaju",
   Pistachios: "Pista",
+  "Pistachio Kernels": "Pista Maghaz",
   Walnuts: "Akhrot",
+  "Walnut Kernels": "Akhrot Giri",
   Kishmish: "Raisins",
   Raisins: "Kishmish",
   "Sunflower Seeds": "Surajmukhi",
@@ -215,11 +208,21 @@ const PRIMARY_ROMAN_URDU: Record<string, string> = {
   "Flax Seeds": "Alsi",
   Kalonji: "Black Seed",
   "Red Chilli": "Lal Mirch",
+  "Red Chilli Powder": "Lal Mirch",
+  "Red Chilli Whole": "Sabut Lal Mirch",
   Turmeric: "Haldi",
+  "Turmeric Powder": "Haldi",
+  "Turmeric Whole Root": "Sabut Haldi",
   "Chilli Flakes": "Dara Mirch",
   "Round Red Chilli": "Gol Mirch",
   "Black Pepper": "Kali Mirch",
+  "Black Pepper Whole": "Sabut Kali Mirch",
+  "Black Pepper Powder": "Pisi Kali Mirch",
+  "Garam Masala Whole": "Sabut Garam Masala",
+  "Garam Masala Powder": "Pisa Garam Masala",
   "Cumin Seeds": "Zeera",
+  "White Cumin Seeds": "Safaid Zeera",
+  "Black Cumin Seeds": "Kala Zeera",
   "Green Cardamom": "Sabz Elaichi",
   "Black Cardamom": "Bari Elaichi",
   Cloves: "Laung",
@@ -237,8 +240,10 @@ const SEARCH_SYNONYMS: Record<string, string[]> = {
   Cashews: ["kaju", "kaaju", "cashew nuts", "roasted kaju", "cashew"],
   "Cashew Nuts": ["kaju", "kaaju", "cashew"],
   "Roasted Cashews": ["kaju", "kaaju", "roasted kaju", "cashew"],
-  Pistachios: ["pista", "pistay", "irani pista", "salted pista", "pistachio", "pista giri", "pista maghaz"],
-  Walnuts: ["akhrot", "akhroat", "aakrot", "ahkrot", "akharot", "akhroot", "walnut", "giri", "maghaz akhrot", "kaghzi akhrot", "without cap", "with cap"],
+  Pistachios: ["pista", "pistay", "irani pista", "salted pista", "pistachio", "in shell"],
+  "Pistachio Kernels": ["pista", "pistay", "pista giri", "pista maghaz", "without shell", "pistachio"],
+  Walnuts: ["akhrot", "akhroat", "aakrot", "ahkrot", "akharot", "akhroot", "walnut", "kaghzi akhrot", "with cap"],
+  "Walnut Kernels": ["akhrot", "akhrot giri", "giri", "maghaz akhrot", "without cap", "walnut"],
   Kishmish: ["raisin", "raisins", "sultana", "munaqqa", "mewa", "kishmish", "kashmish", "kismish", "kishmis"],
   Raisins: ["raisin", "raisins", "sultana", "munaqqa", "mewa", "kishmish", "kashmish", "kismish", "kishmis"],
   "Sunflower Seeds": ["surajmukhi", "suraj mukhi", "surajmukhi ke beej", "sunflower"],
@@ -248,12 +253,22 @@ const SEARCH_SYNONYMS: Record<string, string[]> = {
   "Flax Seeds": ["alsi", "alasi", "alsi ke beej", "linseed", "flax", "flaxseed", "flaxseeds"],
   Kalonji: ["black seed", "black seeds", "nigella", "nigella seeds", "nigella sativa", "kala dana", "shuniz"],
   "Red Chilli": ["lal mirch", "laal mirch", "surkh mirch", "mirchi", "red chili", "chilli powder", "pisi mirch"],
+  "Red Chilli Powder": ["lal mirch", "laal mirch", "surkh mirch", "mirchi", "red chili", "chilli powder", "pisi mirch"],
+  "Red Chilli Whole": ["sabut lal mirch", "lal mirch", "whole red chilli"],
   Turmeric: ["turmeric", "haldi", "haldee", "haldi powder", "sabut haldi", "pisi haldi", "turmeric powder", "gaanth"],
+  "Turmeric Powder": ["turmeric", "haldi", "haldee", "haldi powder", "pisi haldi", "turmeric powder"],
+  "Turmeric Whole Root": ["turmeric", "sabut haldi", "haldi ganth", "haldi root", "gaanth"],
   "Chilli Flakes": ["dara mirch", "dadra mirch", "kuti mirch", "kutti mirch", "crushed chilli"],
   "Round Red Chilli": ["gol mirch", "dandi cut", "button chilli", "sabut lal mirch", "sabut mirch"],
   "Black Pepper": ["black pepper", "kali mirch", "kaali mirch", "gol kali mirch", "peppercorn", "black peppercorn"],
+  "Black Pepper Whole": ["black pepper", "kali mirch", "kaali mirch", "sabut kali mirch", "peppercorn", "black peppercorn"],
+  "Black Pepper Powder": ["black pepper", "kali mirch", "kali mirch powder", "pisi kali mirch", "ground pepper"],
   "Garam Masala": ["sabut garam masala", "sabat garam masala", "whole masala", "pisa garam masala", "masala", "masalay"],
+  "Garam Masala Whole": ["sabut garam masala", "sabat garam masala", "whole masala", "garam masala", "masala"],
+  "Garam Masala Powder": ["pisa garam masala", "garam masala powder", "garam masala", "masala"],
   "Cumin Seeds": ["cumin", "zeera", "jeera", "zira", "safaid zeera", "kala zeera", "shahi zeera"],
+  "White Cumin Seeds": ["cumin", "zeera", "jeera", "zira", "safaid zeera", "white zeera"],
+  "Black Cumin Seeds": ["cumin", "kala zeera", "shahi zeera", "shah zeera", "black zeera", "black cumin"],
   "Green Cardamom": ["green cardamom", "cardamom", "sabz elaichi", "choti elaichi", "elaichi", "ilachi", "ilaychi", "hari elaichi"],
   "Black Cardamom": ["black cardamom", "cardamom", "bari elaichi", "badi elaichi", "kali elaichi", "moti elaichi", "ilaychi"],
   Cloves: ["clove", "laung", "long", "lavang", "loung"],

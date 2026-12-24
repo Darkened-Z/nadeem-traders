@@ -3,10 +3,10 @@ import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Save, Settings, Phone, Truck, ShieldCheck, Mail, MapPin, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { adminGetSettings, adminSaveSettings } from "../lib/admin";
+import { adminGetSettings, adminPostexPickupAddresses, adminPostexStatus, adminSaveSettings } from "../lib/admin";
 import { DEFAULT_STORE_SETTINGS, parseCityRates, type CityRate } from "../lib/store-settings";
 import { useAdminQuery } from "../components/admin-shell";
-import { Button, Card, Field, PageHeader, errorMessage, inputClass } from "../components/admin-ui";
+import { Badge, Button, Card, Field, PageHeader, errorMessage, inputClass } from "../components/admin-ui";
 
 export const Route = createFileRoute("/admin/settings")({
   component: SettingsPage,
@@ -15,8 +15,25 @@ export const Route = createFileRoute("/admin/settings")({
 function SettingsPage() {
   const qc = useQueryClient();
   const { data: settings, isLoading } = useAdminQuery(["settings"], () => adminGetSettings());
+  const { data: postexStatus } = useAdminQuery(["postex-status"], () => adminPostexStatus());
   const [form, setForm] = useState<Record<string, string>>(DEFAULT_STORE_SETTINGS);
   const [saving, setSaving] = useState(false);
+  const [pickupList, setPickupList] = useState<Array<{ addressCode: string; address: string; cityName: string; storeName?: string; phone?: string }>>([]);
+  const [loadingPickups, setLoadingPickups] = useState(false);
+
+  const loadPickups = async () => {
+    setLoadingPickups(true);
+    try {
+      const list = await adminPostexPickupAddresses();
+      setPickupList(list);
+      if (list.length === 0) toast.info("No pickup addresses returned from PostEx.");
+      else toast.success(`Loaded ${list.length} PostEx pickup address(es)`);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setLoadingPickups(false);
+    }
+  };
 
   useEffect(() => {
     if (settings) {
@@ -300,6 +317,74 @@ function SettingsPage() {
                 className={inputClass}
               />
             </Field>
+          </div>
+        </Card>
+
+        {/* PostEx Automated COD Booking */}
+        <Card title="PostEx Automated COD Booking">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B6B6B]">
+              <span>
+                API Token (<code className="font-mono">POSTEX_API_TOKEN</code> from <code className="font-mono">merchant.postex.pk</code> → Settings → API):
+              </span>
+              {postexStatus?.configured ? (
+                <Badge tone="success">Connected</Badge>
+              ) : (
+                <Badge tone="draft">Not configured in env</Badge>
+              )}
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 items-end">
+              <Field label="Default Pickup Address Code">
+                <input
+                  type="text"
+                  placeholder="e.g. 002 (from PostEx)"
+                  value={form.postex_pickup_address_code ?? ""}
+                  onChange={(e) => update("postex_pickup_address_code", e.target.value)}
+                  className={`${inputClass} font-mono`}
+                />
+              </Field>
+              <div>
+                <Button
+                  type="button"
+                  onClick={loadPickups}
+                  loading={loadingPickups}
+                  disabled={!postexStatus?.configured}
+                >
+                  Load Pickup Addresses from PostEx
+                </Button>
+              </div>
+            </div>
+            {pickupList.length > 0 && (
+              <div className="space-y-1.5 rounded-lg border border-[#EBEBEB] bg-[#FAFAFA] p-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#616161]">
+                  Click an address to select its code:
+                </p>
+                {pickupList.map((p) => (
+                  <button
+                    key={p.addressCode}
+                    type="button"
+                    onClick={() => {
+                      update("postex_pickup_address_code", p.addressCode);
+                      toast.success(`Selected pickup address ${p.addressCode}`);
+                    }}
+                    className={`flex w-full items-start justify-between gap-3 rounded-md border px-3 py-2 text-left text-xs transition-colors ${
+                      form.postex_pickup_address_code === p.addressCode
+                        ? "border-[#166534] bg-[#F0FDF4]"
+                        : "border-[#E3E3E3] bg-white hover:bg-[#F5F5F5]"
+                    }`}
+                  >
+                    <span>
+                      <strong className="font-mono text-[#1A1A1A]">{p.addressCode}</strong> — {p.address} ({p.cityName})
+                      {p.storeName ? ` · ${p.storeName}` : ""}
+                      {p.phone ? ` · ${p.phone}` : ""}
+                    </span>
+                    {form.postex_pickup_address_code === p.addressCode && (
+                      <span className="shrink-0 font-semibold text-[#166534]">Selected</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </Card>
 

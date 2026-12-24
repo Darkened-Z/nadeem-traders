@@ -9,6 +9,13 @@ import { productPath } from "./catalog";
 import type { GuideSection } from "./guides";
 import { assertOrderStatus, assertPaymentStatus } from "./order-status";
 import { sendOrderStatusEmail } from "./order-emails";
+import {
+  createPostexOrder,
+  getPostexInvoicePdf,
+  getPostexPickupAddresses,
+  isPostexConfigured,
+  trackPostexOrder,
+} from "./postex";
 import { DEFAULT_STORE_SETTINGS, parseCityRates, type StoreSettings } from "./store-settings";
 import {
   ADMIN_ROLES,
@@ -425,7 +432,7 @@ export const adminGetProduct = createServerFn({ method: "POST" })
     const product = rows[0];
     if (!product) return null;
     const variants = await q`
-      SELECT id, name, short_name, name_ur, price, weight, image_url, position
+      SELECT id, name, short_name, name_ur, price, weight, image_url, position, COALESCE(status, 'active') AS status
       FROM product_variants
       WHERE product_id = ${data.id}
       ORDER BY position, id
@@ -441,6 +448,7 @@ export type ProductVariantInput = {
   price: number | null;
   weight?: string | null;
   image_url?: string | null;
+  status?: "active" | "draft";
 };
 
 export type ProductInput = {
@@ -531,12 +539,13 @@ export const adminSaveProduct = createServerFn({ method: "POST" })
           const optPrice = opt.price == null ? null : Math.round(opt.price);
           const optWeight = opt.weight?.trim() || null;
           const optImg = opt.image_url?.trim() || null;
+          const optStatus = opt.status === "draft" ? "draft" : "active";
 
           if (opt.id && Number.isInteger(opt.id) && opt.id > 0) {
             const [updatedOpt] = await tx`
               UPDATE product_variants
               SET name = ${optName}, short_name = ${shortName}, name_ur = ${optNameUr},
-                  price = ${optPrice}, weight = ${optWeight}, image_url = ${optImg}, position = ${pos}
+                  price = ${optPrice}, weight = ${optWeight}, image_url = ${optImg}, position = ${pos}, status = ${optStatus}
               WHERE id = ${opt.id} AND product_id = ${productId}
               RETURNING id
             `;
@@ -546,8 +555,8 @@ export const adminSaveProduct = createServerFn({ method: "POST" })
             }
           }
           const [insertedOpt] = await tx`
-            INSERT INTO product_variants (product_id, name, short_name, name_ur, price, weight, image_url, position)
-            VALUES (${productId}, ${optName}, ${shortName}, ${optNameUr}, ${optPrice}, ${optWeight}, ${optImg}, ${pos})
+            INSERT INTO product_variants (product_id, name, short_name, name_ur, price, weight, image_url, position, status)
+            VALUES (${productId}, ${optName}, ${shortName}, ${optNameUr}, ${optPrice}, ${optWeight}, ${optImg}, ${pos}, ${optStatus})
             RETURNING id
           `;
           if (insertedOpt) keepIds.push(Number(insertedOpt.id));
@@ -600,6 +609,7 @@ export type CategoryInput = {
   name: string;
   name_ur: string | null;
   image_url: string | null;
+  status?: "active" | "draft";
   seo_title?: string | null;
   seo_description?: string | null;
   image_alt?: string | null;
@@ -619,6 +629,7 @@ export const adminSaveCategory = createServerFn({ method: "POST" })
     const name = data.name.trim();
     const nameUr = data.name_ur?.trim() || null;
     const image = data.image_url?.trim() || null;
+    const status = data.status === "draft" ? "draft" : "active";
     const seoTitle = data.seo_title?.trim() || null;
     const seoDescription = data.seo_description?.trim() || null;
     const imageAlt = data.image_alt?.trim() || null;
@@ -632,7 +643,7 @@ export const adminSaveCategory = createServerFn({ method: "POST" })
     const [row] = data.id
       ? await q`
           UPDATE categories
-          SET name = ${name}, name_ur = ${nameUr}, image_url = ${image},
+          SET name = ${name}, name_ur = ${nameUr}, image_url = ${image}, status = ${status},
               seo_title = ${seoTitle}, seo_description = ${seoDescription},
               image_alt = ${imageAlt}, seo_intro = ${seoIntro},
               seo_faq = ${seoFaqJson}::jsonb
@@ -640,13 +651,25 @@ export const adminSaveCategory = createServerFn({ method: "POST" })
           RETURNING *
         `
       : await q`
-          INSERT INTO categories (name, name_ur, image_url, seo_title, seo_description, image_alt, seo_intro, seo_faq, icon, position)
-          VALUES (${name}, ${nameUr}, ${image}, ${seoTitle}, ${seoDescription}, ${imageAlt}, ${seoIntro}, ${seoFaqJson}::jsonb, '', (SELECT coalesce(max(position), 0) + 1 FROM categories))
+          INSERT INTO categories (name, name_ur, image_url, status, seo_title, seo_description, image_alt, seo_intro, seo_faq, icon, position)
+          VALUES (${name}, ${nameUr}, ${image}, ${status}, ${seoTitle}, ${seoDescription}, ${imageAlt}, ${seoIntro}, ${seoFaqJson}::jsonb, '', (SELECT coalesce(max(position), 0) + 1 FROM categories))
           RETURNING *
         `;
     await bustStoreCache();
     await logAdminAction(actor, data.id ? "category.updated" : "category.created", name);
     return row;
+  });
+
+export const adminSetCategoryStatus = createServerFn({ method: "POST" })
+  .validator((data: { id: number; status: "active" | "draft" }) => data)
+  .handler(async ({ data }) => {
+    const actor = await assertAdmin("catalog");
+    await ensureSeoTables();
+    if (data.status !== "active" && data.status !== "draft") throw new Error("Invalid status");
+    await db()`UPDATE categories SET status = ${data.status} WHERE id = ${data.id}`;
+    await bustStoreCache();
+    await logAdminAction(actor, "category.status", `#${data.id} -> ${data.status}`);
+    return { ok: true };
   });
 
 export type GuideInput = {
@@ -1049,6 +1072,115 @@ export const adminUpdateOrderTracking = createServerFn({ method: "POST" })
       `#${data.id}${status ? ` -> ${status}` : ""}${paymentStatus ? ` (${paymentStatus})` : ""}${emailed ? " [emailed]" : ""}`,
     );
     return { ok: true, emailed };
+  });
+
+export const adminPostexStatus = createServerFn({ method: "GET" }).handler(async () => {
+  await assertAdmin(["orders", "settings"]);
+  const settings = await readStoreSettings();
+  const pickupAddressCode = (
+    settings.postex_pickup_address_code ||
+    process.env.POSTEX_PICKUP_ADDRESS_CODE ||
+    ""
+  ).trim();
+  return {
+    configured: isPostexConfigured(),
+    pickupAddressCode,
+  };
+});
+
+export const adminPostexPickupAddresses = createServerFn({ method: "GET" }).handler(async () => {
+  await assertAdmin(["orders", "settings"]);
+  return getPostexPickupAddresses();
+});
+
+export const adminBookOrderOnPostex = createServerFn({ method: "POST" })
+  .validator((data: { id: number; cityName: string; pickupAddressCode?: string; notes?: string }) => data)
+  .handler(async ({ data }) => {
+    const actor = await assertAdmin("orders");
+    const q = db();
+    await ensureOrderColumns();
+    const [order] = await q`SELECT * FROM orders WHERE id = ${data.id}`;
+    if (!order) throw new Error("Order not found");
+    if (order.tracking_number && String(order.tracking_number).trim()) {
+      throw new Error(`Order #${data.id} already has tracking # ${order.tracking_number}. Clear it first to re-book.`);
+    }
+    const items = await q`SELECT product_name, quantity, price FROM order_items WHERE order_id = ${data.id}`;
+    const totalQty = items.reduce((sum, it) => sum + Math.max(1, Number(it.quantity) || 1), 0) || 1;
+    const orderDetail =
+      items.map((it) => `${it.quantity}x ${it.product_name}`).join(", ") || `Nadeem Traders Order #${order.id}`;
+
+    const settings = await readStoreSettings();
+    const pickupAddressCode = (
+      data.pickupAddressCode ||
+      settings.postex_pickup_address_code ||
+      process.env.POSTEX_PICKUP_ADDRESS_CODE ||
+      ""
+    ).trim();
+
+    const isPrepaid = String(order.payment_status || "").toLowerCase() === "paid";
+    const codAmount = isPrepaid ? 0 : Number(order.total_amount) || 0;
+
+    const booked = await createPostexOrder({
+      orderRefNumber: `NT-${order.id}`,
+      invoicePayment: codAmount,
+      orderDetail,
+      customerName: String(order.customer_name || "Customer"),
+      customerPhone: String(order.customer_phone || ""),
+      deliveryAddress: String(order.shipping_address || ""),
+      cityName: data.cityName,
+      items: totalQty,
+      pickupAddressCode: pickupAddressCode || undefined,
+      transactionNotes: data.notes || (order.admin_notes ? String(order.admin_notes) : undefined),
+    });
+
+    const nextStatus =
+      order.status === "Pending" || order.status === "Confirmed" || order.status === "Processing"
+        ? "Shipped"
+        : String(order.status || "Shipped");
+
+    await q`
+      UPDATE orders
+      SET tracking_number = ${booked.trackingNumber}, courier = 'PostEx', status = ${nextStatus}
+      WHERE id = ${data.id}
+    `;
+    await bustStoreCache();
+    await logAdminAction(actor, "order.postex_booked", `#${data.id} -> ${booked.trackingNumber}`);
+
+    let emailed = false;
+    if (order.customer_email && nextStatus === "Shipped" && order.status !== "Shipped") {
+      const sent = await sendOrderStatusEmail({
+        orderId: Number(order.id),
+        customerName: String(order.customer_name || "Customer"),
+        customerEmail: String(order.customer_email),
+        status: nextStatus,
+        totalAmount: Number(order.total_amount || 0),
+        items: items.map((it) => ({
+          name: String(it.product_name),
+          quantity: Number(it.quantity),
+          price: Number(it.price),
+        })),
+        trackingNumber: booked.trackingNumber,
+        courier: "PostEx",
+        settings,
+      }).catch(() => ({ customerEmailed: false, adminEmailed: false }));
+      emailed = sent.customerEmailed;
+    }
+
+    return { ok: true, trackingNumber: booked.trackingNumber, status: nextStatus, statusMessage: booked.statusMessage, emailed };
+  });
+
+export const adminTrackPostexOrder = createServerFn({ method: "POST" })
+  .validator((data: { trackingNumber: string }) => data)
+  .handler(async ({ data }) => {
+    await assertAdmin("orders");
+    return trackPostexOrder(data.trackingNumber);
+  });
+
+export const adminGetPostexAirwayBill = createServerFn({ method: "POST" })
+  .validator((data: { trackingNumber: string }) => data)
+  .handler(async ({ data }) => {
+    await assertAdmin("orders");
+    return getPostexInvoicePdf(data.trackingNumber);
   });
 
 export const adminListCustomers = createServerFn({ method: "GET" })

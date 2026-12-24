@@ -56,9 +56,9 @@ export const Route = createFileRoute("/sitemap.xml")({
         await ensureSeoTables();
         const todayPkt = new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10);
         const [categories, products, variants, settings, guides] = await Promise.all([
-          sql`SELECT id, name, image_url FROM categories ORDER BY position, id`,
-          sql`SELECT id, name, image_url, updated_at FROM products WHERE status = 'active' ORDER BY id`,
-          sql`SELECT product_id, image_url FROM product_variants WHERE image_url IS NOT NULL ORDER BY position, id`,
+          sql`SELECT id, name, image_url FROM categories WHERE COALESCE(status, 'active') = 'active' ORDER BY position, id`,
+          sql`SELECT p.id, p.name, p.image_url, p.updated_at FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.status = 'active' AND (c.id IS NULL OR COALESCE(c.status, 'active') = 'active') ORDER BY p.id`,
+          sql`SELECT product_id, image_url FROM product_variants WHERE image_url IS NOT NULL AND COALESCE(status, 'active') = 'active' ORDER BY position, id`,
           readStoreSettings(),
           loadManagedGuides({ includeDrafts: false }),
         ]);

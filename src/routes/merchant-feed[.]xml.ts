@@ -47,11 +47,13 @@ export const Route = createFileRoute("/merchant-feed.xml")({
     handlers: {
       GET: async () => {
         const { readStoreSettings } = await import("../lib/admin");
+        const { ensureSeoTables } = await import("../lib/seo-tables");
+        await ensureSeoTables();
         const [products, variants, settings] = await Promise.all([
           sql`SELECT p.id, p.name, p.name_ur, p.price, p.weight, p.image_url, p.origin, p.description, p.stock, c.name AS category
               FROM products p LEFT JOIN categories c ON c.id = p.category_id
-              WHERE p.status = 'active' ORDER BY p.id`,
-          sql`SELECT id, product_id, name, price, weight, image_url FROM product_variants ORDER BY position, id`,
+              WHERE p.status = 'active' AND (c.id IS NULL OR COALESCE(c.status, 'active') = 'active') ORDER BY p.id`,
+          sql`SELECT id, product_id, name, price, weight, image_url FROM product_variants WHERE COALESCE(status, 'active') = 'active' ORDER BY position, id`,
           readStoreSettings(),
         ]);
         const fee = Math.max(0, Number(settings.delivery_fee) || 0);

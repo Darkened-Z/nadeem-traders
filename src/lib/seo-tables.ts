@@ -16,6 +16,8 @@ export function ensureSeoTables(): Promise<unknown> {
     await sql`ALTER TABLE categories ADD COLUMN IF NOT EXISTS image_alt TEXT`;
     await sql`ALTER TABLE categories ADD COLUMN IF NOT EXISTS seo_intro TEXT`;
     await sql`ALTER TABLE categories ADD COLUMN IF NOT EXISTS seo_faq JSONB`;
+    await sql`ALTER TABLE categories ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'active'`;
+    await sql`ALTER TABLE product_variants ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'active'`;
 
     await sql`
       CREATE TABLE IF NOT EXISTS guides (

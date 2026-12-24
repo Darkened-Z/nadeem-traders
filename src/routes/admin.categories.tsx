@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronUp, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { adminDeleteCategory, adminListCategories, adminMoveCategory, adminSaveCategory } from "../lib/admin";
+import { adminDeleteCategory, adminListCategories, adminMoveCategory, adminSaveCategory, adminSetCategoryStatus } from "../lib/admin";
 import { CATEGORY_COPY } from "../lib/category-copy";
 import { categoryPath, slugify } from "../lib/catalog";
 import { useAdminQuery } from "../components/admin-shell";
@@ -22,6 +22,7 @@ type Editing = {
   name: string;
   name_ur: string;
   image_url: string;
+  status: "active" | "draft";
   seo_title: string;
   seo_description: string;
   image_alt: string;
@@ -34,6 +35,7 @@ type CategoryRow = {
   name: string;
   name_ur?: string | null;
   image_url?: string | null;
+  status?: string | null;
   seo_title?: string | null;
   seo_description?: string | null;
   image_alt?: string | null;
@@ -66,6 +68,7 @@ function CategoriesPage() {
   const [editing, setEditing] = useState<Editing | null>(null);
   const [saving, setSaving] = useState(false);
   const [moving, setMoving] = useState<number | null>(null);
+  const [toggling, setToggling] = useState<number | null>(null);
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin"] });
 
@@ -75,6 +78,7 @@ function CategoriesPage() {
         name: "",
         name_ur: "",
         image_url: "",
+        status: "active",
         seo_title: "",
         seo_description: "",
         image_alt: "",
@@ -88,6 +92,7 @@ function CategoriesPage() {
       name: c.name ?? "",
       name_ur: c.name_ur ?? "",
       image_url: c.image_url ?? "",
+      status: c.status === "draft" ? "draft" : "active",
       seo_title: c.seo_title ?? "",
       seo_description: c.seo_description ?? "",
       image_alt: c.image_alt ?? "",
@@ -106,6 +111,7 @@ function CategoriesPage() {
           name: editing.name,
           name_ur: editing.name_ur || null,
           image_url: editing.image_url || null,
+          status: editing.status,
           seo_title: editing.seo_title.trim() || null,
           seo_description: editing.seo_description.trim() || null,
           image_alt: editing.image_alt.trim() || null,
@@ -120,6 +126,20 @@ function CategoriesPage() {
       toast.error(errorMessage(err));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const toggleStatus = async (c: CategoryRow) => {
+    const next: "active" | "draft" = c.status === "draft" ? "active" : "draft";
+    setToggling(c.id);
+    try {
+      await adminSetCategoryStatus({ data: { id: c.id, status: next } });
+      toast.success(next === "draft" ? `Moved “${c.name}” to drafts` : `Published “${c.name}”`);
+      await refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setToggling(null);
     }
   };
 
@@ -203,6 +223,7 @@ function CategoriesPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <p className="truncate text-[13px] font-semibold">{c.name}</p>
+                      {c.status === "draft" && <Badge tone="draft">Draft</Badge>}
                       {hasCustomSeo && <Badge tone="success">Custom SEO</Badge>}
                     </div>
                     {c.name_ur && <p lang="ur" className="font-urdu truncate text-xs text-[#616161]">{c.name_ur}</p>}
@@ -213,6 +234,12 @@ function CategoriesPage() {
                   >
                     {c.product_count} {c.product_count === 1 ? "product" : "products"}
                   </Link>
+                  <Button
+                    onClick={() => toggleStatus(c)}
+                    loading={toggling === c.id}
+                  >
+                    {c.status === "draft" ? "Publish" : "Move to draft"}
+                  </Button>
                   <Button onClick={() => openEditor(c)}>Edit</Button>
                   <Button
                     variant="plain"
@@ -258,6 +285,17 @@ function CategoriesPage() {
                 />
               </Field>
             </div>
+
+            <Field label="Status">
+              <select
+                value={editing.status}
+                onChange={(e) => setEditing({ ...editing, status: e.target.value === "draft" ? "draft" : "active" })}
+                className={inputClass}
+              >
+                <option value="active">Active (visible in store)</option>
+                <option value="draft">Draft (hidden from store)</option>
+              </select>
+            </Field>
 
             <AdminImageUploadField
               value={editing.image_url}

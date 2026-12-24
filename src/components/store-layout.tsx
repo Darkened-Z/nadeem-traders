@@ -227,7 +227,7 @@ export function ModernProductCard({ product }: { product: any }) {
     <div data-reveal className="flex flex-col transition-transform duration-300 hover:-translate-y-1">
       <Link
         to={productPath(product) as any}
-        className="group relative block aspect-[4/3] w-full overflow-hidden bg-muted"
+        className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-muted/40"
       >
         {imageSrc && imageSrc !== failedSrc ? (
           imageSrc.startsWith("data:") ? (
@@ -236,11 +236,11 @@ export function ModernProductCard({ product }: { product: any }) {
               alt={productImageAlt(product, selectedVariant)}
               loading="lazy"
               onError={() => setFailedSrc(imageSrc)}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none select-none"
+              className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03] pointer-events-none select-none"
               draggable={false}
             />
           ) : (
-            <picture key={imageSrc}>
+            <picture key={imageSrc} className="h-full w-full">
               <source
                 srcSet={imageSrc.replace(/\.jpe?g$/, ".webp")}
                 type="image/webp"
@@ -250,7 +250,7 @@ export function ModernProductCard({ product }: { product: any }) {
                 alt={productImageAlt(product, selectedVariant)}
                 loading="lazy"
                 onError={() => setFailedSrc(imageSrc)}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none select-none"
+                className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03] pointer-events-none select-none"
                 draggable={false}
               />
             </picture>

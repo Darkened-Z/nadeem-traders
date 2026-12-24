@@ -296,7 +296,7 @@ function ProductDetailsPage() {
         )}
 
         <div className="mt-4 grid gap-6 md:grid-cols-2 md:gap-12">
-          <div className="-mx-4 aspect-[4/3] overflow-hidden bg-muted sm:mx-0">
+          <div className="-mx-4 flex aspect-[4/3] items-center justify-center overflow-hidden bg-muted/40 sm:mx-0">
             {imageSrc && imageSrc !== failedSrc ? (
               imageSrc.startsWith("data:") ? (
                 <img
@@ -306,10 +306,10 @@ function ProductDetailsPage() {
                     if (el?.complete && el.naturalWidth === 0) setFailedSrc(imageSrc);
                   }}
                   onError={() => setFailedSrc(imageSrc)}
-                  className="h-full w-full object-cover transition-opacity duration-300"
+                  className="h-full w-full object-contain transition-opacity duration-300"
                 />
               ) : (
-                <picture key={imageSrc}>
+                <picture key={imageSrc} className="h-full w-full">
                   <source
                     srcSet={imageSrc.replace(/\.jpe?g$/, ".webp")}
                     type="image/webp"
@@ -322,7 +322,7 @@ function ProductDetailsPage() {
                     }}
                     onError={() => setFailedSrc(imageSrc)}
                     fetchPriority="high"
-                    className="h-full w-full object-cover transition-opacity duration-300"
+                    className="h-full w-full object-contain transition-opacity duration-300"
                   />
                 </picture>
               )

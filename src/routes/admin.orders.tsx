@@ -15,7 +15,16 @@ import {
   Star,
 } from "lucide-react";
 import { toast } from "sonner";
-import { adminListOrders, adminUpdateOrderTracking, adminGetSettings, type OrderListFilters } from "../lib/admin";
+import {
+  adminBookOrderOnPostex,
+  adminGetPostexAirwayBill,
+  adminGetSettings,
+  adminListOrders,
+  adminPostexStatus,
+  adminTrackPostexOrder,
+  adminUpdateOrderTracking,
+  type OrderListFilters,
+} from "../lib/admin";
 import { DEFAULT_STORE_SETTINGS, type StoreSettings } from "../lib/store-settings";
 import { updateOrderStatus } from "../lib/actions";
 import { productPath } from "../lib/catalog";
@@ -144,7 +153,65 @@ function OrdersPage() {
   const [updating, setUpdating] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<Record<number, OrderDraft>>({});
   const [savingOrderId, setSavingOrderId] = useState<number | null>(null);
+  const [bookingId, setBookingId] = useState<number | null>(null);
+  const [trackingId, setTrackingId] = useState<number | null>(null);
+  const [labelId, setLabelId] = useState<number | null>(null);
+  const [cityOverrides, setCityOverrides] = useState<Record<number, string>>({});
+  const [liveTrackInfo, setLiveTrackInfo] = useState<Record<number, { status: string; updatedAt?: string }>>({});
   const [printOrder, setPrintOrder] = useState<AdminOrderRow | null>(null);
+  const { data: postexStatus } = useAdminQuery(["postex-status"], () => adminPostexStatus());
+
+  const bookOnPostex = async (order: AdminOrderRow, fallbackCity: string) => {
+    const cityName = (cityOverrides[order.id] ?? fallbackCity ?? "").trim();
+    if (!cityName) {
+      toast.error("Enter the destination city before booking on PostEx.");
+      return;
+    }
+    setBookingId(order.id);
+    try {
+      const res = await adminBookOrderOnPostex({ data: { id: order.id, cityName } });
+      patchDraft(order, { tracking: res.trackingNumber, courier: "PostEx" });
+      toast.success(`Booked on PostEx! CN: ${res.trackingNumber}${res.emailed ? " (customer emailed)" : ""}`);
+      await qc.invalidateQueries({ queryKey: ["admin"] });
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setBookingId(null);
+    }
+  };
+
+  const trackLiveOnPostex = async (order: AdminOrderRow, cn: string) => {
+    setTrackingId(order.id);
+    try {
+      const res = await adminTrackPostexOrder({ data: { trackingNumber: cn } });
+      const latest = res.history?.[0];
+      setLiveTrackInfo((prev) => ({
+        ...prev,
+        [order.id]: { status: res.transactionStatus, updatedAt: latest?.date },
+      }));
+      toast.success(`PostEx #${cn}: ${res.transactionStatus}`);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setTrackingId(null);
+    }
+  };
+
+  const openAirwayBillPdf = async (order: AdminOrderRow, cn: string) => {
+    setLabelId(order.id);
+    try {
+      const res = await adminGetPostexAirwayBill({ data: { trackingNumber: cn } });
+      const bytes = Uint8Array.from(atob(res.pdfBase64), (c) => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank", "noopener,noreferrer");
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setLabelId(null);
+    }
+  };
 
   const pages = data?.pages ?? [];
   const list = pages.flatMap((p) => p.orders) as unknown as AdminOrderRow[];
@@ -668,6 +735,66 @@ function OrdersPage() {
                                         <ExternalLink className="h-3 w-3" /> Track on PostEx
                                       </a>
                                     )}
+                                  </div>
+
+                                  <div className="mt-2 rounded-lg border border-[#EBEBEB] bg-[#FAFAFA] p-2.5 space-y-2">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="text-[11px] font-semibold text-[#303030]">
+                                        PostEx Auto-Dispatch
+                                      </span>
+                                      <span className={`text-[10px] font-semibold ${postexStatus?.configured ? "text-[#166534]" : "text-[#8A8A8A]"}`}>
+                                        {postexStatus?.configured ? "API connected" : "Needs POSTEX_API_TOKEN"}
+                                      </span>
+                                    </div>
+                                    {!draft.tracking.trim() ? (
+                                      <div className="flex flex-wrap items-center gap-2">
+                                        <input
+                                          type="text"
+                                          placeholder="Destination city (e.g. Lahore)"
+                                          value={cityOverrides[o.id] ?? cityHint ?? ""}
+                                          onChange={(e) => setCityOverrides((prev) => ({ ...prev, [o.id]: e.target.value }))}
+                                          className={`${inputClass} flex-1 min-w-[9rem] py-1 text-xs`}
+                                        />
+                                        <Button
+                                          type="button"
+                                          onClick={() => bookOnPostex(o, cityHint || "")}
+                                          loading={bookingId === o.id}
+                                          disabled={!postexStatus?.configured}
+                                          className="py-1 text-xs"
+                                        >
+                                          <Truck className="h-3 w-3" /> Book on PostEx
+                                        </Button>
+                                      </div>
+                                    ) : draft.courier.toLowerCase().includes("postex") ? (
+                                      <div className="space-y-1.5">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                          <Button
+                                            type="button"
+                                            onClick={() => trackLiveOnPostex(o, draft.tracking.trim())}
+                                            loading={trackingId === o.id}
+                                            disabled={!postexStatus?.configured}
+                                            className="py-1 text-xs"
+                                          >
+                                            Live Track
+                                          </Button>
+                                          <Button
+                                            type="button"
+                                            onClick={() => openAirwayBillPdf(o, draft.tracking.trim())}
+                                            loading={labelId === o.id}
+                                            disabled={!postexStatus?.configured}
+                                            className="py-1 text-xs"
+                                          >
+                                            <Printer className="h-3 w-3" /> Airway Bill PDF
+                                          </Button>
+                                        </div>
+                                        {liveTrackInfo[o.id] && (
+                                          <p className="text-[11px] text-[#166534]">
+                                            Live status: <strong>{liveTrackInfo[o.id].status}</strong>
+                                            {liveTrackInfo[o.id].updatedAt ? ` (${liveTrackInfo[o.id].updatedAt})` : ""}
+                                          </p>
+                                        )}
+                                      </div>
+                                    ) : null}
                                   </div>
                                 </div>
                               </div>

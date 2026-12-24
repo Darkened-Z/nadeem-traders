@@ -22,6 +22,7 @@ export type StoreSettings = {
   wholesale_band_cta: string;
   featured_category_ids: string;
   trending_product_ids: string;
+  postex_pickup_address_code: string;
 };
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
@@ -50,6 +51,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   wholesale_band_cta: "Contact For Quotation",
   featured_category_ids: "",
   trending_product_ids: "",
+  postex_pickup_address_code: "",
 };
 
 export function parseCsvIds(raw?: string | null): number[] {

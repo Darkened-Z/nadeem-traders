@@ -426,7 +426,6 @@ export async function initDb() {
     } catch {}
 
     await seedCatalogIfEmpty();
-    await seedProductOptionsIfEmpty();
 
     console.log("Tables created/altered successfully.");
 

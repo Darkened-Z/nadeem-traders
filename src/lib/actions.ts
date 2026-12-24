@@ -281,9 +281,11 @@ async function sessionUserId() {
 async function optionsByProduct(productIds: number[]): Promise<Map<number, ProductOption[]>> {
   const map = new Map<number, ProductOption[]>();
   if (productIds.length === 0) return map;
+  const { ensureSeoTables } = await import("./seo-tables");
+  await ensureSeoTables();
   const rows = await sql`
     SELECT product_id, name, short_name, name_ur, price, weight, image_url FROM product_variants
-    WHERE product_id = ANY(${productIds})
+    WHERE product_id = ANY(${productIds}) AND COALESCE(status, 'active') = 'active'
     ORDER BY position, id
   `;
   for (const r of rows) {
@@ -816,7 +818,9 @@ export const getCategories = createServerFn({ method: "GET" }).handler(
     const { serverCache } = await import("./server-cache");
     const cached = serverCache.get("categories");
     if (cached) return cached;
-    const res = await sql`SELECT * FROM categories ORDER BY position, id`;
+    const { ensureSeoTables } = await import("./seo-tables");
+    await ensureSeoTables();
+    const res = await sql`SELECT * FROM categories WHERE COALESCE(status, 'active') = 'active' ORDER BY position, id`;
     const mapped = (res as any[]).map((c) => ({
       ...c,
       image_url: resolveCategoryImageUrl(c.name, c.image_url),
@@ -832,35 +836,18 @@ export const getProducts = createServerFn({ method: "GET" }).handler(
     const { serverCache } = await import("./server-cache");
     const cached = serverCache.get("products");
     if (cached) return cached;
+    const { ensureSeoTables } = await import("./seo-tables");
+    await ensureSeoTables();
     const res = await sql`
       SELECT p.*, c.name as category_name
       FROM products p
       LEFT JOIN categories c ON p.category_id = c.id
-      WHERE p.status = 'active'
+      WHERE p.status = 'active' AND (c.id IS NULL OR COALESCE(c.status, 'active') = 'active')
       ORDER BY c.position NULLS LAST, c.id, p.id
     `;
     const mapped = (res as any[]).map((p) => {
-      let name = cleanProductTitle(p.name);
-      let name_ur = p.name_ur;
-      if (name === "Walnuts") {
-        name_ur = "اخروٹ";
-      } else if (name === "Black Pepper") {
-        name_ur = "کالی مرچ";
-      } else if (name === "Garam Masala") {
-        name_ur = "گرم مصالحہ";
-      } else if (name === "Pistachios") {
-        name_ur = "پستہ";
-      } else if (name === "Cashews" || name === "Cashew Nuts" || name === "Roasted Cashews") {
-        name_ur = "کاجو";
-      } else if (name === "Cumin Seeds") {
-        name_ur = "زیرہ";
-      } else if (name === "Chilli Flakes") {
-        name_ur = "دڑا مرچ";
-      } else if (name === "Round Red Chilli") {
-        name_ur = "گول مرچ";
-      } else if (name === "Oats") {
-        name_ur = "جئی";
-      }
+      const name = cleanProductTitle(p.name);
+      const name_ur = p.name_ur;
       let img = p.image_url;
       if (!img || img.includes("wikimedia")) {
         const fb = PRODUCT_IMAGE_FALLBACKS[name] || PRODUCT_IMAGE_FALLBACKS[p.name];
@@ -991,7 +978,7 @@ export const getProductSeo = createServerFn({ method: "GET" })
       sql`
         SELECT name, price, weight, image_url
         FROM product_variants
-        WHERE product_id = ${p.id}
+        WHERE product_id = ${p.id} AND COALESCE(status, 'active') = 'active'
         ORDER BY position, id
       `,
       sql`
@@ -1095,8 +1082,8 @@ export const getCategorySeo = createServerFn({ method: "GET" })
     const { ensureSeoTables } = await import("./seo-tables");
     await ensureSeoTables();
     const cat = isNumeric
-      ? (await sql`SELECT id, name, image_url, seo_title, seo_description, image_alt, seo_intro, seo_faq FROM categories WHERE id = ${Number(raw)} LIMIT 1`)[0]
-      : (await sql`SELECT id, name, image_url, seo_title, seo_description, image_alt, seo_intro, seo_faq FROM categories ORDER BY position, id`).find(
+      ? (await sql`SELECT id, name, image_url, seo_title, seo_description, image_alt, seo_intro, seo_faq FROM categories WHERE id = ${Number(raw)} AND COALESCE(status, 'active') = 'active' LIMIT 1`)[0]
+      : (await sql`SELECT id, name, image_url, seo_title, seo_description, image_alt, seo_intro, seo_faq FROM categories WHERE COALESCE(status, 'active') = 'active' ORDER BY position, id`).find(
           (c) => String(c.name).toLowerCase() === raw || getCategoryMeta(String(c.name)).slug === raw,
         );
     if (!cat) return null;

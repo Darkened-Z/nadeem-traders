@@ -42,14 +42,14 @@ function GuidesIndexPage() {
               params={{ slug: g.slug }}
               className="group flex flex-col overflow-hidden rounded-sm border border-border bg-card transition-shadow hover:shadow-md"
             >
-              <div className="aspect-[4/3] overflow-hidden bg-muted">
-                <picture>
+              <div className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-muted/40">
+                <picture className="h-full w-full">
                   <source srcSet={g.image.replace(/\.jpe?g$/, ".webp")} type="image/webp" />
                   <img
                     src={g.image}
                     alt={g.imageAlt}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 </picture>
               </div>
