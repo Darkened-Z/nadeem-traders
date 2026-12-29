@@ -24,10 +24,11 @@ async function sendOrderStatusEmail(
   customerEmail: string,
   status: string,
   totalAmount: number,
-  items: Array<{ name: string; quantity: number; price: number }>,
+  items: Array<{ name: string; weight?: string | null; quantity: number; price: number }>,
   deliveryFee?: number,
   trackingNumber?: string | null,
   courier?: string | null,
+  extras?: { discountAmount?: number; customerPhone?: string | null; shippingAddress?: string | null },
 ) {
   const settings = await readStoreSettings();
   await sendSharedOrderEmail({
@@ -40,6 +41,9 @@ async function sendOrderStatusEmail(
     deliveryFee,
     trackingNumber,
     courier,
+    discountAmount: extras?.discountAmount,
+    customerPhone: extras?.customerPhone,
+    shippingAddress: extras?.shippingAddress,
     settings,
   });
 }
@@ -1163,14 +1167,14 @@ export const getBrands = createServerFn({ method: "GET" }).handler(async () => {
 });
 
 type CartLineInput = { product_id: number; variant?: string; quantity: number };
-type PricedLine = { product_id: number; product_name: string; quantity: number; price: number };
+type PricedLine = { product_id: number; product_name: string; weight?: string | null; quantity: number; price: number };
 
 async function priceCart(items: CartLineInput[]): Promise<{ lines: PricedLine[]; subtotal: number }> {
   if (!Array.isArray(items) || items.length === 0) throw new Error("Cart is empty");
   for (const item of items) assertQuantity(item.quantity);
   const ids = [...new Set(items.map((i) => i.product_id))];
   const rows = await sql`
-    SELECT id, name, price, stock, status
+    SELECT id, name, weight, price, stock, status
     FROM products WHERE id = ANY(${ids})
   `;
   const byId = new Map(rows.map((r) => [r.id as number, r]));
@@ -1195,6 +1199,7 @@ async function priceCart(items: CartLineInput[]): Promise<{ lines: PricedLine[];
     merged.set(key, {
       product_id: p.id,
       product_name: variant ? `${baseName} (${variant})` : baseName,
+      weight: (option?.weight ?? p.weight ?? null) as string | null,
       quantity: item.quantity,
       price: Number(price),
     });
@@ -1295,8 +1300,15 @@ export const createOrder = createServerFn({ method: "POST" })
       customerEmail,
       "Pending (COD Received)",
       total,
-      lines.map((l) => ({ name: l.product_name, quantity: l.quantity, price: l.price })),
+      lines.map((l) => ({ name: l.product_name, weight: l.weight, quantity: l.quantity, price: l.price })),
       deliveryFee,
+      null,
+      "PostEx",
+      {
+        discountAmount: discount,
+        customerPhone: data.customer_phone?.trim() || null,
+        shippingAddress,
+      },
     ).catch(console.error);
 
     return result;
@@ -1446,9 +1458,10 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
     }
 
     const items = await sql`
-      SELECT product_name as name, quantity, price
-      FROM order_items
-      WHERE order_id = ${data.id}
+      SELECT oi.product_name AS name, p.weight AS weight, oi.quantity, oi.price
+      FROM order_items oi
+      LEFT JOIN products p ON p.id = oi.product_id
+      WHERE oi.order_id = ${data.id}
     `;
 
     sendOrderStatusEmail(
@@ -1461,6 +1474,11 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
       undefined,
       order[0].tracking_number,
       order[0].courier,
+      {
+        discountAmount: Number(order[0].discount_amount || 0),
+        customerPhone: order[0].customer_phone,
+        shippingAddress: order[0].shipping_address,
+      },
     ).catch(console.error);
 
     return order[0];

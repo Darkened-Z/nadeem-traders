@@ -1045,17 +1045,24 @@ export const adminUpdateOrderTracking = createServerFn({ method: "POST" })
     let emailed = false;
     if ((statusChanged || trackingChanged) && updated.customer_email) {
       const [items, settings] = await Promise.all([
-        q`SELECT product_name AS name, quantity, price FROM order_items WHERE order_id = ${data.id}`,
+        q`SELECT oi.product_name AS name, p.weight AS weight, oi.quantity, oi.price
+          FROM order_items oi
+          LEFT JOIN products p ON p.id = oi.product_id
+          WHERE oi.order_id = ${data.id}`,
         readStoreSettings(),
       ]);
       const sent = await sendOrderStatusEmail({
         orderId: Number(updated.id),
         customerName: String(updated.customer_name || "Customer"),
         customerEmail: String(updated.customer_email),
+        customerPhone: updated.customer_phone ? String(updated.customer_phone) : null,
+        shippingAddress: updated.shipping_address ? String(updated.shipping_address) : null,
         status: String(updated.status || "Updated"),
         totalAmount: Number(updated.total_amount || 0),
+        discountAmount: Number(updated.discount_amount || 0),
         items: items.map((it) => ({
           name: String(it.name),
+          weight: it.weight ? String(it.weight) : null,
           quantity: Number(it.quantity),
           price: Number(it.price),
         })),
@@ -1104,7 +1111,12 @@ export const adminBookOrderOnPostex = createServerFn({ method: "POST" })
     if (order.tracking_number && String(order.tracking_number).trim()) {
       throw new Error(`Order #${data.id} already has tracking # ${order.tracking_number}. Clear it first to re-book.`);
     }
-    const items = await q`SELECT product_name, quantity, price FROM order_items WHERE order_id = ${data.id}`;
+    const items = await q`
+      SELECT oi.product_name, p.weight, oi.quantity, oi.price
+      FROM order_items oi
+      LEFT JOIN products p ON p.id = oi.product_id
+      WHERE oi.order_id = ${data.id}
+    `;
     const totalQty = items.reduce((sum, it) => sum + Math.max(1, Number(it.quantity) || 1), 0) || 1;
     const orderDetail =
       items.map((it) => `${it.quantity}x ${it.product_name}`).join(", ") || `Nadeem Traders Order #${order.id}`;
@@ -1152,10 +1164,14 @@ export const adminBookOrderOnPostex = createServerFn({ method: "POST" })
         orderId: Number(order.id),
         customerName: String(order.customer_name || "Customer"),
         customerEmail: String(order.customer_email),
+        customerPhone: order.customer_phone ? String(order.customer_phone) : null,
+        shippingAddress: order.shipping_address ? String(order.shipping_address) : null,
         status: nextStatus,
         totalAmount: Number(order.total_amount || 0),
+        discountAmount: Number(order.discount_amount || 0),
         items: items.map((it) => ({
           name: String(it.product_name),
+          weight: it.weight ? String(it.weight) : null,
           quantity: Number(it.quantity),
           price: Number(it.price),
         })),

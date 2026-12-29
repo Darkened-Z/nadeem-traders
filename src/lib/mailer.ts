@@ -23,6 +23,7 @@ export async function sendTransactionalEmail(params: {
   to: string;
   subject: string;
   html: string;
+  text?: string;
   replyTo?: string;
 }): Promise<{ ok: boolean; simulated?: boolean; error?: unknown }> {
   if (!resend) {
@@ -34,6 +35,7 @@ export async function sendTransactionalEmail(params: {
     ...(params.replyTo ? { replyTo: params.replyTo } : {}),
     subject: params.subject,
     html: params.html,
+    ...(params.text ? { text: params.text } : {}),
   });
   if (result.error) {
     return { ok: false, error: result.error };
