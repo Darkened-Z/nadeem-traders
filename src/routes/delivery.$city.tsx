@@ -15,19 +15,22 @@ export const Route = createFileRoute("/delivery/$city")({
   head: ({ loaderData }) => {
     if (!loaderData) return {};
     const { city: c } = loaderData;
-    const title = `Buy Dry Fruits, Spices & Seeds Online in ${c.city} (COD) | Nadeem Traders`;
+    const title = `Dry Fruits & Spices Delivery in ${c.city} (COD Rates)`;
     const parts = [
       c.fee === 0 ? "free delivery" : `delivery ${feeLabel(c.fee)}`,
       c.days,
       c.threshold > 0 && c.fee > 0 ? `free over Rs. ${c.threshold.toLocaleString()}` : "",
     ].filter(Boolean);
-    const description = `Order pure badam, akhrot, pista, kalonji, chia seeds & spices online in ${c.city} at Faisalabad grain-market rates with Cash on Delivery: ${parts.join(", ")}.`;
+    const description = `Order pure badam, akhrot, pista, kalonji, chia seeds & spices online in ${c.city} at Faisalabad Gala Mandi rates with Cash on Delivery: ${parts.join(", ")}.`;
+    const ogImage = "https://nadeemtraders.com/categories/dry-fruits.jpg";
     return {
       meta: [
         { title },
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
+        { property: "og:image", content: ogImage },
+        { name: "twitter:image", content: ogImage },
         { "script:ld+json": faqJsonLd(cityFaq(c)) },
         {
           "script:ld+json": breadcrumbJsonLd([
@@ -70,6 +73,19 @@ function CityDeliveryPage() {
             : `Order online and we ship to your door in ${c.city} through PostEx Courier, with tracking.`}{" "}
           Pay cash when the parcel arrives.
         </p>
+
+        <div
+          data-speakable="true"
+          className="mt-5 rounded-sm border-l-4 border-primary bg-muted/60 px-4 py-3 text-sm leading-relaxed text-foreground"
+        >
+          <strong className="font-semibold text-primary">Quick answer ({c.city} delivery):</strong>{" "}
+          Nadeem Traders delivers fresh dry fruits, seeds, and whole spices from Faisalabad&apos;s Grain Market (Gala
+          Mandi) to {c.city} via {c.local ? "inDrive / Yango same-day rider" : "PostEx Courier with tracking"}. Shipping
+          is {feeLabel(c.fee)}
+          {c.days ? ` (${c.days})` : ""}
+          {c.threshold > 0 && c.fee > 0 ? `, free on orders over Rs. ${c.threshold.toLocaleString()}` : ""}, with Cash
+          on Delivery across {c.city}.
+        </div>
 
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {facts.map((f) => {

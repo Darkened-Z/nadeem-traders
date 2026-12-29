@@ -22,12 +22,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "kalonji-ke-fayde",
     title: "Kalonji ke Fayde: Benefits, Uses and How to Eat Black Seed",
-    metaTitle: "Black Seed / Nigella Seeds in Urdu (کلونجی): Fayde & Dose",
+    metaTitle: "Kalonji (کلونجی) = Black Seed in Urdu: 7 Fayde & Daily Dose",
     description:
-      "Black seed & nigella seeds ko Urdu mein کلونجی (kalonji) kehte hain. Daily dosage table, shehad ke sath uses, asli pehchan & live Pakistan rate.",
+      "Black seed (nigella seeds) ko Urdu mein کلونجی kehte hain. Safe daily dose, shehad ke sath benefits, asli vs fake test & Pakistan price per kg.",
     urduTitle: "کلونجی کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-22",
+    updated: "2026-12-30",
     image: "/products/kalonji.jpg",
     imageAlt: "Kalonji (کلونجی) black seeds, Nigella sativa",
     intro: [
@@ -125,12 +125,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "sonf-ke-fayde",
     title: "Sonf ke Fayde: Fennel Seeds Benefits, Sonf Water and Uses",
-    metaTitle: "Fennel Seeds in Urdu (سونف): Sonf ke Fayde, Water & Price",
+    metaTitle: "Fennel Seeds in Urdu = سونف (Sonf): Water, Fayde & Price",
     description:
-      "Fennel seeds ko Urdu mein سونف (sonf) kehte hain. Sonf k faiday for digestion & gas, sonf pani recipe, hari sonf pehchan & Pakistan rate.",
+      "Fennel seeds ko Urdu mein سونف (sonf) kehte hain. Sonf water recipe for gas & bloating, hari sonf pehchan & live Pakistan rate (Rs 299/200g).",
     urduTitle: "سونف کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-22",
+    updated: "2026-12-30",
     image: "/products/sonf.jpg",
     imageAlt: "Sonf (سونف) green fennel seeds",
     intro: [
@@ -216,12 +216,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "chia-seeds-in-urdu",
     title: "Chia Seeds in Urdu: Benefits, How to Use and Chia Seeds for Weight Loss",
-    metaTitle: "Chia Seeds in Urdu (چیا سیڈز) vs Tukh Malanga: Uses & Price",
+    metaTitle: "Chia Seeds in Urdu = چیا سیڈز (Not Tukh Malanga!) + Uses",
     description:
-      "Chia seeds ko Urdu mein چیا سیڈز kehte hain (tukh malanga se alag). Comparison table, soak time, weight loss recipe & today's Pakistan price.",
+      "Chia seeds ko Urdu mein چیا سیڈز kehte hain — NOT tukh malanga! See the side-by-side table, soak time, weight loss recipe & today's Pakistan price.",
     urduTitle: "چیا سیڈز کے فائدے",
     published: "2026-11-29",
-    updated: "2026-12-22",
+    updated: "2026-12-30",
     image: "/products/chia-seeds.jpg",
     imageAlt: "Chia seeds (چیا سیڈز) in a bowl",
     intro: [
@@ -394,12 +394,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "akhrot-ke-fayde",
     title: "Akhrot ke Fayde: Walnut Benefits, How to Eat and Choose Akhrot",
-    metaTitle: "Walnuts in Urdu (اخروٹ): Akhrot ke Fayde, Cap vs Giri & Price",
+    metaTitle: "Walnuts in Urdu = اخروٹ (Akhrot): Cap vs Giri & Daily Dose",
     description:
-      "Walnuts ko Urdu mein اخروٹ (akhrot) kehte hain. Cap vs giri comparison table, daily dose, fresh walnut pehchan & today's rate in Pakistan.",
+      "Walnuts ko Urdu mein اخروٹ (akhrot) kehte hain. Shell vs giri comparison, 2–4 nuts daily guide, fresh walnut check & live Pakistan price.",
     urduTitle: "اخروٹ کے فائدے",
     published: "2026-12-01",
-    updated: "2026-12-22",
+    updated: "2026-12-30",
     image: "/products/walnuts.jpg",
     imageAlt: "Akhrot (اخروٹ), walnuts in shell",
     intro: [
@@ -1014,12 +1014,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "pumpkin-seeds-in-urdu",
     title: "Pumpkin Seeds in Urdu (کدو کے بیج): Benefits, Uses & Daily Dose",
-    metaTitle: "Pumpkin Seeds in Urdu (کدو کے بیج): Benefits, Uses & Dose",
+    metaTitle: "Pumpkin Seeds in Urdu = کدو کے بیج (Kaddu ke Beej) & Price",
     description:
-      "Pumpkin seeds ko Urdu mein کدو کے بیج (kaddu ke beej) kehte hain. Zinc, magnesium, sleep & prostate benefits, daily dose table & Pakistan price.",
+      "Pumpkin seeds ko Urdu mein کدو کے بیج (maghaz kaddu) kehte hain. Daily portion for zinc, sleep & men's health, roasting tips & Pakistan rate.",
     urduTitle: "کدو کے بیج کے فائدے",
     published: "2026-12-19",
-    updated: "2026-12-19",
+    updated: "2026-12-30",
     image: "/products/pumpkin-seeds.jpg",
     imageAlt: "Pumpkin seeds (کدو کے بیج), green pepitas",
     intro: [
@@ -1124,12 +1124,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "cumin-seeds-in-urdu",
     title: "Cumin Seeds in Urdu (زیرہ): Zeera Benefits, Water & Kitchen Uses",
-    metaTitle: "Cumin Seeds in Urdu (زیرہ): Zeera Benefits, Uses & Water",
+    metaTitle: "Cumin Seeds in Urdu = زیرہ (Safaid vs Kala Zeera & Water)",
     description:
-      "Cumin seeds ko Urdu mein زیرہ (zeera / jeera) kehte hain. Safaid vs kala zeera comparison, digestion benefits, zeera water recipe & Pakistan price.",
+      "Cumin seeds ko Urdu mein زیرہ (zeera/jeera) kehte hain. Safaid vs kala (shahi) zeera table, zeera water recipe & live Pakistan price per kg.",
     urduTitle: "زیرہ کے فائدے",
     published: "2026-12-19",
-    updated: "2026-12-19",
+    updated: "2026-12-30",
     image: "/products/zeera.jpg",
     imageAlt: "Cumin seeds (زیرہ), whole white zeera",
     intro: [
@@ -1176,12 +1176,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "cloves-in-urdu",
     title: "Cloves in Urdu (لونگ): Laung ke Fayde, Benefits & Daily Uses",
-    metaTitle: "Cloves in Urdu (لونگ): Laung ke Fayde, Benefits & Uses",
+    metaTitle: "Cloves in Urdu = لونگ (Laung): Water Test, Fayde & Price",
     description:
-      "Cloves ko Urdu mein لونگ (laung) kehte hain. Laung ke fayde: teeth, sore throat, digestion, biryani & kahwa uses, asli pehchan & Pakistan rate.",
+      "Cloves ko Urdu mein لونگ (laung) kehte hain — whole vs powder uses, water freshness test, tooth & throat comfort & Pakistan rate (Rs 599/100g).",
     urduTitle: "لونگ کے فائدے",
     published: "2026-12-19",
-    updated: "2026-12-19",
+    updated: "2026-12-30",
     image: "/products/cloves.jpg",
     imageAlt: "Cloves (لونگ), whole aromatic laung buds",
     intro: [
@@ -1215,6 +1215,10 @@ export const GUIDES: Guide[] = [
         a: "Cloves ko Urdu mein لونگ (laung) kaha jata hai.",
       },
       {
+        q: "Clove powder ko Urdu mein kya kehte hain?",
+        a: "Clove powder ko Urdu mein پسی ہوئی لونگ (pisi hui laung / laung powder) kaha jata hai. Sabut laung ko ghar par halka pees kar istemal karne se khushbu aur tail dono zyada mehfooz rehte hain.",
+      },
+      {
         q: "How do I know if cloves are pure and fresh?",
         a: "Good cloves keep their round top bud intact, smell strongly aromatic, and sink or stand vertically in a glass of water.",
       },
@@ -1228,12 +1232,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "cardamom-in-urdu",
     title: "Cardamom in Urdu (الائچی): Sabz vs Bari Elaichi Benefits & Uses",
-    metaTitle: "Cardamom in Urdu (الائچی): Sabz vs Bari Elaichi Benefits",
+    metaTitle: "Cardamom in Urdu = الائچی (Sabz vs Bari Elaichi Difference)",
     description:
-      "Cardamom ko Urdu mein الائچی (elaichi) kehte hain. Green (sabz/choti) vs black (bari/kali) elaichi comparison, chai, desserts & Pakistan rate.",
+      "Cardamom ko Urdu mein الائچی (elaichi) kehte hain. Sabz/choti vs bari/kali elaichi table, chai & biryani uses & today's Pakistan elaichi price.",
     urduTitle: "الائچی کے فائدے",
     published: "2026-12-19",
-    updated: "2026-12-19",
+    updated: "2026-12-30",
     image: "/products/green-cardamom.jpg",
     imageAlt: "Green cardamom (سبز الائچی) pods",
     intro: [
@@ -1281,12 +1285,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "black-pepper-in-urdu",
     title: "Black Pepper in Urdu (کالی مرچ): Kali Mirch Benefits & Uses",
-    metaTitle: "Black Pepper in Urdu (کالی مرچ): Kali Mirch Benefits & Use",
+    metaTitle: "Black Pepper in Urdu = کالی مرچ: Whole vs Powder & Price",
     description:
-      "Black pepper ko Urdu mein کالی مرچ (kali mirch) kehte hain. Piperine digestion & haldi absorption benefits, whole vs powder & Pakistan price.",
+      "Black pepper ko Urdu mein کالی مرچ (kali mirch) kehte hain. Whole vs powder aroma guide, pure sink test, haldi pairing & today's Pakistan price.",
     urduTitle: "کالی مرچ کے فائدے",
     published: "2026-12-19",
-    updated: "2026-12-19",
+    updated: "2026-12-30",
     image: "/products/black-pepper.jpg",
     imageAlt: "Whole black peppercorns (کالی مرچ)",
     intro: [
@@ -1435,12 +1439,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "cashew-in-urdu",
     title: "Cashew in Urdu (کاجو): Kaju ke Fayde, Raw vs Roasted & Price",
-    metaTitle: "Cashew in Urdu (کاجو): Kaju Benefits, Uses & Daily Dose",
+    metaTitle: "Cashew in Urdu = کاجو (Kaju): Raw vs Roasted & Live Price",
     description:
-      "Cashew ko Urdu mein کاجو (kaju) kehte hain. Kaju benefits, magnesium & zinc, raw vs roasted uses, korma paste & today's Pakistan price.",
+      "Cashew ko Urdu mein کاجو (kaju) kehte hain. Raw vs roasted comparison, 8–12 nuts daily dose, korma paste tip & live Pakistan kaju price.",
     urduTitle: "کاجو کے فائدے",
     published: "2026-12-19",
-    updated: "2026-12-19",
+    updated: "2026-12-30",
     image: "/products/cashews.jpg",
     imageAlt: "Whole creamy cashews (کاجو)",
     intro: [
@@ -1486,12 +1490,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "red-chilli-in-urdu",
     title: "Red Chilli in Urdu (لال مرچ): Gol Mirch, Dara Mirch & Powder Guide",
-    metaTitle: "Red Chilli in Urdu (لال مرچ): Gol, Dara & Powder Guide",
+    metaTitle: "Red Chilli in Urdu = لال مرچ (Dara Mirch, Gol & Powder)",
     description:
-      "Red chilli ko Urdu mein لال مرچ (lal mirch) kehte hain. Gol mirch (button chilli), dara mirch (flakes) aur powder ka farq, tarka uses & Pakistan rate.",
+      "Red chilli ko Urdu mein لال مرچ, flakes ko دڑا مرچ (dara mirch) aur button chilli ko گول مرچ kehte hain. Differences, colour test & Pakistan price.",
     urduTitle: "لال مرچ، گول مرچ اور دڑا مرچ",
     published: "2026-12-20",
-    updated: "2026-12-20",
+    updated: "2026-12-30",
     image: "/products/gol-mirch.jpg",
     imageAlt: "Round red chilli (گول مرچ) and Sindh red chillies",
     intro: [
@@ -1590,12 +1594,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "oats-in-urdu",
     title: "Oats in Urdu (جئی): Jai Benefits, Weight Loss Uses & Daliya Difference",
-    metaTitle: "Oats in Urdu (جئی): Jai vs Jau/Daliya Benefits & Uses",
+    metaTitle: "Oats in Urdu = جئی (Jai, NOT Jau/Daliya!) & Weight Loss",
     description:
-      "Oats ko Urdu mein جئی (jai) kehte hain. Jai vs jau (barley) vs daliya ka farq, weight loss breakfast ideas, fibre benefits & Pakistan price.",
+      "Oats ko Urdu mein جئی (jai) kehte hain — different from jau (barley) & wheat daliya! Comparison table, 5-min recipe & Pakistan price.",
     urduTitle: "جئی (اوٹس) کے فائدے",
     published: "2026-12-20",
-    updated: "2026-12-20",
+    updated: "2026-12-30",
     image: "/products/oats.jpg",
     imageAlt: "Rolled oats (جئی) healthy breakfast cereal",
     intro: [

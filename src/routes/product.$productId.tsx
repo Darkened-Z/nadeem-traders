@@ -117,12 +117,12 @@ function buildProductHead(product: ProductSeoData | null | undefined, commerce: 
   const nameWithBoth = aliasParts.length > 0 ? `${name} (${aliasParts.join(", ")})` : name;
   const nameWithAlias = alias ? `${name} (${alias})` : product.name_ur ? `${name} (${product.name_ur})` : name;
   const priceTail = lowestPrice != null ? `${weight ? `${weight} ` : ""}Rs ${lowestPrice.toLocaleString("en-PK")}` : "Buy Online";
-  const fullTitle = `${nameWithBoth} Price in Pakistan – ${priceTail}`;
-  const compactUrduTitle = `${nameWithBoth} Price – ${priceTail}`;
+  const fullTitle = `${nameWithBoth} Price – ${priceTail} (COD Pakistan)`;
+  const compactUrduTitle = `${nameWithBoth} – ${priceTail} | Pakistan`;
   const baseAutoTitle =
-    fullTitle.length <= 64
+    fullTitle.length <= 62
       ? fullTitle
-      : compactUrduTitle.length <= 64
+      : compactUrduTitle.length <= 62
         ? compactUrduTitle
         : `${nameWithAlias} Price in Pakistan – ${priceTail}`;
   const autoTitle = baseAutoTitle.length <= 44 ? `${baseAutoTitle} | Nadeem Traders` : baseAutoTitle;

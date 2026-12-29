@@ -28,10 +28,10 @@ export const Route = createFileRoute("/price-list")({
   loader: () => ({ date: new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10) }),
   head: () => ({
     meta: [
-      { title: "Dry Fruits, Seeds & Spices Price per kg in Pakistan Today | Nadeem Traders" },
-      { name: "description", content: "Today's price per kg and pack price for almonds, pistachios, cashews, walnuts, kalonji, chia seeds, cloves, cardamom, red chilli and more in Pakistan." },
-      { property: "og:title", content: "Dry Fruits, Seeds & Spices Price per kg in Pakistan Today | Nadeem Traders" },
-      { property: "og:description", content: "Today's price per kg and pack price for almonds, pistachios, cashews, walnuts, kalonji, chia seeds, cloves, cardamom, red chilli and more in Pakistan." },
+      { title: "Dry Fruits & Spices Rate List Pakistan Today (Per kg)" },
+      { name: "description", content: "Live Gala Mandi rates per kg & pack price for badam, pista, kaju, akhrot, kalonji, chia seeds, sonf, elaichi & spices in Pakistan with COD delivery." },
+      { property: "og:title", content: "Dry Fruits & Spices Rate List Pakistan Today (Per kg)" },
+      { property: "og:description", content: "Live Gala Mandi rates per kg & pack price for badam, pista, kaju, akhrot, kalonji, chia seeds, sonf, elaichi & spices in Pakistan with COD delivery." },
       { "script:ld+json": breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Price List", path: "/price-list" }]) },
       { "script:ld+json": faqJsonLd(FAQ) },
     ],
