@@ -73,13 +73,47 @@ export function usePortalSession() {
   return useContext(PortalContext);
 }
 
+let lastPortalActivityAt = Date.now();
+let portalActivityBound = false;
+const PORTAL_IDLE_POLL_CUTOFF_MS = 5 * 60_000;
+
+function bindPortalActivityListeners() {
+  if (portalActivityBound || typeof window === "undefined") return;
+  portalActivityBound = true;
+  const mark = () => {
+    lastPortalActivityAt = Date.now();
+  };
+  for (const ev of ["pointerdown", "keydown", "scroll", "focus"] as const) {
+    window.addEventListener(ev, mark, { passive: true });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") mark();
+  });
+}
+
+function isPortalUserActive(): boolean {
+  if (typeof document === "undefined") return false;
+  return (
+    document.visibilityState === "visible" &&
+    Date.now() - lastPortalActivityAt < PORTAL_IDLE_POLL_CUTOFF_MS
+  );
+}
+
 export function usePortalQuery<T>(key: unknown[], fn: () => Promise<T>, refetchInterval?: number) {
   const { lockOut } = usePortalSession();
+  useEffect(() => {
+    bindPortalActivityListeners();
+  }, []);
   const query = useQuery({
     queryKey: ["portal", ...key],
     queryFn: fn,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    refetchIntervalInBackground: false,
     retry: false,
-    ...(refetchInterval ? { refetchInterval } : {}),
+    ...(refetchInterval
+      ? { refetchInterval: () => (isPortalUserActive() ? refetchInterval : false) }
+      : {}),
   });
   useEffect(() => {
     if (query.error instanceof Error && query.error.message === "Unauthorized") lockOut();
@@ -318,12 +352,10 @@ export function PortalShell({
         })
         .catch(() => {});
     };
-    const timer = window.setInterval(check, 60_000);
     window.addEventListener("focus", check);
     document.addEventListener("visibilitychange", check);
     return () => {
       stopped = true;
-      window.clearInterval(timer);
       window.removeEventListener("focus", check);
       document.removeEventListener("visibilitychange", check);
     };
@@ -333,7 +365,8 @@ export function PortalShell({
     queryKey: ["portal", "pulse"],
     queryFn: () => portalGetDashboard(),
     enabled: authed,
-    refetchInterval: 20_000,
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
     retry: false,
   });
 
@@ -341,7 +374,8 @@ export function PortalShell({
     queryKey: ["admin", "nav-counts"],
     queryFn: () => adminNavCounts(),
     enabled: authed,
-    staleTime: 30_000,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
     retry: false,
   });
 

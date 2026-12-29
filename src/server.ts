@@ -10,10 +10,12 @@ if (typeof process.loadEnvFile === "function") {
 import "./lib/error-capture";
 import { initDb } from "./lib/db";
 
-// Initialize the database on startup
-initDb().catch((err) => {
-  console.error("Database initialization failed on startup:", err);
-});
+// Initialize the database on startup (only in dev or when explicitly opted in via RUN_DB_INIT=true)
+if (process.env.RUN_DB_INIT === "true" || process.env.NODE_ENV !== "production") {
+  initDb().catch((err) => {
+    console.error("Database initialization failed on startup:", err);
+  });
+}
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";

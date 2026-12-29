@@ -11,7 +11,7 @@ class ServerCache {
     return item.value;
   }
 
-  set(key: string, value: any, ttlMs: number = 300000) { // Default TTL: 5 minutes
+  set(key: string, value: any, ttlMs: number = 1_800_000) { // Default TTL: 30 minutes
     this.cache.set(key, { value, expiresAt: Date.now() + ttlMs });
   }
 

@@ -16,7 +16,7 @@ function PortalTeamPage() {
   const { isLead } = usePortalSession();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const query = usePortalQuery(["team"], () => portalListTeam(), 30_000);
+  const query = usePortalQuery(["team"], () => portalListTeam());
 
   const [editing, setEditing] = useState<{
     id: number;

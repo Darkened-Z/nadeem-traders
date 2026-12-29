@@ -65,7 +65,7 @@ function PortalChannelsPage() {
   const { isLead } = usePortalSession();
   const qc = useQueryClient();
 
-  const listQuery = usePortalQuery(["channels"], () => portalListChannels(), 10_000);
+  const listQuery = usePortalQuery(["channels"], () => portalListChannels(), 60_000);
   const channels = useMemo(() => listQuery.data?.channels ?? [], [listQuery.data]);
   const team = useMemo(() => listQuery.data?.team ?? [], [listQuery.data]);
   const actorUid = listQuery.data?.actor.uid ?? 0;
@@ -112,7 +112,7 @@ function PortalChannelsPage() {
   const messagesQuery = usePortalQuery(
     ["messages", activeId],
     () => (activeId ? portalGetMessages({ data: { channelId: activeId } }) : Promise.resolve([])),
-    6_000,
+    30_000,
   );
   const messages = useMemo(() => messagesQuery.data ?? [], [messagesQuery.data]);
 
@@ -122,7 +122,7 @@ function PortalChannelsPage() {
       activeId && threadParent
         ? portalGetMessages({ data: { channelId: activeId, parentId: threadParent.id } })
         : Promise.resolve([]),
-    6_000,
+    30_000,
   );
   const threadReplies = threadQuery.data ?? [];
 

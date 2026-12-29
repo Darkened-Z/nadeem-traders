@@ -76,7 +76,7 @@ export async function loadManagedGuides(options?: { includeDrafts?: boolean }): 
     if (includeDrafts || custom.status === "active") merged.push(custom);
   }
 
-  serverCache.set(cacheKey, merged, 30_000);
+  serverCache.set(cacheKey, merged, 1_800_000);
   return merged;
 }
 

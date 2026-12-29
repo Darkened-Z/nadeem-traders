@@ -126,6 +126,7 @@ export const adminUpdateReview = createServerFn({ method: "POST" })
     if (!row) throw new Error("Review not found");
     await syncProductRating(Number(row.product_id));
     serverCache.delete("products");
+    serverCache.delete(`seo:product:${row.product_id}`);
     await logAdminAction(actor, "review.updated", `#${data.id}${data.approved ? " (approved)" : " (hidden)"}`);
     return { ok: true };
   });
@@ -140,6 +141,7 @@ export const adminDeleteReview = createServerFn({ method: "POST" })
     if (!row) throw new Error("Review not found");
     await syncProductRating(Number(row.product_id));
     serverCache.delete("products");
+    serverCache.delete(`seo:product:${row.product_id}`);
     await logAdminAction(actor, "review.deleted", `#${data.id}`);
     return { ok: true };
   });
@@ -180,6 +182,7 @@ export const adminAnswerQuestion = createServerFn({ method: "POST" })
       if (emailed) await q`UPDATE product_questions SET answer_emailed_at = NOW() WHERE id = ${data.id}`;
     }
 
+    serverCache.delete(`seo:product:${row.product_id}`);
     await logAdminAction(actor, "question.updated", `#${data.id}${data.published ? "" : " (hidden)"}${emailed ? " [emailed]" : ""}`);
     return { ok: true, emailed };
   });
@@ -190,8 +193,9 @@ export const adminDeleteQuestion = createServerFn({ method: "POST" })
     const actor = await assertAdmin("reviews");
     await ensureCareTables();
     const q = db();
-    const [row] = await q`DELETE FROM product_questions WHERE id = ${data.id} RETURNING id`;
+    const [row] = await q`DELETE FROM product_questions WHERE id = ${data.id} RETURNING id, product_id`;
     if (!row) throw new Error("Question not found");
+    serverCache.delete(`seo:product:${row.product_id}`);
     await logAdminAction(actor, "question.deleted", `#${data.id}`);
     return { ok: true };
   });

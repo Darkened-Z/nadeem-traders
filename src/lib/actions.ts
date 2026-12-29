@@ -829,7 +829,7 @@ export const getCategories = createServerFn({ method: "GET" }).handler(
       ...c,
       image_url: resolveCategoryImageUrl(c.name, c.image_url),
     }));
-    serverCache.set("categories", mapped, 30_000);
+    serverCache.set("categories", mapped, 1_800_000);
     return mapped;
   }
 );
@@ -861,7 +861,7 @@ export const getProducts = createServerFn({ method: "GET" }).handler(
     });
     const options = await optionsByProduct(mapped.map((p) => p.id as number));
     for (const p of mapped) p.variants = options.get(p.id) ?? [];
-    serverCache.set("products", mapped, 30_000);
+    serverCache.set("products", mapped, 1_800_000);
     return mapped;
   }
 );
@@ -1049,7 +1049,7 @@ export const getProductSeo = createServerFn({ method: "GET" })
         answer: (q.answer as string | null) ?? null,
       })),
     };
-    serverCache.set(cacheKey, result, 30_000);
+    serverCache.set(cacheKey, result, 1_800_000);
     return result;
   });
 
@@ -1124,7 +1124,7 @@ export const getCategorySeo = createServerFn({ method: "GET" })
       productCount: prodRows.length,
       productNames: prodRows.slice(0, 4).map((p) => cleanProductTitle(String(p.name))),
     };
-    serverCache.set(cacheKey, result, 30_000);
+    serverCache.set(cacheKey, result, 1_800_000);
     return result;
   });
 
@@ -1658,7 +1658,7 @@ export const getStoreSettings = createServerFn({ method: "GET" }).handler(async 
   if (cached) return cached;
   const { readStoreSettings } = await import("./admin");
   const settings = await readStoreSettings();
-  serverCache.set("store_settings", settings, 30_000);
+  serverCache.set("store_settings", settings, 1_800_000);
   return settings;
 });
 
