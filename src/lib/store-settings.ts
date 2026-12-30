@@ -26,15 +26,15 @@ export type StoreSettings = {
 };
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
-  whatsapp_number: "923000000000",
+  whatsapp_number: "923397002925",
   announcement_text:
     "100% Purity Guaranteed · Apka Trusted Stop · Fast Doorstep Delivery via PostEx Courier",
   delivery_fee: "250",
   free_delivery_threshold: "3000",
   city_delivery_rates: "[]",
-  store_phone: "+92 300 0000000",
-  store_email: "info@nadeemtraders.pk",
-  store_address: "Gala Mandi, Pakistan",
+  store_phone: "+92 339 7002925",
+  store_email: "nadeemtrader243@gmail.com",
+  store_address: "Shop No 31, Grain Market (Gala Mandi), Rajbah Road, Faisalabad, Punjab",
   google_business_url: "",
   social_facebook: "",
   social_instagram: "",
