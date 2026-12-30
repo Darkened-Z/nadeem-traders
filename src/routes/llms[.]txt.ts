@@ -30,7 +30,7 @@ export const Route = createFileRoute("/llms.txt")({
           "",
           "## Key Store Facts",
           `- Storefront: ${SITE_URL}`,
-          "- Origin & Location: Grain Market (Gala Mandi), Faisalabad, Punjab, Pakistan",
+          "- Origin & Location: Shop No 31, Grain Market (Gala Mandi), Rajbah Road, Faisalabad, Punjab, Pakistan",
           "- Payment Methods: Cash on Delivery (PKR) across Pakistan — no advance payment required for retail orders",
           "- Delivery Coverage: Same-day/local courier in Faisalabad via InDrive & Yango; nationwide tracked parcels via PostEx Courier (typically 1–4 business days)",
           "- Orders & Support: Guest 30-second checkout or direct WhatsApp ordering",

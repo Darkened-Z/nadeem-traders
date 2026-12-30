@@ -52,7 +52,7 @@ function AboutPage() {
       <article className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14 space-y-12">
         <header className="space-y-4">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-primary">
-            <MapPin className="h-3.5 w-3.5" /> Grain Market (Gala Mandi), Faisalabad
+            <MapPin className="h-3.5 w-3.5" /> Shop No 31, Grain Market (Gala Mandi), Rajbah Road, Faisalabad
           </span>
           <h1 className="font-display text-3xl font-semibold leading-tight sm:text-5xl">
             About Nadeem Traders: Pure Pantry Staples Straight From Faisalabad&apos;s Grain Market

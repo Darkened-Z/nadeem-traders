@@ -174,7 +174,9 @@ export function buildOrderEmailContent(input: Omit<SendOrderStatusEmailInput, "c
   } = input;
 
   const safeName = escapeHtml(customerName || "Valued Customer");
-  const safeAddress = escapeHtml(settings.store_address || "Grain Market (Gala Mandi), Faisalabad");
+  const safeAddress = escapeHtml(
+    settings.store_address || "Shop No 31, Grain Market (Gala Mandi), Rajbah Road, Faisalabad, Punjab",
+  );
   const trackPageUrl = `${SITE_URL}/track-order?id=${orderId}`;
   const cleanTracking = trackingNumber?.trim() || "";
   const cleanCourier = courier?.trim() || "PostEx";

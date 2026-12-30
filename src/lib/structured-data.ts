@@ -71,7 +71,7 @@ export function organizationJsonLd(
     ...(sameAs.length > 0 ? { sameAs: [...new Set(sameAs)] } : {}),
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Grain Market (Gala Mandi)",
+      streetAddress: "Shop No 31, Grain Market (Gala Mandi), Rajbah Road",
       addressLocality: "Faisalabad",
       addressRegion: "Punjab",
       addressCountry: "PK",
@@ -171,7 +171,7 @@ export function storeJsonLd(settings: { store_phone?: string; store_email?: stri
     areaServed: { "@type": "Country", name: "Pakistan" },
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Grain Market (Gala Mandi)",
+      streetAddress: "Shop No 31, Grain Market (Gala Mandi), Rajbah Road",
       addressLocality: "Faisalabad",
       addressRegion: "Punjab",
       addressCountry: "PK",

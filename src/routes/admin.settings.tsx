@@ -265,7 +265,7 @@ function SettingsPage() {
             <Field label="Physical Store / Trading Location">
               <input
                 type="text"
-                placeholder="Gala Mandi, Pakistan"
+                placeholder="Shop No 31, Grain Market (Gala Mandi), Rajbah Road, Faisalabad, Punjab"
                 value={form.store_address ?? ""}
                 onChange={(e) => update("store_address", e.target.value)}
                 className={inputClass}
