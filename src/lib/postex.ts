@@ -187,9 +187,16 @@ export async function trackPostexOrder(trackingNumber: string): Promise<PostexTr
 export async function getPostexInvoicePdf(trackingNumber: string): Promise<{ pdfBase64: string; filename: string }> {
   const cn = trackingNumber.trim();
   if (!cn) throw new Error("Tracking number (CN) is required.");
-  const res = await postexFetch(`/v1/getinvoice?trackingNumbers=${encodeURIComponent(cn)}`);
+  const res = await postexFetch(`/v1/get-invoice?trackingNumbers=${encodeURIComponent(cn)}`);
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
+    try {
+      const errJson = JSON.parse(errText) as Record<string, unknown>;
+      const msg = typeof errJson?.statusMessage === "string" ? errJson.statusMessage : typeof errJson?.message === "string" ? errJson.message : null;
+      if (msg) throw new Error(msg);
+    } catch (e) {
+      if (e instanceof Error && !(e instanceof SyntaxError)) throw e;
+    }
     throw new Error(`Failed to fetch PostEx airway bill (HTTP ${res.status}): ${errText.slice(0, 140)}`);
   }
   const contentType = res.headers.get("content-type") ?? "";
