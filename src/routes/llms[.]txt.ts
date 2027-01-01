@@ -23,14 +23,28 @@ export const Route = createFileRoute("/llms.txt")({
           .filter(([, url]) => /^https?:\/\//i.test((url ?? "").trim()))
           .map(([label, url]) => `- [${label}](${url!.trim()})`);
 
+        const todayPkt = new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10);
+        const rawPhone = (settings.store_phone ?? "").trim();
+        const realPhone = rawPhone.replace(/[^\d+]/g, "").length >= 11 && !/0000000/.test(rawPhone) ? rawPhone : "";
+        const rawWa = (settings.whatsapp_number ?? "").replace(/\D/g, "");
+        const realWa = rawWa.length >= 11 && !/0000000$/.test(rawWa) ? rawWa : "";
+        const rawEmail = (settings.store_email ?? "").trim();
+        const realEmail = rawEmail && !/nadeemtraders\.pk$/i.test(rawEmail) ? rawEmail : "";
+        const address = (settings.store_address ?? "").trim() || "Shop No 31, Grain Market (Gala Mandi), Rajbah Road, Faisalabad, Punjab";
+        const fullAddress = /pakistan/i.test(address) ? address : `${address}, Pakistan`;
+
         const body = [
           "# Nadeem Traders",
           "",
           "> Dry fruits, whole spices, ground masalay, edible seeds, and pantry staples from Faisalabad's Grain Market (Gala Mandi), Pakistan. Daily wholesale-linked retail prices in PKR with Cash on Delivery (COD) nationwide.",
           "",
           "## Key Store Facts",
+          `- Last Updated: ${todayPkt} (PKT)`,
           `- Storefront: ${SITE_URL}`,
-          "- Origin & Location: Shop No 31, Grain Market (Gala Mandi), Rajbah Road, Faisalabad, Punjab, Pakistan",
+          `- Origin & Location: ${fullAddress}`,
+          ...(realPhone ? [`- Phone: ${realPhone}`] : []),
+          ...(realWa ? [`- WhatsApp: +${realWa} (https://wa.me/${realWa})`] : []),
+          ...(realEmail ? [`- Email: ${realEmail}`] : []),
           "- Payment Methods: Cash on Delivery (PKR) across Pakistan — no advance payment required for retail orders",
           "- Delivery Coverage: Same-day/local courier in Faisalabad via InDrive & Yango; nationwide tracked parcels via PostEx Courier (typically 1–4 business days)",
           "- Orders & Support: Guest 30-second checkout or direct WhatsApp ordering",

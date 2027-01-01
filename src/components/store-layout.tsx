@@ -726,14 +726,16 @@ export function StoreLayout({
   const finalTotal = Math.max(0, subtotal - discountAmount) + deliveryFee;
 
   const handleApplyCoupon = async () => {
-    if (!couponInput.trim()) return;
+    const normalizedCode = couponInput.replace(/\s+/g, "").toUpperCase();
+    if (!normalizedCode) return;
+    setCouponInput(normalizedCode);
     setIsCheckingCoupon(true);
     try {
       const res = await validateCoupon({
-        data: { code: couponInput.trim(), items: cart.map((item) => ({ product_id: item.id, variant: item.variant, quantity: item.quantity })) },
+        data: { code: normalizedCode, items: cart.map((item) => ({ product_id: item.id, variant: item.variant, quantity: item.quantity })) },
       });
       track(res.valid ? "coupon_applied" : "coupon_rejected", {
-        code: couponInput.trim().toUpperCase(),
+        code: normalizedCode,
         discount: res.valid ? res.discount_amount : null,
         reason: res.valid ? null : res.message,
       });
@@ -1349,7 +1351,7 @@ export function StoreLayout({
                   onFocus={(e) => {
                     const el = e.target as Element as HTMLInputElement;
                     lastCheckoutField.current =
-                      el.tagName === "TEXTAREA" ? "address" : el.type === "tel" ? "phone" : el.type === "email" ? "email" : /SAVE10/.test(el.placeholder) ? "coupon" : el.type === "text" ? "name" : el.type;
+                      el.tagName === "TEXTAREA" ? "address" : el.type === "tel" ? "phone" : el.type === "email" ? "email" : el.name === "coupon" ? "coupon" : el.type === "text" ? "name" : el.type;
                   }}
                   className="mt-5 space-y-4"
                 >
@@ -1490,9 +1492,10 @@ export function StoreLayout({
                       <div className="flex gap-2">
                         <input
                           type="text"
+                          name="coupon"
                           value={couponInput}
-                          onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                          placeholder="Code darj karein (e.g. SAVE10)"
+                          onChange={(e) => setCouponInput(e.target.value.replace(/\s+/g, "").toUpperCase())}
+                          placeholder="Coupon code darj karein"
                           className="flex-1 border border-border bg-background px-3 py-2 text-xs uppercase placeholder:normal-case focus:border-foreground focus:outline-none"
                         />
                         <button

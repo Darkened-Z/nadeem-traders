@@ -103,6 +103,14 @@ export const Route = createFileRoute("/llms-full.txt")({
 
         const todayPkt = new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10);
         const cities = cityDeliveryList(settings);
+        const rawPhone = (settings.store_phone ?? "").trim();
+        const realPhone = rawPhone.replace(/[^\d+]/g, "").length >= 11 && !/0000000/.test(rawPhone) ? rawPhone : "";
+        const rawWa = (settings.whatsapp_number ?? "").replace(/\D/g, "");
+        const realWa = rawWa.length >= 11 && !/0000000$/.test(rawWa) ? rawWa : "";
+        const rawEmail = (settings.store_email ?? "").trim();
+        const realEmail = rawEmail && !/nadeemtraders\.pk$/i.test(rawEmail) ? rawEmail : "";
+        const address = (settings.store_address ?? "").trim() || "Shop No 31, Grain Market (Gala Mandi), Rajbah Road, Faisalabad, Punjab";
+        const fullAddress = /pakistan/i.test(address) ? address : `${address}, Pakistan`;
 
         const sections: string[] = [
           "# Nadeem Traders — Complete Store Reference (Pakistan)",
@@ -111,7 +119,10 @@ export const Route = createFileRoute("/llms-full.txt")({
           "",
           "## Store & Fulfillment Policy",
           "- Brand: Nadeem Traders (ندیم ٹریڈرز)",
-          "- Base Location: Shop No 31, Grain Market (Gala Mandi), Rajbah Road, Faisalabad, Punjab, Pakistan",
+          `- Base Location: ${fullAddress}`,
+          ...(realPhone ? [`- Phone: ${realPhone}`] : []),
+          ...(realWa ? [`- WhatsApp: +${realWa} (https://wa.me/${realWa})`] : []),
+          ...(realEmail ? [`- Email: ${realEmail}`] : []),
           `- Standard Shipping Fee: ${fee === 0 ? "Free" : `Rs ${fee.toLocaleString("en-PK")}`}${threshold > 0 && fee > 0 ? ` (Free on orders of Rs ${threshold.toLocaleString("en-PK")} or more)` : ""}`,
           "- Dispatch Cutoff: Orders confirmed before 2:00 PM PKT ship same day; PostEx Courier nationwide (1–4 business days); InDrive/Yango local delivery in Faisalabad",
           "- Return Policy: Report quality or damage issues within 24 hours of delivery for free replacement or refund",

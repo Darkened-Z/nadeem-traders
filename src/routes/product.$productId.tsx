@@ -72,10 +72,10 @@ function buildProductBuyerFaqs(
       a: `Today's rate at Nadeem Traders is Rs ${price.toLocaleString("en-PK")}${weight ? ` for ${weight}` : ""}${kg ? ` (Rs ${kg.toLocaleString("en-PK")} per kg)` : ""}${product.origin ? `, sourced from ${product.origin}` : ""}. Prices follow Faisalabad's grain market and update daily.`,
     });
   }
-  if (product.name_ur) {
+  if (product.origin) {
     faqs.push({
-      q: `What is ${displayName} called in Urdu?`,
-      a: `${displayName} is called ${product.name_ur}${alias ? ` (${alias})` : ""} in Urdu.`,
+      q: `Where is ${label} sourced from and is it pure?`,
+      a: `Our ${label} is sourced from ${product.origin} and packed directly from Faisalabad's Grain Market (Gala Mandi) with zero artificial colour, oil, or filler.`,
     });
   }
   if (storageAdvice) {
@@ -511,9 +511,14 @@ function ProductDetailsPage() {
               {guideForProduct(product.id) && (
                 <Link
                   to={`/guides/${guideForProduct(product.id)!.slug}` as any}
-                  className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-2 hover:underline"
+                  className="mt-3 block border border-border bg-muted/40 px-3.5 py-2.5 text-sm transition-colors hover:border-primary/50 hover:bg-muted/70"
                 >
-                  Read the guide: {guideForProduct(product.id)!.title} →
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
+                    Urdu Meaning, Benefits &amp; How to Use
+                  </span>
+                  <span className="mt-0.5 inline-block font-semibold text-foreground underline-offset-2 hover:underline">
+                    {guideForProduct(product.id)!.title} →
+                  </span>
                 </Link>
               )}
 

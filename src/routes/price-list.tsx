@@ -6,20 +6,24 @@ import { optionView, productOptions, productPath, romanUrduName } from "../lib/c
 import { sanitizeWhatsappNumber } from "../lib/store-settings";
 import { StoreLayout, useStoreData, cleanProductTitle, pricePerKg, addToBag, orderLink } from "../components/store-layout";
 
-const SPOTLIGHT_IDS = [1, 4, 3, 2, 12, 9, 10, 11];
+const SPOTLIGHT_IDS = [1, 4, 3, 2, 12, 9, 10, 11, 20, 22];
 
 const FAQ = [
   {
     q: "How often are these prices updated?",
-    a: "Prices follow Faisalabad's grain market and are updated whenever the market rate changes, usually daily. This page always shows the current price on our store.",
+    a: "Prices follow Faisalabad's grain market (Gala Mandi) and are updated whenever the market rate changes, usually daily. This page always shows the live rate on our store.",
+  },
+  {
+    q: "What is the 1kg elaichi (green cardamom) and masala rate in Pakistan today?",
+    a: "Check the Whole Spices & Ground Spices tables above for today's live pack and per-kg rates for green cardamom (choti elaichi), black cardamom (bari elaichi), cloves (laung), cumin (zeera), black pepper, turmeric, and chilli powder. Rates update straight from Gala Mandi Faisalabad.",
+  },
+  {
+    q: "Where can I get wholesale dry fruits and spice rates in Pakistan?",
+    a: "Shopkeepers, bakeries, restaurants, and bulk buyers can request today's 25kg / 50kg Gala Mandi wholesale rates directly via our Bulk Orders page or the WhatsApp wholesale button above.",
   },
   {
     q: "Is delivery included in the price?",
-    a: "Delivery is charged at checkout and is free on larger orders. See the Delivery Info page for the current fee and free-delivery limit.",
-  },
-  {
-    q: "Can I get a wholesale rate?",
-    a: "Yes. For shops, restaurants and bulk buyers, request a quote from the Bulk Orders page.",
+    a: "Delivery is charged at checkout and is free on orders above our free-delivery threshold. See the Delivery Info page for the current PostEx COD fee and city timelines.",
   },
 ];
 
@@ -29,9 +33,9 @@ export const Route = createFileRoute("/price-list")({
   head: () => ({
     meta: [
       { title: "Dry Fruits & Spices Rate List Pakistan Today (Per kg)" },
-      { name: "description", content: "Live Gala Mandi rates per kg & pack price for badam, pista, kaju, akhrot, kalonji, chia seeds, sonf, elaichi & spices in Pakistan with COD delivery." },
+      { name: "description", content: "Live Gala Mandi rates per kg & pack price for badam, pista, kaju, akhrot, elaichi, kalonji, chia seeds & masala rates in Pakistan with COD delivery." },
       { property: "og:title", content: "Dry Fruits & Spices Rate List Pakistan Today (Per kg)" },
-      { property: "og:description", content: "Live Gala Mandi rates per kg & pack price for badam, pista, kaju, akhrot, kalonji, chia seeds, sonf, elaichi & spices in Pakistan with COD delivery." },
+      { property: "og:description", content: "Live Gala Mandi rates per kg & pack price for badam, pista, kaju, akhrot, elaichi, kalonji, chia seeds & masala rates in Pakistan with COD delivery." },
       { "script:ld+json": breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Price List", path: "/price-list" }]) },
       { "script:ld+json": faqJsonLd(FAQ) },
     ],

@@ -963,7 +963,7 @@ export const GUIDES: Guide[] = [
       "Kaun se dry fruits aur beej garm ya thandi taseer rakhte hain: badam, akhrot, kaju, kishmish, ispaghol aur chia seeds ke uses aur garmi mein khane ka tarika.",
     urduTitle: "خشک میوہ جات اور بیجوں کی تاثیر",
     published: "2026-12-16",
-    updated: "2026-12-16",
+    updated: "2027-01-02",
     image: "/categories/dry-fruits.jpg",
     imageAlt: "Assorted dry fruits and edible seeds from Pakistan",
     intro: [
@@ -982,6 +982,7 @@ export const GUIDES: Guide[] = [
             ["Pistachios & Cashews", "پستہ / کاجو", "Warm", "Keep portions small (15–20g) in warm months"],
             ["Flax Seeds", "السی", "Warm", "Roasted ground alsi in pinni, roti, or winter yogurt"],
             ["Sonf (Fennel)", "سونف", "Cooling / soothing", "Chew after meals year-round or brew cooling summer kahwa"],
+            ["Chia Seeds", "چیا سیڈز", "Cooling / hydrating (when soaked)", "Soak 1 tbsp in water or nimbu pani 15–20 min before drinking"],
             ["Ispaghol Chilka", "اسپغول چھلکا", "Cooling", "Water, lassi, or dahi year-round for gentle digestion"],
           ],
         },
@@ -1005,11 +1006,15 @@ export const GUIDES: Guide[] = [
         a: "Sonf (fennel seeds), tukh malanga (basil seeds), and ispaghol chilka are traditionally considered cooling and gentle in summer.",
       },
       {
+        q: "What is the taseer of chia seeds in Urdu (chia vs tukh malanga)?",
+        a: "Soaked chia seeds (چیا سیڈز) are considered neutral to mildly cooling (thandak dene wale) because they hold water and hydrate the body, though tukh malanga (basil seeds) is traditionally known as the stronger summer cooler in desi homes.",
+      },
+      {
         q: "Do soaked dry fruits still provide full nutrition?",
         a: "Yes. Soaking softens the texture and makes almonds or raisins easier to chew and digest without losing their core minerals and healthy fats.",
       },
     ],
-    productIds: [1, 4, 10],
+    productIds: [1, 4, 10, 9],
   },
   {
     slug: "pumpkin-seeds-in-urdu",
@@ -1336,12 +1341,12 @@ export const GUIDES: Guide[] = [
   {
     slug: "raisins-in-urdu",
     title: "Raisins in Urdu (کشمش): Kishmish ke Fayde, Soaked Uses & Price",
-    metaTitle: "Raisins in Urdu (کشمش): Kishmish Benefits & Soaked Uses",
+    metaTitle: "Raisins in Urdu = کشمش (Kishmish): Benefits, Soaked & Price",
     description:
-      "Raisins ko Urdu mein کشمش (kishmish / kashmish) kehte hain. Bheegi kishmish ke fayde, iron & energy, zarda/kheer uses & today's Pakistan rate.",
+      "Raisins ko Urdu mein کشمش (kishmish / kashmish) kehte hain. Bheegi kishmish ke fayde, kishmish vs munakka farq, uses & today's Pakistan rate.",
     urduTitle: "کشمش کے فائدے",
     published: "2026-12-19",
-    updated: "2026-12-20",
+    updated: "2027-01-02",
     image: "/products/kishmish.jpg",
     imageAlt: "Golden Afghan raisins (کشمش)",
     intro: [
@@ -1365,6 +1370,7 @@ export const GUIDES: Guide[] = [
         heading: "Choosing clean, fresh raisins",
         bullets: [
           "Good kishmish feels soft, slightly plump and evenly golden-amber — not hard, overly sticky or dusty.",
+          "Golden/green Afghan kishmish is usually seedless and sweet for snacks and desserts, while munakka (larger dark brown raisins) has seeds inside.",
           "People managing blood sugar should keep portions modest because dried grapes carry concentrated natural sugars.",
         ],
       },
@@ -1373,6 +1379,10 @@ export const GUIDES: Guide[] = [
       {
         q: "Raisins ko Urdu mein kya kehte hain?",
         a: "Raisins ko Urdu mein کشمش (kishmish ya kashmish) kaha jata hai.",
+      },
+      {
+        q: "Kishmish aur munakka mein kya farq hai?",
+        a: "Kishmish (golden/green raisins) choti, narm aur aam taur par baghair beej ke hoti hai — kheer, zarda aur snacks ke liye best. Munakka bari, gehri bhoori aur beej wali kishmish hoti hai jo sardiyon mein bhego kar khayi jati hai.",
       },
       {
         q: "Are soaked raisins better than dry?",
