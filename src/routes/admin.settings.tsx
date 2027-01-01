@@ -7,6 +7,7 @@ import { adminGetSettings, adminPostexPickupAddresses, adminPostexStatus, adminS
 import { DEFAULT_STORE_SETTINGS, parseCityRates, type CityRate } from "../lib/store-settings";
 import { useAdminQuery } from "../components/admin-shell";
 import { Badge, Button, Card, Field, PageHeader, errorMessage, inputClass } from "../components/admin-ui";
+import { TempHeroCard } from "../components/admin-temp-hero-card";
 
 export const Route = createFileRoute("/admin/settings")({
   component: SettingsPage,
@@ -273,6 +274,8 @@ function SettingsPage() {
             </Field>
           </div>
         </Card>
+
+        <TempHeroCard form={form} update={update} />
 
         {/* Entity & Social Profiles for SEO / GEO sameAs Schema */}
         <Card title="Google Business & Social Profiles (SEO / GEO)">

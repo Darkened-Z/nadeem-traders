@@ -16,6 +16,10 @@ export type StoreSettings = {
   hero_subtitle: string;
   hero_primary_cta: string;
   hero_secondary_cta: string;
+  temp_hero_image: string;
+  temp_hero_expires_at: string;
+  temp_hero_href: string;
+  temp_hero_label: string;
   wholesale_band_title: string;
   wholesale_band_subtitle: string;
   wholesale_band_highlight: string;
@@ -45,6 +49,10 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
     "Dry Fruits, Seeds Aur Masalay — Duniya Bhar Se Chun Kar, Aapke Kitchen Tak. 100% Purity, Zero Milawat.",
   hero_primary_cta: "Shop Now",
   hero_secondary_cta: "Categories",
+  temp_hero_image: "",
+  temp_hero_expires_at: "",
+  temp_hero_href: "/shop",
+  temp_hero_label: "",
   wholesale_band_title: "Need Larger Quantities?",
   wholesale_band_subtitle: "For larger quantities or custom quotations, you can contact us directly —",
   wholesale_band_highlight: "Jitna Zyada Saman, Utna Behtar Rate.",
@@ -59,6 +67,19 @@ export function parseCsvIds(raw?: string | null): number[] {
     .split(",")
     .map((s) => Number(s.trim()))
     .filter((n) => Number.isInteger(n) && n > 0);
+}
+
+export function isTempHeroActive(
+  settings: Partial<Pick<StoreSettings, "temp_hero_image" | "temp_hero_expires_at">> | null | undefined,
+  now = Date.now(),
+): boolean {
+  const img = (settings?.temp_hero_image ?? "").trim();
+  if (!img) return false;
+  const exp = (settings?.temp_hero_expires_at ?? "").trim();
+  if (!exp) return true;
+  const expMs = Date.parse(exp);
+  if (!Number.isFinite(expMs)) return false;
+  return expMs > now;
 }
 
 export function sanitizeWhatsappNumber(raw?: string | null): string {

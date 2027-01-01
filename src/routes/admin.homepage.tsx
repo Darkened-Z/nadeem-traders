@@ -7,6 +7,7 @@ import { adminGetSettings, adminListCategories, adminListProducts, adminSaveSett
 import { DEFAULT_STORE_SETTINGS, parseCsvIds } from "../lib/store-settings";
 import { useAdminQuery } from "../components/admin-shell";
 import { Button, Card, Field, PageHeader, errorMessage, inputClass } from "../components/admin-ui";
+import { TempHeroCard } from "../components/admin-temp-hero-card";
 
 export const Route = createFileRoute("/admin/homepage")({
   component: HomepagePage,
@@ -90,6 +91,8 @@ function HomepagePage() {
           </div>
         }
       />
+
+      <TempHeroCard form={form} update={update} />
 
       <Card title="Hero Banner Copy &amp; Buttons">
         <div className="space-y-4">

@@ -13,7 +13,7 @@ import {
   useStoreSettings,
   stagger,
 } from "../components/store-layout";
-import { parseCsvIds, sanitizeWhatsappNumber } from "../lib/store-settings";
+import { isTempHeroActive, parseCsvIds, sanitizeWhatsappNumber } from "../lib/store-settings";
 
 export const Route = createFileRoute("/")({
   head: ({ matches }) => ({
@@ -310,6 +310,9 @@ function Hero() {
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const touchStartX = useRef<number | null>(null);
+  const tempHeroActive = isTempHeroActive(settings);
+  const tempHeroHref = (settings.temp_hero_href || "/shop").trim() || "/shop";
+  const tempHeroLabel = (settings.temp_hero_label || "").trim();
   const count = HERO_SLIDES.length;
 
   useEffect(() => {
@@ -317,10 +320,10 @@ function Hero() {
   }, []);
 
   useEffect(() => {
-    if (paused || reducedMotion) return;
+    if (tempHeroActive || paused || reducedMotion) return;
     const timer = setTimeout(() => setActive((i) => (i + 1) % count), SLIDE_MS);
     return () => clearTimeout(timer);
-  }, [active, paused, reducedMotion, count]);
+  }, [tempHeroActive, active, paused, reducedMotion, count]);
 
   const go = (delta: number) => setActive((i) => (i + delta + count) % count);
   const current = HERO_SLIDES[active];
@@ -333,60 +336,91 @@ function Hero() {
     >
       <div
         className="hero-fade relative aspect-[4/3] sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[64%]"
-        onTouchStart={(e) => (touchStartX.current = e.touches[0].clientX)}
+        onTouchStart={(e) => {
+          if (!tempHeroActive) touchStartX.current = e.touches[0].clientX;
+        }}
         onTouchEnd={(e) => {
-          if (touchStartX.current === null) return;
+          if (tempHeroActive || touchStartX.current === null) return;
           const dx = e.changedTouches[0].clientX - touchStartX.current;
           if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
           touchStartX.current = null;
         }}
-        aria-roledescription="carousel"
+        aria-roledescription={tempHeroActive ? undefined : "carousel"}
         aria-label="Featured"
       >
-       <div className="hero-parallax-img absolute inset-0 lg:-top-24">
-        {HERO_SLIDES.map((slide, i) => {
-          const isActive = i === active;
-          return (
-            <Link
-              key={slide.image}
-              to={slide.href as any}
-              aria-hidden={!isActive}
-              tabIndex={isActive ? 0 : -1}
-              className={`absolute inset-0 transition-opacity duration-1000 ${isActive ? "opacity-100" : "pointer-events-none opacity-0"}`}
-            >
-              <picture>
-                {i === 0 && (
-                  <source
-                    media="(max-width: 640px)"
-                    srcSet="/hero/slide-1-mobile.webp"
-                    type="image/webp"
-                  />
-                )}
-                <img
-                  src={slide.image}
-                  alt={slide.line}
-                  loading={i === 0 ? "eager" : "lazy"}
-                  decoding={i === 0 ? "sync" : "async"}
-                  fetchPriority={i === 0 ? "high" : "auto"}
-                  className={`h-full w-full object-cover transition-transform duration-[6000ms] ease-out ${isActive ? "scale-110" : "scale-100"}`}
-                />
-              </picture>
+        {tempHeroActive ? (
+          <>
+            <Link to={tempHeroHref as any} className="absolute inset-0 block">
+              <img
+                src={settings.temp_hero_image}
+                alt={tempHeroLabel || settings.hero_title || "Featured offer"}
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
+                className="h-full w-full object-cover"
+              />
             </Link>
-          );
-        })}
-       </div>
+            {tempHeroLabel && (
+              <Link
+                to={tempHeroHref as any}
+                className="absolute left-3 top-3 flex items-center gap-3 bg-[#0B4A36] px-3.5 py-2.5 text-white lg:bottom-10 lg:left-auto lg:right-10 lg:top-auto lg:px-5 lg:py-4"
+              >
+                <div>
+                  <p className="text-[11px] font-semibold text-[#E6CE9C] lg:text-xs">Limited Time</p>
+                  <p className="text-sm font-semibold leading-tight lg:text-lg">{tempHeroLabel}</p>
+                </div>
+                <ArrowRight className="h-4 w-4 shrink-0 lg:h-5 lg:w-5" />
+              </Link>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="hero-parallax-img absolute inset-0 lg:-top-24">
+              {HERO_SLIDES.map((slide, i) => {
+                const isActive = i === active;
+                return (
+                  <Link
+                    key={slide.image}
+                    to={slide.href as any}
+                    aria-hidden={!isActive}
+                    tabIndex={isActive ? 0 : -1}
+                    className={`absolute inset-0 transition-opacity duration-1000 ${isActive ? "opacity-100" : "pointer-events-none opacity-0"}`}
+                  >
+                    <picture>
+                      {i === 0 && (
+                        <source
+                          media="(max-width: 640px)"
+                          srcSet="/hero/slide-1-mobile.webp"
+                          type="image/webp"
+                        />
+                      )}
+                      <img
+                        src={slide.image}
+                        alt={slide.line}
+                        loading={i === 0 ? "eager" : "lazy"}
+                        decoding={i === 0 ? "sync" : "async"}
+                        fetchPriority={i === 0 ? "high" : "auto"}
+                        className={`h-full w-full object-cover transition-transform duration-[6000ms] ease-out ${isActive ? "scale-110" : "scale-100"}`}
+                      />
+                    </picture>
+                  </Link>
+                );
+              })}
+            </div>
 
-        <Link
-          to={current.href as any}
-          className="absolute left-3 top-3 flex items-center gap-3 px-3.5 py-2.5 text-white transition-colors duration-500 lg:bottom-10 lg:left-auto lg:right-10 lg:top-auto lg:px-5 lg:py-4"
-          style={{ backgroundColor: current.color }}
-        >
-          <div>
-            <p className="text-[11px] font-semibold text-white/80 lg:text-xs">{current.label}</p>
-            <p className="text-sm font-semibold leading-tight lg:text-lg">{current.line}</p>
-          </div>
-          <ArrowRight className="h-4 w-4 shrink-0 lg:h-5 lg:w-5" />
-        </Link>
+            <Link
+              to={current.href as any}
+              className="absolute left-3 top-3 flex items-center gap-3 px-3.5 py-2.5 text-white transition-colors duration-500 lg:bottom-10 lg:left-auto lg:right-10 lg:top-auto lg:px-5 lg:py-4"
+              style={{ backgroundColor: current.color }}
+            >
+              <div>
+                <p className="text-[11px] font-semibold text-white/80 lg:text-xs">{current.label}</p>
+                <p className="text-sm font-semibold leading-tight lg:text-lg">{current.line}</p>
+              </div>
+              <ArrowRight className="h-4 w-4 shrink-0 lg:h-5 lg:w-5" />
+            </Link>
+          </>
+        )}
       </div>
 
       <div className="relative z-10 mx-auto -mt-14 max-w-7xl px-4 pb-10 sm:-mt-20 sm:px-6 lg:mt-0 lg:flex lg:h-full lg:items-center lg:pb-0">
