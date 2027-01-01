@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import {
   adminBookOrderOnPostex,
   adminGetPostexAirwayBill,
+  adminGetPostexAirwayBills,
   adminGetSettings,
   adminListOrders,
   adminPostexStatus,
@@ -159,6 +160,8 @@ function OrdersPage() {
   const [cityOverrides, setCityOverrides] = useState<Record<number, string>>({});
   const [liveTrackInfo, setLiveTrackInfo] = useState<Record<number, { status: string; updatedAt?: string }>>({});
   const [printOrder, setPrintOrder] = useState<AdminOrderRow | null>(null);
+  const [selectedOrderIds, setSelectedOrderIds] = useState<number[]>([]);
+  const [batchLabelLoading, setBatchLabelLoading] = useState(false);
   const { data: postexStatus } = useAdminQuery(["postex-status"], () => adminPostexStatus());
 
   const bookOnPostex = async (order: AdminOrderRow, fallbackCity: string) => {
@@ -213,10 +216,48 @@ function OrdersPage() {
     }
   };
 
+  const openBatchAirwayBillsPdf = async (cns: string[]) => {
+    const clean = [...new Set(cns.map((c) => c.trim()).filter(Boolean))];
+    if (clean.length === 0) {
+      toast.error("Select at least one PostEx order with a tracking number.");
+      return;
+    }
+    setBatchLabelLoading(true);
+    try {
+      const res = await adminGetPostexAirwayBills({ data: { trackingNumbers: clean } });
+      const bytes = Uint8Array.from(atob(res.pdfBase64), (c) => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank", "noopener,noreferrer");
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      const pages = Math.ceil(clean.length / 3);
+      toast.success(`Opened ${clean.length} PostEx label${clean.length === 1 ? "" : "s"} (${pages} A4 page${pages === 1 ? "" : "s"})`);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setBatchLabelLoading(false);
+    }
+  };
+
   const pages = data?.pages ?? [];
   const list = pages.flatMap((p) => p.orders) as unknown as AdminOrderRow[];
   const statusCounts = pages[0]?.statusCounts ?? {};
   const totalMatching = pages[0]?.totalMatching ?? list.length;
+
+  const isPostexRow = (o: AdminOrderRow) =>
+    Boolean(o.tracking_number?.trim()) && (o.courier || "PostEx").toLowerCase().includes("postex");
+  const postexVisibleOrders = list.filter(isPostexRow);
+  const selectedPostexOrders = postexVisibleOrders.filter((o) => selectedOrderIds.includes(o.id));
+  const selectedCns = selectedPostexOrders.map((o) => String(o.tracking_number).trim());
+  const allPostexSelected =
+    postexVisibleOrders.length > 0 && selectedPostexOrders.length === postexVisibleOrders.length;
+
+  const toggleSelectOrder = (id: number) => {
+    setSelectedOrderIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+  const toggleSelectAllPostex = () => {
+    setSelectedOrderIds(allPostexSelected ? [] : postexVisibleOrders.map((o) => o.id));
+  };
 
   const getDraft = (o: AdminOrderRow): OrderDraft =>
     drafts[o.id] ?? {
@@ -349,9 +390,29 @@ function OrdersPage() {
       <PageHeader
         title={`Orders${!isLoading ? ` (${totalMatching})` : ""}`}
         actions={
-          <Button variant="secondary" onClick={exportCSV} disabled={list.length === 0}>
-            <Download className="h-4 w-4" /> Export CSV (PostEx)
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {postexVisibleOrders.length > 0 && postexStatus?.configured && (
+              <Button
+                variant="secondary"
+                loading={batchLabelLoading}
+                onClick={() =>
+                  openBatchAirwayBillsPdf(
+                    selectedCns.length > 0
+                      ? selectedCns
+                      : postexVisibleOrders.map((o) => String(o.tracking_number).trim()),
+                  )
+                }
+              >
+                <Printer className="h-4 w-4" />{" "}
+                {selectedCns.length > 0
+                  ? `Print Labels (${selectedCns.length} → ${Math.ceil(selectedCns.length / 3)} A4)`
+                  : `Print All Labels (${postexVisibleOrders.length} → ${Math.ceil(postexVisibleOrders.length / 3)} A4)`}
+              </Button>
+            )}
+            <Button variant="secondary" onClick={exportCSV} disabled={list.length === 0}>
+              <Download className="h-4 w-4" /> Export CSV (PostEx)
+            </Button>
+          </div>
         }
       />
 
@@ -472,6 +533,36 @@ function OrdersPage() {
         </div>
       </form>
 
+      {selectedCns.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#B7DFC9] bg-[#EDF7F1] px-3.5 py-2 text-xs text-[#0B4A36]">
+          <span className="font-semibold">
+            {selectedCns.length} PostEx label{selectedCns.length === 1 ? "" : "s"} selected · prints on{" "}
+            <strong>{Math.ceil(selectedCns.length / 3)} A4 page{Math.ceil(selectedCns.length / 3) === 1 ? "" : "s"}</strong>{" "}
+            (up to 3 per sheet)
+          </span>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="primary"
+              loading={batchLabelLoading}
+              disabled={!postexStatus?.configured}
+              onClick={() => openBatchAirwayBillsPdf(selectedCns)}
+              className="py-1 text-xs"
+            >
+              <Printer className="h-3.5 w-3.5" /> Print 3-per-A4 PDF
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setSelectedOrderIds([])}
+              className="py-1 text-xs"
+            >
+              Clear
+            </Button>
+          </div>
+        </div>
+      )}
+
       <div className="overflow-hidden rounded-xl bg-white shadow-[0_1px_0_0_rgba(26,26,26,0.07)] ring-1 ring-black/[0.06]">
         {isLoading ? (
           <Loader2 className="mx-auto my-16 h-6 w-6 animate-spin text-[#616161]" />
@@ -496,7 +587,18 @@ function OrdersPage() {
             <table className="w-full text-left text-[13px]">
               <thead className="bg-[#F7F7F7] text-xs font-semibold text-[#616161]">
                 <tr>
-                  <th className="px-4 py-2.5">Order</th>
+                  <th className="w-9 pl-4 pr-1 py-2.5">
+                    {postexVisibleOrders.length > 0 && (
+                      <input
+                        type="checkbox"
+                        aria-label="Select all PostEx orders for batch printing"
+                        checked={allPostexSelected}
+                        onChange={toggleSelectAllPostex}
+                        className="h-3.5 w-3.5 cursor-pointer rounded border-gray-300 accent-[#0B4A36]"
+                      />
+                    )}
+                  </th>
+                  <th className="px-2 py-2.5">Order</th>
                   <th className="py-2.5 pr-3">Customer</th>
                   <th className="hidden py-2.5 pr-3 md:table-cell">Placed</th>
                   <th className="hidden py-2.5 pr-3 sm:table-cell">Payment</th>
@@ -533,7 +635,21 @@ function OrdersPage() {
                   return (
                     <Fragment key={o.id}>
                       <tr onClick={() => setOpen(open === o.id ? null : o.id)} className="cursor-pointer hover:bg-[#FAFAFA]">
-                        <td className="px-4 py-3 font-semibold whitespace-nowrap">
+                        <td
+                          className="w-9 pl-4 pr-1 py-3"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {isPostexRow(o) && (
+                            <input
+                              type="checkbox"
+                              aria-label={`Select order #${o.id} for batch printing`}
+                              checked={selectedOrderIds.includes(o.id)}
+                              onChange={() => toggleSelectOrder(o.id)}
+                              className="h-3.5 w-3.5 cursor-pointer rounded border-gray-300 accent-[#0B4A36]"
+                            />
+                          )}
+                        </td>
+                        <td className="px-2 py-3 font-semibold whitespace-nowrap">
                           <span className="flex items-center gap-1">
                             <ChevronDown
                               className={`h-3.5 w-3.5 text-[#8A8A8A] transition-transform ${open === o.id ? "rotate-180" : ""}`}
@@ -605,7 +721,7 @@ function OrdersPage() {
                       </tr>
                       {open === o.id && (
                         <tr className="bg-[#FAFAFA]">
-                          <td colSpan={8} className="px-4 py-4">
+                          <td colSpan={9} className="px-4 py-4">
                             <div className="grid gap-6 lg:grid-cols-3">
                               {/* Column 1: Order Items & Delivery */}
                               <div className="space-y-3">

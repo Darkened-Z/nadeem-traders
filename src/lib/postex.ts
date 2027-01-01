@@ -184,10 +184,10 @@ export async function trackPostexOrder(trackingNumber: string): Promise<PostexTr
   };
 }
 
-export async function getPostexInvoicePdf(trackingNumber: string): Promise<{ pdfBase64: string; filename: string }> {
-  const cn = trackingNumber.trim();
-  if (!cn) throw new Error("Tracking number (CN) is required.");
-  const res = await postexFetch(`/v1/get-invoice?trackingNumbers=${encodeURIComponent(cn)}`);
+export async function getPostexInvoicesPdf(trackingNumbers: string[]): Promise<{ pdfBase64: string; filename: string; count: number }> {
+  const cns = [...new Set(trackingNumbers.map((t) => String(t ?? "").trim()).filter(Boolean))];
+  if (cns.length === 0) throw new Error("At least one tracking number (CN) is required.");
+  const res = await postexFetch(`/v1/get-invoice?trackingNumbers=${encodeURIComponent(cns.join(","))}`);
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
     try {
@@ -200,12 +200,18 @@ export async function getPostexInvoicePdf(trackingNumber: string): Promise<{ pdf
     throw new Error(`Failed to fetch PostEx airway bill (HTTP ${res.status}): ${errText.slice(0, 140)}`);
   }
   const contentType = res.headers.get("content-type") ?? "";
+  const filename = cns.length === 1 ? `postex-${cns[0]}.pdf` : `postex-batch-${cns.length}-labels.pdf`;
   if (contentType.includes("application/json")) {
     const json = await res.json();
     const b64 = String(json?.dist?.invoice ?? json?.dist ?? "");
     if (!b64) throw new Error(json?.statusMessage || "PostEx returned an empty airway bill.");
-    return { pdfBase64: b64, filename: `postex-${cn}.pdf` };
+    return { pdfBase64: b64, filename, count: cns.length };
   }
   const buf = Buffer.from(await res.arrayBuffer());
-  return { pdfBase64: buf.toString("base64"), filename: `postex-${cn}.pdf` };
+  return { pdfBase64: buf.toString("base64"), filename, count: cns.length };
+}
+
+export async function getPostexInvoicePdf(trackingNumber: string): Promise<{ pdfBase64: string; filename: string }> {
+  const { pdfBase64, filename } = await getPostexInvoicesPdf([trackingNumber]);
+  return { pdfBase64, filename };
 }

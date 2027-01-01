@@ -12,6 +12,7 @@ import { sendOrderStatusEmail } from "./order-emails";
 import {
   createPostexOrder,
   getPostexInvoicePdf,
+  getPostexInvoicesPdf,
   getPostexPickupAddresses,
   isPostexConfigured,
   trackPostexOrder,
@@ -1197,6 +1198,13 @@ export const adminGetPostexAirwayBill = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await assertAdmin("orders");
     return getPostexInvoicePdf(data.trackingNumber);
+  });
+
+export const adminGetPostexAirwayBills = createServerFn({ method: "POST" })
+  .validator((data: { trackingNumbers: string[] }) => data)
+  .handler(async ({ data }) => {
+    await assertAdmin("orders");
+    return getPostexInvoicesPdf(data.trackingNumbers);
   });
 
 export const adminListCustomers = createServerFn({ method: "GET" })
