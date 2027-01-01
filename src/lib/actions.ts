@@ -1211,11 +1211,11 @@ async function priceCart(items: CartLineInput[]): Promise<{ lines: PricedLine[];
 
 async function resolveCoupon(code: string | undefined, subtotal: number) {
   const rawCode = (code || "").trim().toUpperCase();
-  if (!rawCode) return { ok: false as const, message: "Kupon code darj karein" };
+  if (!rawCode) return { ok: false as const, message: "Coupon code darj karein" };
   const rows = await sql`SELECT * FROM coupons WHERE UPPER(code) = ${rawCode} LIMIT 1`;
-  if (rows.length === 0) return { ok: false as const, message: "Kupon code mojood nahi hai" };
+  if (rows.length === 0) return { ok: false as const, message: "Coupon code mojood nahi hai" };
   const coupon = rows[0];
-  if (!coupon.active) return { ok: false as const, message: "Yeh kupon expire ya inactive hai" };
+  if (!coupon.active) return { ok: false as const, message: "Yeh coupon expire ya inactive hai" };
   const minOrder = Number(coupon.min_order_amount) || 0;
   if (subtotal < minOrder) {
     return { ok: false as const, message: `Kam az kam Rs. ${minOrder.toLocaleString()} ke order par lag sakta hai` };
@@ -1317,7 +1317,7 @@ export const createOrder = createServerFn({ method: "POST" })
 export const validateCoupon = createServerFn({ method: "POST" })
   .validator((data: { code: string; items: CartLineInput[] }) => data)
   .handler(async ({ data }) => {
-    if (!(data.code || "").trim()) return { valid: false, message: "Kupon code darj karein" };
+    if (!(data.code || "").trim()) return { valid: false, message: "Coupon code darj karein" };
     try {
       const { subtotal } = await priceCart(data.items);
       const coupon = await resolveCoupon(data.code, subtotal);
