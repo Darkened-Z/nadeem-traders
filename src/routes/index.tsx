@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, Check, Copy, MapPin, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 import { organizationJsonLd, settingsFromMatches, storeJsonLd, websiteJsonLd } from "../lib/structured-data";
 import {
   StoreLayout,
@@ -109,6 +110,8 @@ function HomePage() {
           </li>
         </ul>
       </div>
+
+      <NewYearOfferBanner />
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:space-y-16 sm:px-6 sm:py-14">
         <section>
@@ -411,6 +414,71 @@ function Hero() {
             </Link>
           </div>
 
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function NewYearOfferBanner() {
+  const [copied, setCopied] = useState(false);
+  const code = "HAPPYNEWYEAR";
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      toast.success(`Coupon code ${code} copied — apply at checkout for 15% OFF!`);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      toast.info(`Use code ${code} at checkout for 15% OFF!`);
+    }
+  };
+
+  return (
+    <section
+      aria-label="New Year 15% discount offer"
+      className="relative overflow-hidden border-b border-[#185F47] bg-[#0B4A36] text-white"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#E6CE9C]/10 blur-3xl"
+      />
+      <div className="relative mx-auto flex max-w-7xl flex-col gap-5 px-4 py-7 sm:px-6 sm:py-8 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#E6CE9C]">
+            <Sparkles className="h-3.5 w-3.5" /> New Year 2027 Special
+          </p>
+          <h2 className="mt-1.5 font-display text-2xl font-semibold leading-tight sm:text-3xl lg:text-4xl">
+            Flat <span className="text-[#E6CE9C]">15% Off</span> Everything
+          </h2>
+          <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-white/80 sm:text-sm">
+            No minimum order — apply at checkout on dry fruits, edible seeds, and pure spices.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="inline-flex items-center gap-2.5 border border-dashed border-[#E6CE9C]/75 bg-white/10 px-4 py-2.5 text-sm transition hover:bg-white/15"
+            aria-label={`Copy coupon code ${code}`}
+          >
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-white/70">Code</span>
+            <span className="font-mono text-sm font-bold tracking-wider text-[#E6CE9C]">{code}</span>
+            {copied ? (
+              <Check className="h-4 w-4 text-[#E6CE9C]" />
+            ) : (
+              <Copy className="h-4 w-4 text-white/80" />
+            )}
+          </button>
+
+          <Link
+            to="/shop"
+            className="btn-swipe inline-flex items-center gap-2 bg-white px-6 py-2.5 text-sm font-semibold text-[#0B4A36]"
+          >
+            Shop 15% Off <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </div>
     </section>
